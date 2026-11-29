@@ -76,6 +76,85 @@ object ImagePreprocessor {
         return result
     }
 
+    /**
+     * Convert a contrast-normalized page to a clean black/white variant using Otsu's
+     * global threshold. This is an additional OCR attempt, never a replacement for
+     * the original grayscale image (thin Quranic marks can disappear in thresholding).
+     */
+    fun otsu(source: Bitmap): Bitmap {
+        val width = source.width
+        val height = source.height
+        require(width > 1 && height > 1)
+        val pixels = IntArray(width * height)
+        source.getPixels(pixels, 0, width, 0, 0, width, height)
+        val histogram = IntArray(256)
+        var totalLuma = 0L
+        for (pixel in pixels) {
+            val red = (pixel ushr 16) and 255
+            val green = (pixel ushr 8) and 255
+            val blue = pixel and 255
+            val gray = (54 * red + 183 * green + 19 * blue) ushr 8
+            histogram[gray]++
+            totalLuma += gray
+        }
+        val total = pixels.size.toLong()
+        var backgroundWeight = 0L
+        var backgroundSum = 0L
+        var maximumVariance = -1.0
+        var threshold = 127
+        for (level in 0..255) {
+            backgroundWeight += histogram[level]
+            if (backgroundWeight == 0L) continue
+            val foregroundWeight = total - backgroundWeight
+            if (foregroundWeight == 0L) break
+            backgroundSum += level.toLong() * histogram[level]
+            val backgroundMean = backgroundSum.toDouble() / backgroundWeight
+            val foregroundMean = (totalLuma - backgroundSum).toDouble() / foregroundWeight
+            val difference = backgroundMean - foregroundMean
+            val variance = backgroundWeight.toDouble() * foregroundWeight.toDouble() * difference * difference
+            if (variance > maximumVariance) {
+                maximumVariance = variance
+                threshold = level
+            }
+        }
+        for (index in pixels.indices) {
+            val pixel = pixels[index]
+            val red = (pixel ushr 16) and 255
+            val green = (pixel ushr 8) and 255
+            val blue = pixel and 255
+            val gray = (54 * red + 183 * green + 19 * blue) ushr 8
+            val value = if (gray >= threshold) 255 else 0
+            pixels[index] = 0xff000000.toInt() or (value shl 16) or (value shl 8) or value
+        }
+        return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).apply {
+            setPixels(pixels, 0, width, 0, 0, width, height)
+        }
+    }
+
+    /**
+     * Return two or three overlapping strips from page-like images. Tesseract often
+     * segments a dense full page differently from a smaller block of printed Arabic.
+     * The overlap protects dots/diacritics and words near strip boundaries.
+     */
+    fun pageBands(source: Bitmap): List<Bitmap> {
+        val count = ArabicOcrPassPlan.pageBandCount(source.width, source.height)
+        if (count == 0) return emptyList()
+        val vertical = source.height >= source.width
+        val extent = if (vertical) source.height else source.width
+        val overlap = maxOf(8, (extent / count * 0.07f).toInt())
+        return (0 until count).map { index ->
+            val nominalStart = index * extent / count
+            val nominalEnd = (index + 1) * extent / count
+            val start = (nominalStart - overlap).coerceAtLeast(0)
+            val end = (nominalEnd + overlap).coerceAtMost(extent)
+            if (vertical) {
+                Bitmap.createBitmap(source, 0, start, source.width, end - start)
+            } else {
+                Bitmap.createBitmap(source, start, 0, end - start, source.height)
+            }
+        }
+    }
+
     fun normalize(source: Bitmap, maxEdge: Int = 1600): Bitmap {
         require(maxEdge in 256..4096)
         val scale = minOf(1f, maxEdge.toFloat() / maxOf(source.width, source.height))
