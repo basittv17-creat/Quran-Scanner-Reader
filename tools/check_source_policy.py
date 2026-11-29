@@ -82,13 +82,21 @@ def main():
         package_tasks = re.findall(
             r'\b(?:assemble\w*|bundle(?:Debug|Release)|package(?:Debug|Release))\b', text
         )
-        assert not package_tasks, f'Packaging is forbidden: {path}'
         if path.name == 'source-validation.yml':
+            assert not package_tasks, f'Source validation must never package APK/AAB: {path}'
             assert ':app:compileDebugKotlin' in text, path
             assert ':app:processDebugResources' in text, path
             assert ':app:testDebugUnitTest' in text, path
             assert ':app:lintDebug' in text, path
             assert 'No APK/AAB artifacts found.' in text, path
+        elif path.name == 'android-package-artifacts.yml':
+            assert set(package_tasks) == {'assembleDebug', 'bundleRelease'}, (path, package_tasks)
+            assert 'Quran-Scanner-Reader-APK.zip' in text, path
+            assert 'Quran-Scanner-Reader-AAB.zip' in text, path
+            assert 'actions/upload-artifact@' in text, path
+            assert 'workflow_dispatch:' in text, path
+        else:
+            assert not package_tasks, f'Packaging is not allowed in this workflow: {path}'
     tracked_packages = subprocess.check_output(
         ['git', 'ls-files', '-z', '--', '*.apk', '*.aab'], cwd=root
     )
