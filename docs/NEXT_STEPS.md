@@ -1,6 +1,10 @@
 # Quran Scanner Reader | Development handoff
 
-19 November 2026, Asia/Karachi. Source-only Android work continues in the existing repository.
+29 November 2026, Asia/Karachi. Source-only Android work continues in the existing repository.
+
+## Latest merged recitation feature
+
+PR #3 merged to main as commit 8f8d3ed. [Source-only Actions 46242730484](https://github.com/basittv17-creat/Quran-Scanner-Reader/actions/runs/46242730484) passed: Kotlin compile/resources, 72 Android JVM tests, 22 Python OCR metric tests, pure Kotlin ayah-number/URL checks, lint 0 errors / 28 warnings, and no APK/AAB artifacts. The first-play Mishary Alafasy stream and per-ayah private cache are source-validated; physical-device playback, airplane-mode replay, independent recitation listening review and commercial rights remain pending.
 
 | Checkpoint | Source commit | GitHub Actions | Evidence |
 |---|---|---|---|

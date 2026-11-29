@@ -2,7 +2,7 @@
 
 ## Current recitation update — 29 November 2026
 
-[Pull Request #3](https://github.com/basittv17-creat/Quran-Scanner-Reader/pull/3) adds first-play Mishary Alafasy streaming with a background per-ayah download into private phone storage. Once a complete ayah is cached, later playback uses the local MP3 without internet. Only audio uses the network; camera, gallery OCR and Quran matching stay on-device. The PR is awaiting source-only CI and review; it is not merged into main yet.
+[Pull Request #3](https://github.com/basittv17-creat/Quran-Scanner-Reader/pull/3) adds first-play Mishary Alafasy streaming with a background per-ayah download into private phone storage. Once a complete ayah is cached, later playback uses the local MP3 without internet. Only audio uses the network; camera, gallery OCR and Quran matching stay on-device. PR #3 is merged into main as [8f8d3ed](https://github.com/basittv17-creat/Quran-Scanner-Reader/commit/8f8d3ed9c5b01489f6df9e413c021230251fb886). Source-only Actions [46242730484](https://github.com/basittv17-creat/Quran-Scanner-Reader/actions/runs/46242730484) passed: Android compile/resources, 72 JVM tests, 22 OCR metric tests, lint 0 errors / 28 warnings, and no APK/AAB artifacts. Physical-device and independent recitation review remain pending.
 
 ## Previous scan and page-recognition checkpoint — 22 November 2026
 
