@@ -140,19 +140,15 @@ object ImagePreprocessor {
     fun pageBands(source: Bitmap): List<Bitmap> {
         val count = ArabicOcrPassPlan.pageBandCount(source.width, source.height)
         if (count == 0) return emptyList()
-        val vertical = source.height >= source.width
-        val extent = if (vertical) source.height else source.width
+        val extent = source.height
         val overlap = maxOf(8, (extent / count * 0.07f).toInt())
         return (0 until count).map { index ->
             val nominalStart = index * extent / count
             val nominalEnd = (index + 1) * extent / count
             val start = (nominalStart - overlap).coerceAtLeast(0)
             val end = (nominalEnd + overlap).coerceAtMost(extent)
-            if (vertical) {
-                Bitmap.createBitmap(source, 0, start, source.width, end - start)
-            } else {
-                Bitmap.createBitmap(source, start, 0, end - start, source.height)
-            }
+            // Preserve each full line width; vertical slices could split connected Arabic words.
+            Bitmap.createBitmap(source, 0, start, source.width, end - start)
         }
     }
 
