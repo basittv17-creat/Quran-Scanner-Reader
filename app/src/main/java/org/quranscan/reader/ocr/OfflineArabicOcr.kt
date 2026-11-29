@@ -43,11 +43,17 @@ class OfflineArabicOcr(private val context: Context) {
         val engine = TessBaseAPI()
         try {
             check(engine.init(dataRoot.absolutePath, "ara")) { "Arabic OCR model failed to initialize" }
-            // Baseline attempts only; script names are scanning profiles, NOT specialized models.
-            val modes = when (profile) {
-                Profile.INDO_PAK -> listOf(TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK, TessBaseAPI.PageSegMode.PSM_AUTO)
-                Profile.MADANI -> listOf(TessBaseAPI.PageSegMode.PSM_AUTO, TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK)
-                Profile.AUTO -> listOf(TessBaseAPI.PageSegMode.PSM_AUTO, TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK)
+            // All profiles use the same generic Arabic model. They only prioritize
+            // different page-layout modes; none is a font-specific trained model.
+            val modes = ArabicOcrPassPlan.layouts(profile.name).map { layout ->
+                when (layout) {
+                    ArabicOcrPassPlan.Layout.AUTO -> TessBaseAPI.PageSegMode.PSM_AUTO
+                    ArabicOcrPassPlan.Layout.SINGLE_BLOCK -> TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK
+                    ArabicOcrPassPlan.Layout.SINGLE_COLUMN -> TessBaseAPI.PageSegMode.PSM_SINGLE_COLUMN
+                    ArabicOcrPassPlan.Layout.SPARSE_TEXT -> TessBaseAPI.PageSegMode.PSM_SPARSE_TEXT
+                    ArabicOcrPassPlan.Layout.SINGLE_LINE -> TessBaseAPI.PageSegMode.PSM_SINGLE_LINE
+                    ArabicOcrPassPlan.Layout.RAW_LINE -> TessBaseAPI.PageSegMode.PSM_RAW_LINE
+                }
             }
             var bestText = ""
             var bestScore = -1
@@ -78,22 +84,52 @@ class OfflineArabicOcr(private val context: Context) {
                     }
                     count++
                     engine.clear()
-                    // Fast path on clearly legible pages; still UNVERIFIED OCR.
-                    if (confidence >= 83 && arabicCount >= 30) return true
+                    // Stop early only for a very strong, substantial OCR result.
+                    // Confidence remains model confidence, not Quran-text verification.
+                    if (confidence >= 92 && arabicCount >= 60) return true
                 }
                 return false
             }
 
-            fun tryOrientation(input: Bitmap) {
-                if (tryModes(input)) return
+            fun tryOrientation(input: Bitmap, thorough: Boolean = true) {
+                val attemptModes = if (thorough) modes else modes.take(2)
+                if (tryModes(input, attemptModes)) return
                 checkCancellation()
                 val prepared = ImagePreprocessor.normalize(input)
                 try {
-                    tryModes(prepared)
+                    if (tryModes(prepared, attemptModes)) return
+                    if (thorough) {
+                        checkCancellation()
+                        val thresholded = ImagePreprocessor.otsu(prepared)
+                        try {
+                            if (tryModes(thresholded, listOf(
+                                    TessBaseAPI.PageSegMode.PSM_AUTO,
+                                    TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK
+                                ))) return
+                        } finally {
+                            thresholded.recycle()
+                        }
+
+                        checkCancellation()
+                        val bands = ImagePreprocessor.pageBands(prepared)
+                        try {
+                            for (band in bands) {
+                                checkCancellation()
+                                if (tryModes(
+                                        band,
+                                        listOf(TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK,
+                                            TessBaseAPI.PageSegMode.PSM_AUTO),
+                                        captureLines = true
+                                    )) break
+                            }
+                        } finally {
+                            bands.forEach { if (!it.isRecycled) it.recycle() }
+                        }
+                    }
                 } finally {
                     prepared.recycle()
                 }
-                if (selectedRegion && input.width.toLong() >= 3L * input.height) {
+                if (thorough && selectedRegion && input.width.toLong() >= 3L * input.height) {
                     checkCancellation()
                     val invert = quality?.lowLight == true
                     val padded = ImagePreprocessor.prepareLine(input, invert)
@@ -114,22 +150,22 @@ class OfflineArabicOcr(private val context: Context) {
                     }
                 }
             }
-
-            tryOrientation(bitmap)
+            tryOrientation(bitmap, thorough = true)
             if (tryRotations && bestScore < 6500) {
                 for (angle in listOf(90f, 180f, 270f)) {
                     checkCancellation()
                     val rotation = Matrix().apply { postRotate(angle) }
                     val rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, rotation, false)
                     try {
-                        tryOrientation(rotated)
+                        // Rotation fallback is deliberately lighter to bound phone CPU time.
+                        tryOrientation(rotated, thorough = false)
                     } finally {
                         if (rotated !== bitmap) rotated.recycle()
                     }
                     if (bestScore >= 6500) break
                 }
             }
-            if (selectedRegion || bestScore < 8300) {
+            if (selectedRegion || bestScore < 9200) {
                 checkCancellation()
                 engine.setPageSegMode(TessBaseAPI.PageSegMode.PSM_SPARSE_TEXT)
                 engine.setImage(bitmap)
