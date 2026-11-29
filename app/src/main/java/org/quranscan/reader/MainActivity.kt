@@ -396,14 +396,17 @@ class MainActivity : Activity() {
                     if (token != scanToken) return@execute
                     val db = OfflineCorpus(applicationContext)
                     val complete = db.isComplete()
+                    val pageText = listOf(ocr.rawUnverifiedText, ocr.sparseText)
+                        .filter { it.isNotBlank() }.joinToString("\n")
+                    val exactText = ocr.rawUnverifiedText.ifBlank { ocr.sparseText }
                     val exact = if (complete) ConservativeVerseMatcher(db.asMap())
-                        .match(ocr.rawUnverifiedText) as? RecognitionResult.VerifiedCandidate else null
+                        .match(exactText) as? RecognitionResult.VerifiedCandidate else null
                     val page = if (complete && exact == null)
-                        QuranPageVerseMatcher.find(ocr.rawUnverifiedText, db.asMap()) else null
+                        QuranPageVerseMatcher.find(pageText, db.asMap()) else null
                     val candidates = when {
                         exact != null -> listOf(VerseCandidates.Suggestion(exact.match.id, exact.match.canonicalArabic, 1f))
                         page != null && page.matches.isNotEmpty() -> page.matches
-                        complete -> VerseCandidates.suggest(ocr.rawUnverifiedText + "\n" + ocr.sparseText, db.asMap())
+                        complete -> VerseCandidates.suggest(pageText, db.asMap())
                             .ifEmpty { listOfNotNull(VerseCandidates.suggestNoisyLine(ocr.lineAlternatives, db.asMap())) }
                         else -> emptyList()
                     }
