@@ -587,7 +587,7 @@ class LiveScanActivity : ComponentActivity() {
                 as? RecognitionResult.VerifiedCandidate else null
             val page = if (complete && exact == null)
                 QuranPageVerseMatcher.find(
-                    listOf(scan.rawUnverifiedText, scan.sparseText).filter { it.isNotBlank() }.joinToString("\\n"),
+                    listOf(scan.rawUnverifiedText, scan.sparseText).filter { it.isNotBlank() }.joinToString("\n"),
                     corpus.asMap()
                 ) else null
             val candidates = when {
