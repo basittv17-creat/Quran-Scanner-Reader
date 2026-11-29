@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
+import org.quranscan.reader.ocr.ArabicOcrPassPlan
 
 /** Offline, bounded-memory preprocessing for OCR. Never interprets Quranic text. */
 object ImagePreprocessor {
