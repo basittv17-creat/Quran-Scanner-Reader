@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression tests for the offline manifest and backup policies."""
+"""Regression tests for audio-only network permission and private backup policies."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -17,7 +17,13 @@ class PrivacyPolicyTest(unittest.TestCase):
     def test_checked_in_source_satisfies_policy(self):
         check_privacy_policy(self.manifest, self.rules)
 
-    def test_rejects_internet_in_both_permission_declarations(self):
+    def test_requires_exactly_one_main_manifest_internet_permission(self):
+        self.assertEqual(
+            sum(1 for item in self.manifest if item.tag.startswith('uses-permission')
+                and item.get(ANDROID + 'name') == 'android.permission.INTERNET'), 1
+        )
+
+    def test_rejects_duplicate_or_sdk23_internet_permission(self):
         for tag in ('uses-permission', 'uses-permission-sdk-23'):
             with self.subTest(tag=tag):
                 permission = ET.SubElement(self.manifest, tag, {ANDROID + 'name': 'android.permission.INTERNET'})

@@ -27,7 +27,7 @@ import org.quranscan.reader.ocr.OfflineArabicOcr
 import java.util.concurrent.Executors
 
 /** Phase 6 Android-native development app. CameraX live scanner is in LiveScanActivity.
- * Gallery OCR remains available. Recitation is intentionally blocked until trusted data exists.
+ * Gallery OCR remains available. A uniquely matched ayah streams once and is cached for offline replay.
  */
 class MainActivity : Activity() {
     private lateinit var root: LinearLayout
@@ -452,7 +452,7 @@ class MainActivity : Activity() {
                                 text = WordHighlightText.decorate(c.canonicalArabic, c.firstWord, c.wordCount)
                             }
                             action(getString(R.string.scan_review_candidate, reference)) {
-                                recitation(c.id.surah, c.id.ayah, scannedText,
+                                recitation(c.id.surah, c.id.ayah, scannedText, autoPlay = true,
                                     firstWord = c.firstWord, wordCount = c.wordCount)
                             }
                         }

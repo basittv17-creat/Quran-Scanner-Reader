@@ -21,6 +21,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.widget.doAfterTextChanged
 import org.quranscan.reader.audio.AudioVerseKey
+import org.quranscan.reader.audio.AyahAudioCache
 import org.quranscan.reader.audio.OfflineAudioPackStore
 import org.quranscan.reader.audio.OfflineAyahPlayer
 import org.quranscan.reader.audio.OfflineWordTimingStore
@@ -34,6 +35,7 @@ import org.quranscan.reader.core.OfflineCorpus
 import org.quranscan.reader.core.QuranVerseCounts
 import org.quranscan.reader.core.VerseId
 import org.quranscan.reader.core.VerseNavigation
+import java.io.FileInputStream
 import java.util.concurrent.Executors
 
 /** Native verse + word-following playback. Nothing is verified from OCR alone.
@@ -52,6 +54,7 @@ class RecitationActivity : ComponentActivity() {
     private val dark = Color.rgb(0, 65, 48)
     private val gold = Color.rgb(216, 173, 86)
     private val audioStore by lazy { OfflineAudioPackStore(applicationContext) }
+    private val ayahAudioCache by lazy { AyahAudioCache(applicationContext) }
     private val timingStore by lazy { OfflineWordTimingStore(applicationContext) }
     private val corpus by lazy { OfflineCorpus(applicationContext) }
     private val executor = Executors.newSingleThreadExecutor()
@@ -136,7 +139,7 @@ class RecitationActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val arabicSize = preferences.getInt("arabic_size", 25).coerceIn(21, 37)
-        mode = RecitationMode.restore(preferences.getString("recitation_mode", null))
+        mode = RecitationMode.FULL_AYAH
         window.decorView.keepScreenOn = preferences.getBoolean("keep_screen_on", false)
         player = OfflineAyahPlayer(
             applicationContext,
@@ -220,10 +223,6 @@ class RecitationActivity : ComponentActivity() {
         status = heading(getString(R.string.recitation_check_resources), 14f, gold).apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
-        button(getString(R.string.recitation_import_audio)) {
-            cancelPlayback()
-            importAudio.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
-        }
         updateScanComparison(null)
         confirmation = CheckBox(this).apply {
             text = getString(R.string.confirm_verse)
@@ -234,47 +233,21 @@ class RecitationActivity : ComponentActivity() {
             }
         }
         column.addView(confirmation)
-        modeLabel = heading("", 16f, gold)
-        showMode()
-        button(getString(R.string.change_recitation_mode)) {
-            setMode(RecitationMode.entries[(mode.ordinal + 1) % RecitationMode.entries.size])
-        }
-        slowPlayback = preferences.getBoolean("recitation_slow_playback", false)
-        column.addView(CheckBox(this).apply {
-            setText(R.string.recitation_slow_playback)
-            setTextColor(Color.WHITE)
-            minHeight = dp(48)
-            isChecked = slowPlayback
-            setOnCheckedChangeListener { _, checked ->
-                cancelPlayback()
-                slowPlayback = checked
-                preferences.edit().putBoolean("recitation_slow_playback", checked).apply()
-            }
-        })
-        button(getString(R.string.play_selected_mode)) { playPreferred() }
-        button(getString(R.string.replay_selected_mode)) { playPreferred() }
-        button(getString(R.string.recitation_play_ayah)) { setMode(RecitationMode.FULL_AYAH); playPreferred() }
-        button(getString(R.string.recitation_play_follow)) { setMode(RecitationMode.FOLLOW_WORDS); playPreferred() }
-        button(getString(R.string.recitation_previous_word)) { selectWord(chosenWord - 1) }
-        button(getString(R.string.recitation_next_word)) { selectWord(chosenWord + 1) }
-        button(getString(R.string.recitation_play_word)) { setMode(RecitationMode.SELECTED_WORD); playPreferred() }
-        if (intent.getIntExtra(EXTRA_WORD_COUNT, 0) > 0) {
-            button(getString(R.string.recitation_play_scan_phrase)) { playScannedPhrase() }
+        button(getString(R.string.recitation_play_ayah)) {
+            mode = RecitationMode.FULL_AYAH
+            playPreferred()
         }
         button(getString(R.string.recitation_pause)) {
             playbackGate.cancelRequest()
             player.pause()
             displayWord(-1)
         }
-        button(getString(R.string.recitation_resume)) { if (playbackGate.canPlay) player.resume() else status.setText(R.string.confirm_before_play) }
-        button(getString(R.string.recitation_stop)) { cancelPlayback() }
-        button(getString(R.string.choose_audio_pack)) { managePacks(false) }
-        button(getString(R.string.remove_audio_pack)) { managePacks(true) }
-        button(getString(R.string.recitation_import_timing)) {
-            cancelPlayback()
-            importTiming.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+        button(getString(R.string.recitation_resume)) {
+            if (playbackGate.canPlay) player.resume()
+            else status.setText(R.string.confirm_before_play)
         }
-        heading(getString(R.string.recitation_checks_notice), 13f)
+        button(getString(R.string.recitation_stop)) { cancelPlayback() }
+        button(getString(R.string.recitation_clear_downloads)) { confirmClearDownloads() }
         button(getString(R.string.nav_home)) { finish() }
         surahInput.doAfterTextChanged { invalidateEditedReference() }
         ayahInput.doAfterTextChanged { invalidateEditedReference() }
@@ -424,9 +397,8 @@ class RecitationActivity : ComponentActivity() {
                             windows.size, bidi.unicodeWrap(reciter.orEmpty()), windows.size)
                     }
                     status.text = if (notice == null) details else getString(R.string.status_with_details, notice, details)
-                    if (autoPlay && selection != null && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                        mode = if (windows == null) RecitationMode.FULL_AYAH else RecitationMode.FOLLOW_WORDS
-                        showMode()
+                    if (autoPlay && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        mode = RecitationMode.FULL_AYAH
                         confirmation.isChecked = true
                         playPreferred()
                     }
@@ -464,7 +436,65 @@ class RecitationActivity : ComponentActivity() {
 
     private fun playPreferred() {
         if (!playbackGate.canPlay) { status.setText(R.string.confirm_before_play); return }
-        if (mode == RecitationMode.SELECTED_WORD) playWord() else playFull()
+        if (recordingSelection == null) {
+            playCachedAyah()
+        } else if (mode == RecitationMode.SELECTED_WORD) {
+            playWord()
+        } else {
+            playFull()
+        }
+    }
+
+    /** Stream on the first play while saving the same ayah for later offline use. */
+    private fun playCachedAyah() {
+        cancelPlayback()
+        val request = playbackGate.beginRequest() ?: return
+        val key = activeKey
+        status.setText(R.string.recitation_checking_audio_cache)
+        executor.execute {
+            val cached = runCatching { ayahAudioCache.cachedFile(key) }.getOrNull()
+            runOnUiThread {
+                if (!playbackGate.accepts(request) || isFinishing || isDestroyed || importBusy) {
+                    return@runOnUiThread
+                }
+                if (cached != null) {
+                    val localStart = runCatching {
+                        FileInputStream(cached).use { player.play(it.fd, slowPlayback = false) }
+                    }
+                    if (localStart.isSuccess) {
+                        status.setText(R.string.recitation_playing_offline)
+                        return@runOnUiThread
+                    }
+                }
+                status.setText(R.string.recitation_streaming_saving)
+                player.playUrl(ayahAudioCache.audioUrl(key))
+                ayahAudioCache.downloadIfNeeded(key) { saved ->
+                    if (!isFinishing && !isDestroyed && activeKey == key && playbackGate.canPlay) {
+                        status.setText(if (saved != null) R.string.recitation_saved_offline
+                            else R.string.recitation_cache_failed)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun confirmClearDownloads() {
+        clearPlaybackConfirmation()
+        android.app.AlertDialog.Builder(this)
+            .setMessage(R.string.recitation_clear_downloads_confirm)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.recitation_clear_downloads) { _, _ ->
+                status.setText(R.string.recitation_clearing_downloads)
+                executor.execute {
+                    val cleared = runCatching { ayahAudioCache.clearAll() }.getOrDefault(false)
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            status.setText(if (cleared) R.string.recitation_downloads_cleared
+                                else R.string.recitation_cache_failed)
+                        }
+                    }
+                }
+            }.show()
     }
 
     private fun playFull() {

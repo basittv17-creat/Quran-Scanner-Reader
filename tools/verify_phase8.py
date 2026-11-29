@@ -23,7 +23,9 @@ try:
     run('kotlinc', str(base / 'core/QuranVerseCounts.kt'),
         str(base / 'audio/AudioPackFormat.kt'),
         str(base / 'audio/WordTimingFormat.kt'),
+        str(base / 'audio/AyahAudioAddress.kt'),
         str(root / 'tools/test_phase8_word.kt'),
+        str(root / 'tools/test_ayah_audio_address.kt'),
         '-include-runtime', '-d', str(jar))
     run('java', '-jar', str(jar))
 finally:
@@ -31,7 +33,18 @@ finally:
 
 xml = ET.parse(root / 'app/src/main/AndroidManifest.xml').getroot()
 ns = '{http://schemas.android.com/apk/res/android}'
-assert all('INTERNET' not in p.attrib.get(ns + 'name', '') for p in xml.findall('uses-permission'))
+assert sum(p.attrib.get(ns + 'name') == 'android.permission.INTERNET' for p in xml.findall('uses-permission')) == 1
+audio_address = (base / 'audio/AyahAudioAddress.kt').read_text()
+audio_cache = (base / 'audio/AyahAudioCache.kt').read_text()
+player_source = (base / 'audio/OfflineAyahPlayer.kt').read_text()
+recitation_source = (base / 'RecitationActivity.kt').read_text()
+assert 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' in audio_address
+assert 'filesDir, "quran_recitation_cache"' in audio_cache
+assert 'HttpsURLConnection' in audio_cache and 'sha256' in audio_cache
+assert 'player.playUrl(ayahAudioCache.audioUrl(key))' in recitation_source
+assert 'ayahAudioCache.downloadIfNeeded(key)' in recitation_source
+assert 'INTERNET' not in (base / 'LiveScanActivity.kt').read_text()
+assert 'CDN_BASE_URL' in player_source
 run('python3', str(root / 'tools/verify_corpus_provenance.py'))
 model = root / 'app/src/main/assets/tessdata/ara.traineddata'
 assert hashlib.sha256(model.read_bytes()).hexdigest() == 'e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729'
@@ -42,5 +55,5 @@ assert all(t in (base / 'audio/OfflineWordTimingStore.kt').read_text() for t in 
     'ZipInputStream', 'PackActivation.activate(root, stage)', 'verseDigest', 'audio.entries', 'SHA-256' if False else 'sha256'])
 assert 'WordHighlightText' in (base / 'audio/WordHighlightText.kt').read_text()
 assert 'versionName = "0.9.0-dev"' in (root / 'app/build.gradle.kts').read_text()
-print('PASS: Phase 8 offline source/module security checks and no INTERNET permission')
-print('NOT RUN: Android Studio build, mobile OCR, authentic Quran corpus, reciter audio, timing accuracy')
+print('PASS: Phase 8 source checks, private audio cache and audio-only internet permission')
+print('NOT RUN: Android Studio build, mobile OCR, reciter listening review, timing accuracy or device QA')

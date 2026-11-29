@@ -605,6 +605,7 @@ class LiveScanActivity : ComponentActivity() {
                                 startActivity(Intent(this@LiveScanActivity, RecitationActivity::class.java).apply {
                                     putExtra(RecitationActivity.EXTRA_SURAH, candidate.id.surah)
                                     putExtra(RecitationActivity.EXTRA_AYAH, candidate.id.ayah)
+                                    putExtra(RecitationActivity.EXTRA_AUTO_PLAY, true)
                                     putExtra(RecitationActivity.EXTRA_FIRST_WORD, candidate.firstWord)
                                     putExtra(RecitationActivity.EXTRA_WORD_COUNT, candidate.wordCount)
                                     putExtra(RecitationActivity.EXTRA_SCANNED_TEXT,

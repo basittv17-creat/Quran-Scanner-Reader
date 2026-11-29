@@ -11,15 +11,21 @@ BACKUP_DOMAINS = {
 }
 
 
-def check_network_permission(manifest):
-    for element in manifest:
-        if element.tag.startswith('uses-permission'):
-            if element.get(ANDROID + 'name') == 'android.permission.INTERNET':
-                raise ValueError('INTERNET permission is forbidden')
+def check_network_permission(manifest, allow_audio_cdn=False):
+    internet = [
+        element for element in manifest
+        if element.tag.startswith('uses-permission')
+        and element.get(ANDROID + 'name') == 'android.permission.INTERNET'
+    ]
+    if allow_audio_cdn:
+        if len(internet) != 1 or internet[0].tag != 'uses-permission':
+            raise ValueError('Exactly one main-manifest INTERNET permission is required for ayah audio')
+    elif internet:
+        raise ValueError('INTERNET permission is forbidden in build-variant overlays')
 
 
 def check_privacy_policy(manifest, extraction_rules):
-    check_network_permission(manifest)
+    check_network_permission(manifest, allow_audio_cdn=True)
     application = manifest.find('application')
     if application is None:
         raise ValueError('Missing application declaration')

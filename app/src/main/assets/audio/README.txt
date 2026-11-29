@@ -1,16 +1,13 @@
-Quran Scan Reader — Offline audio assets (Phase 7)
+Quran Scan Reader — ayah recitation cache
 
-No Quran recitation audio is bundled with this source distribution.
+No MP3 files are bundled in the APK or source tree.
 
-To play a verse, a user must import their own lawfully licensed, independently reviewed
-ayah-by-ayah MP3 ZIP through the Offline Recitation screen. The archive MUST contain
-manifest.tsv and the exact files listed there, with SHA-256 digests.
+The app streams one Mishary Alafasy ayah from the Al Quran Cloud HTTPS CDN on first play and downloads that same file into app-private storage. Once the complete file has been saved and its SHA-256 sidecar checked, the ayah plays offline on later scans. Only audio is requested from the network; camera/gallery images and OCR text remain on-device.
 
-The importer's structural/hash checks do NOT establish accurate recitation, tajweed,
-identity of the reciter, or permission to redistribute audio. Do not label any pack
-verified without independent source/rights and verse-by-verse review.
+Audio URL edition: ar.alafasy
+CDN documentation: https://alquran.cloud/cdn
+Terms: https://alquran.cloud/terms-and-conditions
 
-The full canonical Quran text corpus is NOT yet bundled. While it is absent, playback
-is intentionally disabled even if a user imports an audio pack.
+The provider's terms allow streaming and downloading for personal and educational use. Recitations remain subject to reciter rights; commercial products may be asked to remove them. Obtain written permission before commercial distribution.
 
-See docs/PHASE7_AUDIO_PACK_FORMAT.md.
+The bundled Quran text is 6,236 Tanzil Uthmani v1.1 ayat. Its structural/hash checks do not replace qualified scholarly review. See docs/AUTOMATIC_QURAN_SCAN_REQUIREMENTS_2026-11-22.md and docs/PHASE7_AUDIO_PACK_FORMAT.md.

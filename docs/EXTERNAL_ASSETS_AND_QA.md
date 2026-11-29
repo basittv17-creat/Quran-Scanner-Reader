@@ -7,7 +7,7 @@
 | Pakistani 15-line page photos | **BLOCKED.** Exact edition/layout and photograph permissions, with representative real camera captures. |
 | Madani page photos | **BLOCKED.** Exact edition/layout and photograph permissions for physical pages. See [Work 07](REMAINING_WORK_07.md). |
 | OCR benchmark references | **BLOCKED.** Independently reviewed ordered ayah labels for the approved photo dataset. |
-| Authentic recitation | **BLOCKED.** Recording-specific authenticity evidence and explicit redistribution grant. |
+| Authentic recitation | **SOURCE IMPLEMENTED.** Mishary Alafasy ayat stream from Al Quran Cloud and are cached privately per ayah. Independent listening review and rights confirmation for commercial/monetized distribution remain open. |
 | Exact word timings | **BLOCKED.** Human listening review and timing rights for the exact recording, bound to recording and text digests. |
 | Quran text and display | **BLOCKED.** Qualified scholarly sign-off, including glyphs and marks shown on supported devices. Corpus identity passed automated verification. |
 | Physical Android QA | **BLOCKED.** Authorized installed build, hardware and recorded camera, gallery, accessibility, playback, storage and performance results. |
@@ -18,16 +18,16 @@ Tanzil Uthmani v1.1 is bundled verbatim from the publisher. All 6236 entries and
 
 ## OCR fixtures
 
-Generic Arabic tessdata_fast is not a validated Mushaf-specific model. Existing fixture is a smoke image, not a representative Quran OCR benchmark. Required: legally usable real photos of Pakistani 15-line and Madani pages, skew/rotation/blur/low light cases, manually reviewed verse references, and per-printing error measurements. Never generate expected Quran strings. Phone tests must cover permission denial, camera absence, rotation, foreground/background transitions, memory pressure, large gallery images and corrupt files. No automatic recitation is triggered by OCR.
+Generic Arabic tessdata_fast is not a validated Mushaf-specific model. Existing fixture is a smoke image, not a representative Quran OCR benchmark. Required: legally usable real photos of Pakistani 15-line and Madani pages, skew/rotation/blur/low light cases, manually reviewed verse references, and per-printing error measurements. Never generate expected Quran strings. Phone tests must cover permission denial, camera absence, rotation, foreground/background transitions, memory pressure, large gallery images and corrupt files. Only a unique full-ayah match may autoplay; ambiguous or partial OCR results require user selection.
 
 ## Audio and word timing
 
-No audio or timing files were added. Existing import code can check integrity/shape but cannot establish recording authenticity, pronunciation or ownership. Required: exact reciter/recording edition, written license permitting public source ZIP/repository redistribution, every clip digest, complete verse coverage, timing rights and a listening review against the same text/audio bytes. Approximate MP3 seek is not sample-accurate word playback.
+Recitation audio is streamed from Al Quran Cloud and cached one ayah at a time; no MP3s are bundled in the APK/source tree. The provider's terms permit streaming and downloading for personal/educational use, but recitations remain subject to reciter rights and commercial products may be asked to remove them. Obtain written permission before commercial distribution. The current feature plays full ayat, not individual word clips. Human listening review and qualified review of verse matching remain necessary. No word-timing package is included.
 
-Research checked 2026-11-19:
+Provider terms checked 2026-11-29:
 
-- https://api-docs.quran.com/legal/developer-terms/ distinguishes application use from distribution of content as datasets/packages. It does not provide blanket permission to publish all recordings in this public repository.
-- https://github.com/QUD-Technologies/quranic-universal-audio/blob/main/LICENSE restricts public redistribution of timing datasets; its scope does not license the recitation recordings.
+- https://alquran.cloud/terms-and-conditions permits streaming, embedding and downloading recitations for personal and educational use. Recitations remain subject to copyright and commercial products may be asked to remove them.
+- https://alquran.cloud/cdn documents the per-ayah audio CDN URL format. The app uses the Mishary Alafasy edition ar.alafasy.
 
 No assertion is made that every potential provider prohibits use. These sources are insufficient evidence to redistribute the requested assets here. A suitable rights-cleared source remains required.
 
