@@ -60,16 +60,16 @@ jobs:
               raise SystemExit(f"Expected exactly one release AAB, found {len(aab_files)}")
 
           gradle_file = Path("app/build.gradle.kts").read_text(encoding="utf-8")
-          version_code = re.search(r"versionCode\\s*=\\s*(\\d+)", gradle_file)
-          version_name = re.search(r'versionName\\s*=\\s*"([^"]+)"', gradle_file)
+          version_code = re.search(r"versionCode\s*=\s*(\\d+)", gradle_file)
+          version_name = re.search(r'versionName\s*=\s*"([^"]+)"', gradle_file)
           if not version_code or not version_name:
               raise SystemExit("Could not read app versionCode/versionName")
 
           build_info = (
-              f"Application: Quran Scanner Reader\\n"
-              f"Version: {version_name.group(1)} (code {version_code.group(1)})\\n"
-              f"Commit: {os.environ['BUILD_COMMIT']}\\n"
-              f"GitHub Actions run: {os.environ['BUILD_RUN_NUMBER']}\\n"
+              f"Application: Quran Scanner Reader\n"
+              f"Version: {version_name.group(1)} (code {version_code.group(1)})\n"
+              f"Commit: {os.environ['BUILD_COMMIT']}\n"
+              f"GitHub Actions run: {os.environ['BUILD_RUN_NUMBER']}\n"
           )
 
           def package(source: Path, zip_path: Path, inner_name: str, note: str) -> None:
@@ -79,9 +79,9 @@ jobs:
                   archive.write(source, arcname=inner_name)
                   archive.writestr(
                       "BUILD-INFO.txt",
-                      build_info + "\\n" + note + "\\n"
+                      build_info + "\n" + note + "\n"
                   )
-                  archive.writestr("SHA256SUMS.txt", f"{digest}  {inner_name}\\n")
+                  archive.writestr("SHA256SUMS.txt", f"{digest}  {inner_name}\n")
               print(f"Created {zip_path} ({zip_path.stat().st_size} bytes)")
 
           package(
