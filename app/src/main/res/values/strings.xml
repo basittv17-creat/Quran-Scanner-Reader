@@ -1,5 +1,5 @@
 <resources>
-    <string name="confirm_verse">I compared the complete Arabic text and the surah and ayah reference with my Quran.</string>
+    <string name="confirm_verse">Compare the complete Arabic text and surah/ayah reference with your Quran.</string>
     <string name="confirm_before_play">Compare and confirm the complete ayah and reference before playing recitation.</string>
     <string name="loading_local_verse">Opening the local ayah and audio information…</string>
     <string name="change_recitation_mode">Change recitation mode</string>
@@ -56,14 +56,14 @@
     <string name="settings_off">Off</string>
     <string name="settings_paused">Paused</string>
     <string name="settings_enabled">Enabled</string>
-    <string name="settings_recitation">Recitation mode and audio packs</string>
+    <string name="settings_recitation">Recitation and saved audio</string>
     <string name="settings_storage">Recitation audio is saved in private app storage one ayah at a time. Use Clear saved recitations in the reader to free space.</string>
     <string name="reader_privacy">Images and OCR are processed locally. Recitation audio is downloaded to private app storage. Cloud backup is disabled.</string>
     <string name="settings_model">Bundled Arabic OCR model is tessdata_fast (ara.traineddata), licensed under Apache 2.0.</string>
     <string name="nav_back">Back</string>
     <string name="help_camera">Allow camera access, hold the page steady in good light, and tap to focus. Drag over the preview to select a scan area. Supported cameras offer exposure controls. You can scan a photo manually while automatic scanning is paused.</string>
     <string name="help_gallery">Choose a Quran photo or screenshot to start offline scanning automatically. From results, use Back to crop a smaller region and retry. EXIF rotation is handled locally.</string>
-    <string name="help_review">Every scan result needs review. Compare the complete canonical verse with your printed page and check its surah and ayah before pressing Play. Playback always requires your action.</string>
+    <string name="help_review">Compare the raw scan with the complete canonical ayah and its reference. A unique full-ayah match may play automatically; if a word or partial text has multiple possible matches, select the correct ayah before playback.</string>
     <string name="help_recitation">The first play streams Mishary Alafasy and saves that ayah on this device. Later plays of a fully saved ayah work offline. Only recitation audio is downloaded; scanned images and OCR text stay on the phone.</string>
     <string name="help_validation">Testing on physical Android devices and accuracy evaluation on Pakistani and Madani pages are pending. The Arabic text uses Tanzil Uthmani v1.1.</string>
     <string name="about_sources">Arabic OCR uses Tesseract4Android and tessdata_fast (Apache 2.0). The canonical Quran text is Tanzil Uthmani v1.1 (CC BY 3.0), https://tanzil.net. Ayah recitation is streamed from the Al Quran Cloud CDN, Mishary Alafasy edition ar.alafasy, and cached privately on first play. Recitation rights and commercial-use permission must be checked with the provider and reciter.</string>
@@ -89,7 +89,7 @@
     <string name="recitation_check_resources">Checking local resources…</string>
     <string name="recitation_check_audio">Checking offline audio pack…</string>
     <string name="recitation_check_timing">Checking word timings…</string>
-    <string name="recitation_checks_notice">Scanned text is compared with the canonical ayah. Check the reference and Arabic text before listening.</string>
+    <string name="recitation_checks_notice">Compare the scanned text with the canonical ayah. A unique full match can play automatically; choose the correct reference when results are ambiguous.</string>
     <string name="recitation_finished">Playback finished.</string>
     <string name="live_title">Live Quran scan</string>
     <string name="live_preparing">Preparing camera…</string>

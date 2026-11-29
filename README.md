@@ -1,20 +1,24 @@
-# Quran Scan Reader — Phase 9 (native Android / offline-first development source)
+# Quran Scan Reader — Native Android development source
 
-## Auto-scan and page recognition checkpoint — 22 November 2026
+## Current recitation update — 29 November 2026
+
+[Pull Request #3](https://github.com/basittv17-creat/Quran-Scanner-Reader/pull/3) adds first-play Mishary Alafasy streaming with a background per-ayah download into private phone storage. Once a complete ayah is cached, later playback uses the local MP3 without internet. Only audio uses the network; camera, gallery OCR and Quran matching stay on-device. The PR is awaiting source-only CI and review; it is not merged into main yet.
+
+## Previous scan and page-recognition checkpoint — 22 November 2026
 
 Source-only main: [`e7ab8b6`](https://github.com/basittv17-creat/Quran-Scanner-Reader/commit/e7ab8b661d06f8d469b8722950f99618b895348e); [Actions 45021739029](https://github.com/basittv17-creat/Quran-Scanner-Reader/actions/runs/45021739029) **success**. The log reports **72 JVM tests** (including five new full-page matcher tests), **22 Python OCR metric tests**, Kotlin compile/resources, 6,236 Quran verse/source digest checks, **lint 0 errors / 14 warnings** and **no APK/AAB generated in this final run**.
 
-User-facing source changes: gallery images/screenshots now automatically start offline full-image OCR after selection; users can go Back to crop/retry. Live/gallery scan flows match complete canonical verses embedded in multi-verse page OCR and offer up to eight ordered candidates with intact publisher diacritics. A single dominant unique exact result can launch the native recitation screen and play **only installed locally SHA-verified verse audio**. Uncertain/multiple/noisy readings remain review-only. Existing corpus, security and audio gating are retained. See [user-approved product workflow](docs/AUTOMATIC_QURAN_SCAN_REQUIREMENTS_2026-11-22.md).
+Gallery images/screenshots start offline full-image OCR after selection, and users can crop/retry. Live/gallery scan flows match complete canonical verses and show candidate references. A unique full-ayah match can autoplay Mishary Alafasy; ambiguous word/partial matches wait for the user to choose. First play streams and saves the ayah locally for offline replay. See [user-approved product workflow](docs/AUTOMATIC_QURAN_SCAN_REQUIREMENTS_2026-11-22.md).
 
 **Not yet a complete or hardware-validated Quran scanner:** generic Arabic OCR still lacks independent accuracy benchmarks on Pakistani 15-line and Madani real printed pages; no licensed full-reciter pack or human-reviewed word timings are bundled; scholarly review, actual-device rendering, audio and camera QA remain outstanding. Earlier runs inherited a repository workflow that built APK artifacts; the workflow and source policy were restored to **no packaging** in `e7ab8b6`. The final run had zero artifacts. Do not treat source CI as a guarantee of correct recognition or recitation.
 
 
 
-## Android APK
+## Android package status
 
-Open the latest successful main-branch run of [Android checks and APK](https://github.com/basittv17-creat/Quran-Scanner-Reader/actions/workflows/source-validation.yml), download `quran-scanner-reader-apk` from **Artifacts**, and extract `app-debug.apk`. GitHub wraps the single APK in a ZIP. Main pushes and manual runs on main produce an installable debug-signed APK for testing. Pull requests run the checks before packaging is enabled on main.
+The current GitHub Actions workflow is source-only: it compiles Kotlin, processes Android resources, runs JVM tests and lint, and deliberately does not create APK/AAB files. Do not look for an APK artifact in the current workflow. Physical-device installation and audio tests remain pending separate package authorization.
 
-The APK includes camera/gallery OCR and the bundled Tanzil text. The reader offers normal speed and optional 75% playback for practice. Authentic recitation and word-by-word playback require a compatible imported audio pack and reviewed timing pack. See [external assets and device QA](docs/EXTERNAL_ASSETS_AND_QA.md) for current validation gaps. Gallery and camera can start recitation automatically from a unique full-ayah match when its local recording is installed. Possible matches still require manual review. The gallery retries sideways or upside-down images when the initial OCR confidence is low.
+The reader displays the canonical Tanzil ayah and surah/ayah reference. A unique full-ayah match can start the Alafasy recitation immediately; first playback streams and saves the audio privately, and later plays use the saved file offline. Ambiguous single-word or partial matches require the user to choose a candidate. See [external assets and device QA](docs/EXTERNAL_ASSETS_AND_QA.md).
 
 Narrow camera or gallery crops receive an enlarged, padded OCR pass. A close short-line match can offer a full canonical ayah for review. Autoplay still requires a unique full-text match.
 
@@ -33,7 +37,7 @@ See [the current development handoff](docs/NEXT_STEPS.md) for source checkpoints
 **بِسْمِ اللّٰهِ الرَّحْمَٰنِ الرَّحِيمِ**
 
 This Android Studio **source** project is not a complete verified Quran reader and
-uses an offline runtime without INTERNET permission.
+keeps camera, gallery OCR and Quran matching offline; the only network use is first-play ayah audio, which is cached for later offline playback.
 
 ## Current verified continuation - 19 November 2026
 
@@ -50,21 +54,19 @@ These are source and CI results, not device certification. Real-page OCR benchma
   offline OCR model. This model has not been trained/tested for every Pakistani/
   Madani Quran printing and cannot validate harakat precisely.
 - Local offline candidate matching is fail-closed when Quran corpus is missing.
-- Phase 7: offline user-provided verse MP3 ZIP import, SHA checks, local `MediaPlayer`.
+- Phase 7/9: first-play Mishary Alafasy ayah streaming, background download, private SHA-256 cache and local `MediaPlayer` playback.
 - **Phase 8:** user-supplied verified-on-device word-timing ZIP import;
   verse text/audio SHA binding, strict timing validation, highlight current word
   without modifying Arabic text, previous/next word and play a selected word
   segment of the ayah recording. See `docs/PHASE8_WORD_TIMING_FORMAT.md`.
-- No cloud services or HTTP calls are used by the runtime. Gradle needs developer-
-  computer network access during initial build sync.
+- No cloud OCR or image upload. The runtime uses HTTPS only for the fixed Al Quran Cloud ayah-audio CDN. Gradle also needs developer-computer network access during build sync.
 
 ## Hard blockers before a useful / reliable Quran scanner can be released
 
 1. The complete 6,236-verse Tanzil Uthmani v1.1 publisher snapshot is bundled,
    with untouched source, license notice, SHA-256 and exact round-trip validation.
    Independent scholarly review and physical-device rendering QA remain outstanding.
-2. No permitted reciter MP3 files are included. User must obtain and independently
-   review appropriately licensed recordings and import the valid audio ZIP.
+2. No MP3 files are bundled. Ayah audio is streamed and cached from Al Quran Cloud; its terms cover personal/educational use. Written permission is still needed before monetized/commercial distribution.
 3. No licensed human-reviewed word timing data are included. Use the new pack
    builder with approved timestamp and matching exact audio files.
 4. Android Kotlin compilation and resources passed in GitHub Actions. Comprehensive OCR
@@ -76,7 +78,7 @@ These are source and CI results, not device certification. Real-page OCR benchma
 
 Android Studio recommended; JDK 17; Android SDK 35; minSdk 23 (Android 6+);
 AGP 8.7.3; Kotlin 2.0.21; CameraX 1.4.2; Tesseract4Android 4.9.0.
-**No Gradle wrapper included**; GitHub Actions provisions Gradle 8.10.2. See the Android APK section for current build instructions.
+**No Gradle wrapper included**; GitHub Actions provisions Gradle 8.10.2. The current workflow is source-only and intentionally does not package APK/AAB.
 
 Pure-code checks (require Python 3, `kotlinc`, Java):
 

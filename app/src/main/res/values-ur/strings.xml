@@ -9,7 +9,7 @@
         <item quantity="one">او سی آر %2$d ملی سیکنڈ میں مکمل ہوا · %1$d طریقہ آزمایا گیا</item>
         <item quantity="other">او سی آر %2$d ملی سیکنڈ میں مکمل ہوا · %1$d طریقے آزمائے گئے</item>
     </plurals>
-    <string name="confirm_verse">میں نے مکمل عربی متن اور سورت/آیت کا حوالہ اپنے قرآن سے ملا لیا ہے۔</string>
+    <string name="confirm_verse">مکمل عربی متن اور سورت/آیت کے حوالے کا اپنے قرآن سے موازنہ کریں۔</string>
     <string name="confirm_before_play">تلاوت سے پہلے مکمل آیت اور حوالہ ملا کر تصدیق کریں۔</string>
     <string name="loading_local_verse">مقامی آیت اور آڈیو معلومات کھولی جا رہی ہیں…</string>
     <string name="change_recitation_mode">تلاوت کا موڈ تبدیل کریں</string>
@@ -58,14 +58,14 @@
     <string name="settings_off">بند</string>
     <string name="settings_paused">موقوف</string>
     <string name="settings_enabled">فعال</string>
-    <string name="settings_recitation">تلاوت کا طریقہ اور آڈیو پیک</string>
+    <string name="settings_recitation">تلاوت اور محفوظ آڈیو</string>
     <string name="settings_storage">تلاوت کی آڈیو ہر آیت کے ساتھ ایپ کے نجی ذخیرے میں محفوظ ہوتی ہے۔ جگہ خالی کرنے کے لیے ریڈر میں محفوظ تلاوتیں حذف کریں۔</string>
     <string name="reader_privacy">تصاویر اور او سی آر پر کارروائی فون پر ہوتی ہے۔ تلاوت کی آڈیو ایپ کے نجی ذخیرے میں ڈاؤن لوڈ ہوتی ہے۔ کلاؤڈ بیک اپ بند ہے۔</string>
     <string name="settings_model">شامل عربی ماڈل tessdata_fast (ara.traineddata) ہے، جو Apache 2.0 لائسنس کے تحت ہے۔</string>
     <string name="nav_back">واپس</string>
     <string name="help_camera">کیمرے کی اجازت دیں، صفحہ اچھی روشنی میں ساکن رکھیں اور فوکس کے لیے چھوئیں۔ اسکین کا حصہ منتخب کرنے کے لیے پیش منظر پر انگلی کھینچیں۔ معاون کیمروں میں روشنی کی سطح بدل سکتے ہیں۔ خودکار اسکین رکنے پر بھی دستی اسکین کر سکتے ہیں۔</string>
     <string name="help_gallery">قرآن کی تصویر یا اسکرین شاٹ منتخب کرتے ہی پورے عکس کا آف لائن اسکین شروع ہوگا۔ نتیجے سے واپس آ کر حصہ تراش کر دوبارہ اسکین بھی کر سکتے ہیں۔ تصویر کا رخ EXIF سے پڑھا جاتا ہے۔</string>
-    <string name="help_review">ہر اسکین کا نتیجہ جانچیں۔ تلاوت چلانے سے پہلے مکمل مستند آیت کو مطبوعہ صفحے سے ملائیں اور سورت اور آیت نمبر دیکھیں۔ تلاوت آپ کے حکم سے چلتی ہے۔</string>
+    <string name="help_review">اسکین شدہ عبارت کا مکمل مستند آیت اور اس کے حوالے سے موازنہ کریں۔ مکمل اور منفرد آیت ملنے پر تلاوت خود چل سکتی ہے؛ اگر کسی لفظ یا نامکمل عبارت کے کئی ممکنہ حوالے ہوں تو چلانے سے پہلے درست آیت منتخب کریں۔</string>
     <string name="help_recitation">پہلی بار مشاری العفاسی کی تلاوت انٹرنیٹ سے چلے گی اور وہ آیت فون میں محفوظ ہو جائے گی۔ مکمل محفوظ آیت بعد میں انٹرنیٹ کے بغیر چلے گی۔ صرف تلاوت کی آڈیو ڈاؤن لوڈ ہوتی ہے؛ اسکین کی تصاویر اور او سی آر متن فون سے باہر نہیں جاتے۔</string>
     <string name="help_validation">اصل اینڈرائیڈ فون پر جانچ اور پاکستانی و مدنی صفحات پر متن پہچاننے کی درستی کا جائزہ باقی ہے۔ عربی متن تنزیل عثمانی v1.1 سے ہے۔</string>
     <string name="about_sources">عربی متن کی پہچان کے لیے Tesseract4Android اور tessdata_fast (Apache 2.0) استعمال ہوتے ہیں۔ مستند قرآنی متن تنزیل عثمانی v1.1 (CC BY 3.0)، https://tanzil.net سے ہے۔ آیت کی تلاوت Al Quran Cloud CDN کے مشاری العفاسی ایڈیشن ar.alafasy سے چلتی ہے اور پہلی بار نجی ذخیرے میں محفوظ ہوتی ہے۔ تجارتی استعمال اور تلاوت کے حقوق کی اجازت فراہم کنندہ اور قاری سے الگ تصدیق کریں۔</string>
@@ -91,7 +91,7 @@
     <string name="recitation_check_resources">مقامی وسائل کی جانچ جاری ہے…</string>
     <string name="recitation_check_audio">آف لائن آڈیو پیک کی جانچ جاری ہے…</string>
     <string name="recitation_check_timing">لفظ بہ لفظ ٹائمنگ پیک چیک کیا جا رہا ہے…</string>
-    <string name="recitation_checks_notice">اسکین شدہ متن کا اصل آیت سے موازنہ کریں۔ سننے سے پہلے حوالہ اور عربی متن دیکھ لیں۔</string>
+    <string name="recitation_checks_notice">اسکین شدہ متن کا اصل آیت سے موازنہ کریں۔ مکمل اور منفرد آیت خود چل سکتی ہے؛ غیر واضح نتائج میں درست حوالہ منتخب کریں۔</string>
     <string name="recitation_finished">آڈیو ختم ہوگئی۔</string>
     <string name="live_title">قرآن کا براہ راست اسکین</string>
     <string name="live_preparing">کیمرہ تیار ہو رہا ہے…</string>

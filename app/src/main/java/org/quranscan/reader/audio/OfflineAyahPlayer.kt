@@ -79,8 +79,9 @@ class OfflineAyahPlayer(
 
     fun playUrl(url: String, slowPlayback: Boolean = false) {
         val filename = url.removePrefix(AyahAudioAddress.CDN_BASE_URL).removeSuffix(".mp3")
+        val globalAyah = filename.toIntOrNull()
         require(url.startsWith(AyahAudioAddress.CDN_BASE_URL) &&
-            url.endsWith(".mp3") && filename.toIntOrNull() in 1..6236) {
+            url.endsWith(".mp3") && globalAyah != null && globalAyah in 1..6236) {
             "Unapproved recitation audio URL"
         }
         playSource(0, null, 0, slowPlayback, R.string.recitation_stream_failed) {

@@ -79,6 +79,9 @@ class AyahAudioCache(context: Context) {
             connection.instanceFollowRedirects = true
             connection.setRequestProperty("User-Agent", "Quran-Scan-Reader/0.9")
             connection.connect()
+            if (connection.url.protocol != "https" || connection.url.host != "cdn.islamic.network") {
+                throw IOException("Recitation redirect left the approved HTTPS CDN")
+            }
             if (connection.responseCode != HttpsURLConnection.HTTP_OK) {
                 throw IOException("Recitation server returned HTTP ${connection.responseCode}")
             }
@@ -87,7 +90,7 @@ class AyahAudioCache(context: Context) {
                 contentType != "application/octet-stream") {
                 throw IOException("Recitation server returned a non-audio response")
             }
-            if (connection.contentLength > MAX_AUDIO_BYTES) throw IOException("Recitation file is too large")
+            if (connection.contentLength.toLong() > MAX_AUDIO_BYTES) throw IOException("Recitation file is too large")
 
             part.delete()
             var total = 0L
