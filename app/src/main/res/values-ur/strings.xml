@@ -44,7 +44,7 @@
     <string name="home_corpus_available">قرآنی متن کی %1$d از 6,236 آیات دستیاب ہیں۔ علمی جائزہ باقی ہے۔</string>
     <string name="home_corpus_incomplete">قرآنی متن نامکمل ہے۔ آیت کی شناخت بند ہے۔</string>
     <string name="home_corpus_invalid">قرآنی متن کی سالمیت کی جانچ ناکام ہوئی۔ آیت کی شناخت بند ہے۔</string>
-    <string name="home_privacy">اسکین آف لائن ہوتا ہے۔ نتائج کی تصدیق درکار ہے۔</string>
+    <string name="home_privacy">تصاویر اور او سی آر اسی فون پر رہتے ہیں۔ تلاوت کی آڈیو ضرورت کے وقت ڈاؤن لوڈ ہو کر آف لائن سننے کے لیے محفوظ ہوتی ہے۔</string>
     <string name="reader_title">قرآن اسکین ریڈر</string>
     <string name="settings_ocr_info">متن پہچاننے کے تمام طریقوں میں ایک ہی عمومی عربی ماڈل استعمال ہوتا ہے۔ مختلف طباعتوں پر جانچ باقی ہے۔</string>
     <string name="settings_profile">متن پہچاننے کا طریقہ بدلیں (%1$s)</string>
@@ -59,20 +59,20 @@
     <string name="settings_paused">موقوف</string>
     <string name="settings_enabled">فعال</string>
     <string name="settings_recitation">تلاوت کا طریقہ اور آڈیو پیک</string>
-    <string name="settings_storage">اندرونی ذخیرے میں %1$d میبی بائٹ خالی ہے۔ آڈیو پیک کی حد 1500 میبی بائٹ اور اوقات کے پیک کی حد 40 میبی بائٹ ہے۔ تلاوت میں آٹھ آڈیو پیک رکھ سکتے ہیں، قاری منتخب کر سکتے ہیں یا غیر فعال پیک ہٹا سکتے ہیں۔ ریکارڈنگ الگ سے درآمد کی جاتی ہے۔</string>
-    <string name="reader_privacy">تصویروں پر کارروائی فون پر ہوتی ہے۔ آڈیو اور اوقات کی فائلیں ایپ کے نجی ذخیرے میں رہتی ہیں۔ کلاؤڈ بیک اپ بند ہے۔ آپ اینڈرائیڈ کی ترتیبات سے ایپ کا ڈیٹا ہٹا سکتے ہیں۔</string>
+    <string name="settings_storage">تلاوت کی آڈیو ہر آیت کے ساتھ ایپ کے نجی ذخیرے میں محفوظ ہوتی ہے۔ جگہ خالی کرنے کے لیے ریڈر میں محفوظ تلاوتیں حذف کریں۔</string>
+    <string name="reader_privacy">تصاویر اور او سی آر پر کارروائی فون پر ہوتی ہے۔ تلاوت کی آڈیو ایپ کے نجی ذخیرے میں ڈاؤن لوڈ ہوتی ہے۔ کلاؤڈ بیک اپ بند ہے۔</string>
     <string name="settings_model">شامل عربی ماڈل tessdata_fast (ara.traineddata) ہے، جو Apache 2.0 لائسنس کے تحت ہے۔</string>
     <string name="nav_back">واپس</string>
     <string name="help_camera">کیمرے کی اجازت دیں، صفحہ اچھی روشنی میں ساکن رکھیں اور فوکس کے لیے چھوئیں۔ اسکین کا حصہ منتخب کرنے کے لیے پیش منظر پر انگلی کھینچیں۔ معاون کیمروں میں روشنی کی سطح بدل سکتے ہیں۔ خودکار اسکین رکنے پر بھی دستی اسکین کر سکتے ہیں۔</string>
     <string name="help_gallery">قرآن کی تصویر یا اسکرین شاٹ منتخب کرتے ہی پورے عکس کا آف لائن اسکین شروع ہوگا۔ نتیجے سے واپس آ کر حصہ تراش کر دوبارہ اسکین بھی کر سکتے ہیں۔ تصویر کا رخ EXIF سے پڑھا جاتا ہے۔</string>
     <string name="help_review">ہر اسکین کا نتیجہ جانچیں۔ تلاوت چلانے سے پہلے مکمل مستند آیت کو مطبوعہ صفحے سے ملائیں اور سورت اور آیت نمبر دیکھیں۔ تلاوت آپ کے حکم سے چلتی ہے۔</string>
-    <string name="help_recitation">قانونی طور پر حاصل کی گئی آیات کی MP3 زپ فائل درآمد کریں۔ لفظ بہ لفظ تلاوت کے لیے انہی ریکارڈنگز اور متن کے جانچے ہوئے اوقات درکار ہیں۔ ضروری فائلیں غائب ہوں یا میل نہ کھائیں تو تلاوت یا نشان دہی دستیاب نہیں ہوتی۔</string>
+    <string name="help_recitation">پہلی بار مشاری العفاسی کی تلاوت انٹرنیٹ سے چلے گی اور وہ آیت فون میں محفوظ ہو جائے گی۔ مکمل محفوظ آیت بعد میں انٹرنیٹ کے بغیر چلے گی۔ صرف تلاوت کی آڈیو ڈاؤن لوڈ ہوتی ہے؛ اسکین کی تصاویر اور او سی آر متن فون سے باہر نہیں جاتے۔</string>
     <string name="help_validation">اصل اینڈرائیڈ فون پر جانچ اور پاکستانی و مدنی صفحات پر متن پہچاننے کی درستی کا جائزہ باقی ہے۔ عربی متن تنزیل عثمانی v1.1 سے ہے۔</string>
-    <string name="about_sources">عربی متن کی پہچان کے لیے Tesseract4Android اور tessdata_fast (Apache 2.0) استعمال ہوتے ہیں۔ مستند قرآنی متن تنزیل عثمانی v1.1 (CC BY 3.0)، https://tanzil.net سے ہے۔ ایپ اصل متن کی سالمیت جانچتی ہے۔ آزاد علمی جائزہ اور متن کی نمائش کی جانچ باقی ہیں۔ آڈیو اور الفاظ کے جانچے ہوئے اوقات الگ درآمد کیے جاتے ہیں۔</string>
+    <string name="about_sources">عربی متن کی پہچان کے لیے Tesseract4Android اور tessdata_fast (Apache 2.0) استعمال ہوتے ہیں۔ مستند قرآنی متن تنزیل عثمانی v1.1 (CC BY 3.0)، https://tanzil.net سے ہے۔ آیت کی تلاوت Al Quran Cloud CDN کے مشاری العفاسی ایڈیشن ar.alafasy سے چلتی ہے اور پہلی بار نجی ذخیرے میں محفوظ ہوتی ہے۔ تجارتی استعمال اور تلاوت کے حقوق کی اجازت فراہم کنندہ اور قاری سے الگ تصدیق کریں۔</string>
     <string name="live_scan_full_image">کیمرے کی پوری تصویر استعمال کریں</string>
     <string name="live_scan_full_image_selected">پوری تصویر منتخب ہے۔ ابھی اسکین کرنے کے لیے تصویر اسکین کریں کا بٹن استعمال کریں۔</string>
-    <string name="recitation_title">قرآن اسکین ریڈر · آف لائن تلاوت</string>
-    <string name="recitation_intro">قرآنی متن تنزیل عثمانی v1.1 سے ہے۔ سننے کے لیے آڈیو پیک درآمد کریں۔ تلاوت چلانے سے پہلے اسکین کی دستی جانچ درکار ہے۔</string>
+    <string name="recitation_title">قرآن اسکین ریڈر · تلاوت</string>
+    <string name="recitation_intro">قرآن کا صفحہ اسکین کریں یا آیت منتخب کریں۔ پہلی بار آڈیو چلانے کے لیے انٹرنیٹ درکار ہے؛ پھر آیت فون میں محفوظ ہو کر آف لائن چلے گی۔</string>
     <string name="recitation_surah">سورت نمبر</string>
     <string name="recitation_ayah">آیت نمبر</string>
     <string name="recitation_choose_ayah">آیت منتخب کریں</string>
@@ -91,7 +91,7 @@
     <string name="recitation_check_resources">مقامی وسائل کی جانچ جاری ہے…</string>
     <string name="recitation_check_audio">آف لائن آڈیو پیک کی جانچ جاری ہے…</string>
     <string name="recitation_check_timing">لفظ بہ لفظ ٹائمنگ پیک چیک کیا جا رہا ہے…</string>
-    <string name="recitation_checks_notice">چیک سم فائل کی سالمیت جانچتی ہے۔ قاری، تلفظ، اعراب اور لفظی اوقات کی انسانی تصدیق درکار ہے۔</string>
+    <string name="recitation_checks_notice">اسکین شدہ متن کا اصل آیت سے موازنہ کریں۔ سننے سے پہلے حوالہ اور عربی متن دیکھ لیں۔</string>
     <string name="recitation_finished">آڈیو ختم ہوگئی۔</string>
     <string name="live_title">قرآن کا براہ راست اسکین</string>
     <string name="live_preparing">کیمرہ تیار ہو رہا ہے…</string>
@@ -139,7 +139,7 @@
     <string name="recitation_invalid_reference">درست سورت اور آیت کا نمبر منتخب کریں۔</string>
     <string name="recitation_no_timings">اس آیت کے الفاظ کے اوقات موجود نہیں۔</string>
     <string name="recitation_no_exact_timings">لفظ الگ سے نہیں چل سکتا کیونکہ درست اوقات موجود نہیں۔</string>
-    <string name="recitation_no_audio">مقامی آڈیو موجود نہیں۔ اجازت یافتہ اور جانچا ہوا MP3 پیک درآمد کریں۔</string>
+    <string name="recitation_no_audio">اس آیت کی آڈیو دستیاب نہیں۔</string>
     <string name="recitation_verifying_audio">مقامی ریکارڈنگ کی جانچ جاری ہے…</string>
     <string name="gallery_scan_error">تصویر اسکین نہیں ہو سکی۔ واپس جا کر دوسرا حصہ منتخب کریں یا چھوٹی تصویر آزمائیں۔</string>
 
@@ -156,11 +156,11 @@
     <string name="audio_pack_label">%1$s · %2$s\n%3$s</string>
     <string name="audio_pack_removed">آڈیو پیک ہٹا دیا گیا۔</string>
     <string name="audio_pack_selected">آڈیو پیک منتخب ہو گیا۔</string>
-    <string name="recitation_no_recording_for_verse">%1$d:%2$d کے لیے اجازت یافتہ مقامی ریکارڈنگ نصب نہیں ہے۔</string>
+    <string name="recitation_no_recording_for_verse">%1$d:%2$d کی مشاری العفاسی تلاوت پہلی بار انٹرنیٹ سے چلے گی اور آف لائن استعمال کے لیے محفوظ ہو جائے گی۔</string>
     <string name="recitation_no_matching_timings">%1$s: آیت کی آڈیو نصب ہے۔ اسی آڈیو اور متن سے مطابقت رکھنے والے جانچے گئے اوقات دستیاب نہیں ہیں۔</string>
     <string name="recitation_load_failed">مقامی آیت یا اس کی آڈیو کا ڈیٹا نہیں کھل سکا۔</string>
     <string name="recitation_preparing_follow">الفاظ نمایاں کرنے کی تیاری ہو رہی ہے۔ ایم پی تھری میں مقام کا تعین تخمینی ہے اور اوقات کا جائزہ ضروری ہے۔</string>
-    <string name="recitation_preparing_full">آیت کی مقامی آڈیو تیار ہو رہی ہے…</string>
+    <string name="recitation_preparing_full">آیت کی تلاوت تیار ہو رہی ہے…</string>
     <string name="recitation_word_selected">%2$d میں سے لفظ %1$d منتخب ہے۔ اوقات صارف کے فراہم کردہ ہیں اور سن کر جائزہ لینا ضروری ہے۔</string>
     <string name="recitation_preparing_word">لفظ %1$d کی تیاری ہو رہی ہے۔ ایم پی تھری میں مقام کا تعین تخمینی ہے۔ وقت کا سن کر جائزہ لینا ضروری ہے۔</string>
     <string name="recitation_recording_check_failed">مقامی ریکارڈنگ کی تصدیق نہیں ہو سکی۔ آیت دوبارہ منتخب کریں۔ مسئلہ برقرار رہے تو آڈیو پیک چیک کریں۔</string>
@@ -192,4 +192,14 @@
     <string name="scan_word_reference">سورت %1$d · آیت %2$d · لفظ %3$d</string>
     <string name="scan_words_reference">سورت %1$d · آیت %2$d · الفاظ %3$d–%4$d</string>
     <string name="recitation_play_scan_phrase">ملنے والے الفاظ سنیں</string>
+    <string name="recitation_checking_audio_cache">محفوظ تلاوت تلاش کی جا رہی ہے…</string>
+    <string name="recitation_streaming_saving">آن لائن تلاوت چل رہی ہے اور آیت آف لائن استعمال کے لیے محفوظ ہو رہی ہے…</string>
+    <string name="recitation_playing_offline">محفوظ تلاوت انٹرنیٹ کے بغیر چل رہی ہے۔</string>
+    <string name="recitation_saved_offline">تلاوت محفوظ ہو گئی۔ اب یہ آیت آف لائن چل سکتی ہے۔</string>
+    <string name="recitation_cache_failed">تلاوت آن لائن چل سکتی ہے لیکن محفوظ نہیں ہو سکی۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔</string>
+    <string name="recitation_stream_failed">تلاوت نہیں چل سکی۔ پہلی بار انٹرنیٹ درکار ہے؛ محفوظ آیات آف لائن چلتی ہیں۔</string>
+    <string name="recitation_clear_downloads">محفوظ تلاوتیں حذف کریں</string>
+    <string name="recitation_clear_downloads_confirm">کیا فون سے تمام محفوظ آیات کی آڈیو حذف کرنی ہے؟ اگلی بار چلانے کے لیے انٹرنیٹ درکار ہوگا۔</string>
+    <string name="recitation_clearing_downloads">محفوظ تلاوتیں حذف کی جا رہی ہیں…</string>
+    <string name="recitation_downloads_cleared">محفوظ تلاوتیں حذف ہو گئیں۔</string>
 </resources>

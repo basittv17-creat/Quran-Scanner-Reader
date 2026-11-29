@@ -31,6 +31,7 @@ class OfflineAyahPlayer(
     private val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
     private var player: MediaPlayer? = null
+    private var playbackErrorMessage = R.string.audio_playback_failed
     private var speed = 1f
     private var prepared = false
     private var seeking = false
@@ -72,9 +73,32 @@ class OfflineAyahPlayer(
         endMs: Int? = null,
         requiredDurationMs: Int = 0,
         slowPlayback: Boolean = false
+    ) = playSource(startMs, endMs, requiredDurationMs, slowPlayback, R.string.audio_playback_failed) {
+        it.setDataSource(recording)
+    }
+
+    fun playUrl(url: String, slowPlayback: Boolean = false) {
+        val filename = url.removePrefix(AyahAudioAddress.CDN_BASE_URL).removeSuffix(".mp3")
+        require(url.startsWith(AyahAudioAddress.CDN_BASE_URL) &&
+            url.endsWith(".mp3") && filename.toIntOrNull() in 1..6236) {
+            "Unapproved recitation audio URL"
+        }
+        playSource(0, null, 0, slowPlayback, R.string.recitation_stream_failed) {
+            it.setDataSource(url)
+        }
+    }
+
+    private fun playSource(
+        startMs: Int,
+        endMs: Int?,
+        requiredDurationMs: Int,
+        slowPlayback: Boolean,
+        errorMessage: Int,
+        setDataSource: (MediaPlayer) -> Unit
     ) {
         stop()
         if (released) return
+        playbackErrorMessage = errorMessage
         try {
             val range = PlaybackRange(startMs, endMs, requiredDurationMs)
             if (!requestFocus()) {
@@ -87,12 +111,12 @@ class OfflineAyahPlayer(
             speed = if (slowPlayback) 0.75f else 1f
             playWhenReady = true
             mp.setAudioAttributes(attributes)
-            mp.setDataSource(recording)
+            setDataSource(mp)
             mp.setOnCompletionListener {
                 if (player === mp) { stop(); onFinished() }
             }
             mp.setOnErrorListener { _, _, _ ->
-                if (player === mp) fail(R.string.audio_playback_failed)
+                if (player === mp) fail(playbackErrorMessage)
                 true
             }
             mp.setOnSeekCompleteListener {
@@ -111,10 +135,10 @@ class OfflineAyahPlayer(
                             mp.seekTo(startMs)
                         }
                     } else startIfReady()
-                } catch (e: Exception) { fail(R.string.audio_preparation_failed) }
+                } catch (e: Exception) { fail(playbackErrorMessage) }
             }
             mp.prepareAsync()
-        } catch (e: Exception) { fail(R.string.audio_playback_failed) }
+        } catch (e: Exception) { fail(playbackErrorMessage) }
     }
 
     private fun startIfReady() {
@@ -135,7 +159,7 @@ class OfflineAyahPlayer(
             }
             handler.removeCallbacks(checkpoint)
             if (range.isSegment) handler.post(checkpoint)
-        } catch (e: Exception) { fail(R.string.audio_playback_failed) }
+        } catch (e: Exception) { fail(playbackErrorMessage) }
     }
 
     private fun requestFocus(): Boolean {
