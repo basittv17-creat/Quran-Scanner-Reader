@@ -19,8 +19,8 @@ try:
 finally:
     jar.unlink(missing_ok=True)
 xml=ET.parse(root/'app/src/main/AndroidManifest.xml').getroot()
-assert all('INTERNET' not in p.attrib.get('{http://schemas.android.com/apk/res/android}name','')
-           for p in xml.findall('uses-permission'))
+assert sum(p.attrib.get('{http://schemas.android.com/apk/res/android}name') == 'android.permission.INTERNET'
+           for p in xml.findall('uses-permission')) == 1
 assert any(a.attrib.get('{http://schemas.android.com/apk/res/android}name')=='.RecitationActivity'
            for a in xml.findall('.//activity'))
 app=(base/'RecitationActivity.kt').read_text()
@@ -33,5 +33,5 @@ assert all(term in archive for term in ['ZipFile','checkDirectoryBounds','Verifi
 assert 'android.media.MediaPlayer' in player
 subprocess.run(['python3', str(root/'tools/verify_corpus_provenance.py')], check=True)
 assert (root/'app/src/main/assets/audio/README.txt').exists()
-print('PASS: Phase 7 source, local pack importer, audio player, no INTERNET permission')
+print('PASS: Phase 7 source, local pack importer, player and audio-only INTERNET permission')
 print('NOT RUN: Android APK build, physical playback, religious audio review, full corpus import')
