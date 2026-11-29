@@ -583,7 +583,8 @@ class LiveScanActivity : ComponentActivity() {
             if (!isCurrentScan(claim, region)) return
             val corpus = OfflineCorpus(applicationContext)
             val complete = corpus.isComplete()
-            val exact = if (complete) ConservativeVerseMatcher(corpus.asMap()).match(scan.rawUnverifiedText)
+            val exactText = scan.rawUnverifiedText.ifBlank { scan.sparseText }
+            val exact = if (complete) ConservativeVerseMatcher(corpus.asMap()).match(exactText)
                 as? RecognitionResult.VerifiedCandidate else null
             val page = if (complete && exact == null)
                 QuranPageVerseMatcher.find(
