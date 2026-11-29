@@ -1,0 +1,115 @@
+name: Android APK and AAB ZIP artifacts
+
+on:
+  push:
+    branches:
+      - main
+      - "build-artifacts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-package:
+    name: Build APK and AAB as separate ZIP artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Check Android SDK availability
+        run: |
+          test -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "Android SDK: ${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Build debug APK and release AAB
+        run: gradle --no-daemon --stacktrace :app:assembleDebug :app:bundleRelease
+
+      - name: Create two independent ZIP files with SHA-256 checksums
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+          BUILD_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          import re
+          import zipfile
+          import os
+
+          apk_files = sorted(Path("app/build/outputs/apk/debug").glob("*.apk"))
+          aab_files = sorted(Path("app/build/outputs/bundle/release").glob("*.aab"))
+          if len(apk_files) != 1:
+              raise SystemExit(f"Expected exactly one debug APK, found {len(apk_files)}")
+          if len(aab_files) != 1:
+              raise SystemExit(f"Expected exactly one release AAB, found {len(aab_files)}")
+
+          gradle_file = Path("app/build.gradle.kts").read_text(encoding="utf-8")
+          version_code = re.search(r"versionCode\\s*=\\s*(\\d+)", gradle_file)
+          version_name = re.search(r'versionName\\s*=\\s*"([^"]+)"', gradle_file)
+          if not version_code or not version_name:
+              raise SystemExit("Could not read app versionCode/versionName")
+
+          build_info = (
+              f"Application: Quran Scanner Reader\\n"
+              f"Version: {version_name.group(1)} (code {version_code.group(1)})\\n"
+              f"Commit: {os.environ['BUILD_COMMIT']}\\n"
+              f"GitHub Actions run: {os.environ['BUILD_RUN_NUMBER']}\\n"
+          )
+
+          def package(source: Path, zip_path: Path, inner_name: str, note: str) -> None:
+              digest = sha256(source.read_bytes()).hexdigest()
+              zip_path.parent.mkdir(parents=True, exist_ok=True)
+              with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+                  archive.write(source, arcname=inner_name)
+                  archive.writestr(
+                      "BUILD-INFO.txt",
+                      build_info + "\\n" + note + "\\n"
+                  )
+                  archive.writestr("SHA256SUMS.txt", f"{digest}  {inner_name}\\n")
+              print(f"Created {zip_path} ({zip_path.stat().st_size} bytes)")
+
+          package(
+              apk_files[0],
+              Path("dist/Quran-Scanner-Reader-APK.zip"),
+              "Quran-Scanner-Reader-debug.apk",
+              "This is a debug-signed APK for testing and direct installation. It is not a production-signed release."
+          )
+          package(
+              aab_files[0],
+              Path("dist/Quran-Scanner-Reader-AAB.zip"),
+              "Quran-Scanner-Reader-release-unsigned.aab",
+              "This is an unsigned release AAB because no release signing configuration/keystore is present in the repository. Sign it with the owner's private upload key before Google Play upload."
+          )
+          PY
+
+      - name: Upload APK ZIP
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Quran-Scanner-Reader-APK-ZIP
+          path: dist/Quran-Scanner-Reader-APK.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload AAB ZIP
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Quran-Scanner-Reader-AAB-ZIP
+          path: dist/Quran-Scanner-Reader-AAB.zip
+          if-no-files-found: error
+          retention-days: 30
