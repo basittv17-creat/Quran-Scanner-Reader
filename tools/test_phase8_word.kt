@@ -5,6 +5,7 @@ fun reject(name: String, block: () -> Unit) {
     check(rejected) { "Must reject $name" }
 }
 fun main() {
+    verifyAyahAudioAddress()
     val verse = "كَلِمَةٌ ثَانِيَةٌ" // synthetic test fixture, NOT Quran text
     val textHash = WordTimingFormat.verseDigest(verse)
     val timing = "1\t0\t240\n2\t270\t610\n"

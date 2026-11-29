@@ -1,6 +1,6 @@
 package org.quranscan.reader.audio
 
-fun main() {
+fun verifyAyahAudioAddress() {
     check(AyahAudioAddress.globalAyah(AudioVerseKey(1, 1)) == 1)
     check(AyahAudioAddress.globalAyah(AudioVerseKey(2, 1)) == 8)
     check(AyahAudioAddress.globalAyah(AudioVerseKey(2, 255)) == 262)

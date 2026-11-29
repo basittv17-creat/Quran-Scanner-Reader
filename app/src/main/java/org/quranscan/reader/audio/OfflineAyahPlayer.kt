@@ -16,7 +16,7 @@ import androidx.core.content.ContextCompat
 import org.quranscan.reader.R
 import java.io.FileDescriptor
 
-/** Foreground, local-only playback. MP3 segment seeking remains approximate.
+/** Foreground recitation playback from local files or the allow-listed HTTPS stream. MP3 segment seeking remains approximate.
  * All controls and callbacks run on the main thread; preparation is asynchronous.
  * Focus loss and headphone disconnect revoke the activity’s playback confirmation.
  */

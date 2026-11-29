@@ -9,6 +9,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.URL
 import java.security.MessageDigest
+import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
@@ -158,7 +159,7 @@ class AyahAudioCache(context: Context) {
         private const val READ_TIMEOUT_MS = 20_000
         private val SHA_PATTERN = Regex("[a-fA-F0-9]{64}")
         private val ioLock = Any()
-        private val inFlight = ConcurrentHashMap.newKeySet<Int>()
+        private val inFlight = Collections.newSetFromMap(ConcurrentHashMap<Int, Boolean>())
         private val mainHandler = Handler(Looper.getMainLooper())
         private val downloads = Executors.newSingleThreadExecutor { task ->
             Thread(task, "QuranAyahAudioCache").apply { isDaemon = true }
