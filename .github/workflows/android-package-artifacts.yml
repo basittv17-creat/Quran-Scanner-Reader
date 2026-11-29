@@ -60,7 +60,7 @@ jobs:
               raise SystemExit(f"Expected exactly one release AAB, found {len(aab_files)}")
 
           gradle_file = Path("app/build.gradle.kts").read_text(encoding="utf-8")
-          version_code = re.search(r"versionCode\s*=\s*(\\d+)", gradle_file)
+          version_code = re.search(r"versionCode\s*=\s*(\d+)", gradle_file)
           version_name = re.search(r'versionName\s*=\s*"([^"]+)"', gradle_file)
           if not version_code or not version_name:
               raise SystemExit("Could not read app versionCode/versionName")
