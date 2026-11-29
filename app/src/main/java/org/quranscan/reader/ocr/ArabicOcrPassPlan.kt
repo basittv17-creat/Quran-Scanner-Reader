@@ -13,12 +13,9 @@ internal object ArabicOcrPassPlan {
         else -> listOf(Layout.AUTO, Layout.SINGLE_BLOCK, Layout.SINGLE_COLUMN)
     }
 
-    /** Split page-like captures into overlapping strips only when enough pixels are available. */
+    /** Split horizontally so every OCR strip retains the full width of Arabic text lines. */
     fun pageBandCount(width: Int, height: Int): Int {
-        if (width < 320 || height < 320) return 0
-        val longEdge = maxOf(width, height)
-        val shortEdge = minOf(width, height)
-        if (longEdge < 720 || longEdge.toDouble() / shortEdge.toDouble() < 1.12) return 0
-        return if (longEdge >= 1200) 3 else 2
+        if (width < 600 || height < 520) return 0
+        return if (height >= 1200) 3 else 2
     }
 }
