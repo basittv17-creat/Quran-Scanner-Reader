@@ -28,14 +28,15 @@ class ArabicOcrPassPlanTest {
         assertEquals(ArabicOcrPassPlan.layouts("AUTO"), ArabicOcrPassPlan.layouts("unknown"))
     }
 
-    @Test fun pageBandsAreBoundedForPortraitAndLandscapePages() {
-        assertEquals(3, ArabicOcrPassPlan.pageBandCount(1500, 1000))
+    @Test fun pageBandsKeepFullArabicLineWidthAndUseBoundedHorizontalStrips() {
+        assertEquals(2, ArabicOcrPassPlan.pageBandCount(1500, 1000))
         assertEquals(3, ArabicOcrPassPlan.pageBandCount(1000, 1500))
         assertEquals(2, ArabicOcrPassPlan.pageBandCount(900, 700))
         assertEquals(2, ArabicOcrPassPlan.pageBandCount(700, 900))
         assertEquals(0, ArabicOcrPassPlan.pageBandCount(500, 500))
         assertEquals(0, ArabicOcrPassPlan.pageBandCount(640, 320))
         assertEquals(0, ArabicOcrPassPlan.pageBandCount(900, 200))
-        assertTrue(ArabicOcrPassPlan.pageBandCount(1200, 900) <= 3)
+        assertEquals(2, ArabicOcrPassPlan.pageBandCount(1200, 900))
+        assertEquals(3, ArabicOcrPassPlan.pageBandCount(1200, 1400))
     }
 }
