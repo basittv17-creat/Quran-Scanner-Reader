@@ -59,7 +59,7 @@
     <string name="settings_paused">موقوف</string>
     <string name="settings_enabled">فعال</string>
     <string name="settings_recitation">تلاوت اور محفوظ آڈیو</string>
-    <string name="settings_storage">تلاوت کی آڈیو ہر آیت کے ساتھ ایپ کے نجی ذخیرے میں محفوظ ہوتی ہے۔ جگہ خالی کرنے کے لیے ریڈر میں محفوظ تلاوتیں حذف کریں۔</string>
+    <string name="settings_storage">اندرونی ذخیرے میں %1$d میبی بائٹ خالی ہے۔ تلاوت کی آڈیو ہر آیت کے ساتھ ایپ کے نجی ذخیرے میں محفوظ ہوتی ہے۔ جگہ خالی کرنے کے لیے ریڈر میں محفوظ تلاوتیں حذف کریں۔</string>
     <string name="reader_privacy">تصاویر اور او سی آر پر کارروائی فون پر ہوتی ہے۔ تلاوت کی آڈیو ایپ کے نجی ذخیرے میں ڈاؤن لوڈ ہوتی ہے۔ کلاؤڈ بیک اپ بند ہے۔</string>
     <string name="settings_model">شامل عربی ماڈل tessdata_fast (ara.traineddata) ہے، جو Apache 2.0 لائسنس کے تحت ہے۔</string>
     <string name="nav_back">واپس</string>

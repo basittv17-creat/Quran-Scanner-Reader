@@ -57,7 +57,7 @@
     <string name="settings_paused">Paused</string>
     <string name="settings_enabled">Enabled</string>
     <string name="settings_recitation">Recitation and saved audio</string>
-    <string name="settings_storage">Recitation audio is saved in private app storage one ayah at a time. Use Clear saved recitations in the reader to free space.</string>
+    <string name="settings_storage">Available internal storage is %1$d MiB. Recitation audio is saved in private app storage one ayah at a time. Use Clear saved recitations in the reader to free space.</string>
     <string name="reader_privacy">Images and OCR are processed locally. Recitation audio is downloaded to private app storage. Cloud backup is disabled.</string>
     <string name="settings_model">Bundled Arabic OCR model is tessdata_fast (ara.traineddata), licensed under Apache 2.0.</string>
     <string name="nav_back">Back</string>
