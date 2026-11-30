@@ -43,6 +43,12 @@ class VerseCandidatesPartialMatchTest {
         assertEquals(result.size, result.map { it.id }.toSet().size)
     }
 
+    @Test fun shortTwoLetterArabicWordsCanStillBeMatched() {
+        val result = VerseCandidates.suggest("حَقٌّ", corpus(), limit = 8)
+
+        assertTrue(result.any { it.id == third && it.wordCount == 1 })
+    }
+
     @Test fun twoWordsMatchedInTheMiddleOrAtTheEndRetainTheirWordPosition() {
         val result = VerseCandidates.suggest("مُحَمَّدٌ حَقٌّ", corpus(), limit = 8)
 
