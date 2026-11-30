@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
+import org.quranscan.reader.ocr.ArabicOcrPassPlan
 
 /** Offline, bounded-memory preprocessing for OCR. Never interprets Quranic text. */
 object ImagePreprocessor {
@@ -74,6 +75,60 @@ object ImagePreprocessor {
             }
         }
         return result
+    }
+
+    /**
+     * Convert a contrast-normalized page to a clean black/white variant using Otsu's
+     * global threshold. This is an additional OCR attempt, never a replacement for
+     * the original grayscale image (thin Quranic marks can disappear in thresholding).
+     */
+    fun otsu(source: Bitmap): Bitmap {
+        val width = source.width
+        val height = source.height
+        require(width > 1 && height > 1)
+        val pixels = IntArray(width * height)
+        source.getPixels(pixels, 0, width, 0, 0, width, height)
+        val histogram = IntArray(256)
+        for (pixel in pixels) {
+            val red = (pixel ushr 16) and 255
+            val green = (pixel ushr 8) and 255
+            val blue = pixel and 255
+            val gray = (54 * red + 183 * green + 19 * blue) ushr 8
+            histogram[gray]++
+        }
+        val threshold = OtsuThreshold.calculate(histogram)
+        for (index in pixels.indices) {
+            val pixel = pixels[index]
+            val red = (pixel ushr 16) and 255
+            val green = (pixel ushr 8) and 255
+            val blue = pixel and 255
+            val gray = (54 * red + 183 * green + 19 * blue) ushr 8
+            val value = if (gray > threshold) 255 else 0
+            pixels[index] = 0xff000000.toInt() or (value shl 16) or (value shl 8) or value
+        }
+        return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).apply {
+            setPixels(pixels, 0, width, 0, 0, width, height)
+        }
+    }
+
+    /**
+     * Return two or three overlapping strips from page-like images. Tesseract often
+     * segments a dense full page differently from a smaller block of printed Arabic.
+     * The overlap protects dots/diacritics and words near strip boundaries.
+     */
+    fun pageBands(source: Bitmap): List<Bitmap> {
+        val count = ArabicOcrPassPlan.pageBandCount(source.width, source.height)
+        if (count == 0) return emptyList()
+        val extent = source.height
+        val overlap = maxOf(8, (extent / count * 0.07f).toInt())
+        return (0 until count).map { index ->
+            val nominalStart = index * extent / count
+            val nominalEnd = (index + 1) * extent / count
+            val start = (nominalStart - overlap).coerceAtLeast(0)
+            val end = (nominalEnd + overlap).coerceAtMost(extent)
+            // Preserve each full line width; vertical slices could split connected Arabic words.
+            Bitmap.createBitmap(source, 0, start, source.width, end - start)
+        }
     }
 
     fun normalize(source: Bitmap, maxEdge: Int = 1600): Bitmap {

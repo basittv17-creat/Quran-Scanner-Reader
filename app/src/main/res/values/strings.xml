@@ -20,7 +20,7 @@
     <string name="live_crop_reset">Reset scan area</string>
     <string name="live_crop_updated">Scan area updated. Use Scan photo to scan it now.</string>
     <string name="scan_quality_low_light">The selected area looks dark. Add light and try again.</string>
-    <string name="scan_quality_low_detail">The selected area shows little detail. Hold the camera steady, refocus, or select a sharper photo.</string>
+    <string name="scan_quality_low_detail">The selected area looks soft or low-detail. Tap the text to focus, hold steady, move closer, then use Scan photo for a higher-resolution capture.</string>
     <plurals name="scan_processing_summary">
         <item quantity="one">OCR completed in %2$d ms · %1$d variant checked</item>
         <item quantity="other">OCR completed in %2$d ms · %1$d variants checked</item>
@@ -44,7 +44,7 @@
     <string name="home_corpus_invalid">The Quran text failed its integrity check. Matching is disabled.</string>
     <string name="home_privacy">Images and OCR stay on this device. Recitation audio is downloaded only when needed and saved for offline playback.</string>
     <string name="reader_title">Quran Scan Reader</string>
-    <string name="settings_ocr_info">The OCR profiles use the same general Arabic model. Testing on different print editions is pending.</string>
+    <string name="settings_ocr_info">The scanner uses one general Arabic model with multiple attempts: contrast normalization, Otsu thresholding, overlapping page strips and alternate layouts. Indo-Pak/Madani profiles change layout order only; they are not separately trained font models. Accuracy for every Arabic font is not guaranteed; real Mushaf testing is ongoing.</string>
     <string name="settings_profile">Change OCR profile (%1$s)</string>
     <string name="profile_auto">Automatic</string>
     <string name="profile_indo_pak">Indo-Pak</string>
@@ -125,10 +125,10 @@
     <string name="live_previous_scan_running">The previous scan is still running. Try again shortly.</string>
     <string name="live_frame_fallback">Scanning the next frame from the live preview…</string>
     <string name="live_capturing">Capturing the Quran page…</string>
-    <string name="live_auto_paused_notice">Automatic scanning paused. You can still scan a photo.</string>
+    <string name="live_auto_paused_notice">Automatic scanning is paused. Tap Resume automatic scanning, or use Scan photo for a single high-resolution capture.</string>
     <string name="live_auto_resumed_notice">Automatic scanning resumed. Review any recognized text.</string>
     <string name="live_processing">Recognizing Arabic text offline…</string>
-    <string name="live_empty_result">No readable Arabic found. Hold the page steady, improve lighting, and try again.</string>
+    <string name="live_empty_result">No readable Arabic text was returned. Tap Resume automatic scanning if it is paused, or use Scan photo for a sharper still; move closer, avoid glare, and crop to one or two lines.</string>
     <string name="live_no_reference">Verified Quran reference data is unavailable. Recitation is disabled.</string>
     <string name="live_no_candidate">No reliable verse candidate. Recitation is disabled.</string>
     <string name="live_exposure_step">Exposure step %1$d. Tap the page to focus.</string>

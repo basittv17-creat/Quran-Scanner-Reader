@@ -4,7 +4,7 @@
     <string name="live_crop_reset">اسکین کا حصہ بحال کریں</string>
     <string name="live_crop_updated">اسکین کا حصہ بدل گیا ہے۔ ابھی اسکین کرنے کے لیے تصویر اسکین کریں کا بٹن استعمال کریں۔</string>
     <string name="scan_quality_low_light">منتخب حصہ تاریک لگ رہا ہے۔ روشنی بڑھا کر دوبارہ کوشش کریں۔</string>
-    <string name="scan_quality_low_detail">منتخب حصے کی تفصیل کم ہے۔ کیمرا ساکن رکھیں، دوبارہ فوکس کریں یا زیادہ واضح تصویر منتخب کریں۔</string>
+    <string name="scan_quality_low_detail">منتخب حصہ دھندلا یا کم تفصیل والا ہے۔ عبارت پر تھپتھپا کر فوکس کریں، فون ساکن رکھیں، قریب جائیں اور زیادہ واضح تصویر کے لیے تصویر اسکین کریں کا بٹن دبائیں۔</string>
     <plurals name="scan_processing_summary">
         <item quantity="one">او سی آر %2$d ملی سیکنڈ میں مکمل ہوا · %1$d طریقہ آزمایا گیا</item>
         <item quantity="other">او سی آر %2$d ملی سیکنڈ میں مکمل ہوا · %1$d طریقے آزمائے گئے</item>
@@ -46,7 +46,7 @@
     <string name="home_corpus_invalid">قرآنی متن کی سالمیت کی جانچ ناکام ہوئی۔ آیت کی شناخت بند ہے۔</string>
     <string name="home_privacy">تصاویر اور او سی آر اسی فون پر رہتے ہیں۔ تلاوت کی آڈیو ضرورت کے وقت ڈاؤن لوڈ ہو کر آف لائن سننے کے لیے محفوظ ہوتی ہے۔</string>
     <string name="reader_title">قرآن اسکین ریڈر</string>
-    <string name="settings_ocr_info">متن پہچاننے کے تمام طریقوں میں ایک ہی عمومی عربی ماڈل استعمال ہوتا ہے۔ مختلف طباعتوں پر جانچ باقی ہے۔</string>
+    <string name="settings_ocr_info">اسکینر ایک عمومی عربی ماڈل کو کئی طریقوں سے آزماتا ہے: تصویر کا کنٹراسٹ بہتر کرنا، Otsu بائنری تصویر، صفحے کی اوورلیپ والی پٹیاں اور مختلف لے آؤٹ۔ انڈو پاک اور مدنی پروفائل صرف ترتیب بدلتے ہیں؛ یہ الگ تربیت یافتہ فونٹ ماڈل نہیں۔ ہر عربی فونٹ کی شناخت کی ضمانت نہیں، حقیقی قرآنی صفحات پر جانچ جاری ہے۔</string>
     <string name="settings_profile">متن پہچاننے کا طریقہ بدلیں (%1$s)</string>
     <string name="profile_auto">خودکار</string>
     <string name="profile_indo_pak">ہند و پاک</string>
@@ -127,10 +127,10 @@
     <string name="live_previous_scan_running">پچھلا اسکین جاری ہے۔ کچھ دیر بعد دوبارہ کوشش کریں۔</string>
     <string name="live_frame_fallback">کیمرے کے پیش منظر سے اگلی تصویر اسکین ہو رہی ہے…</string>
     <string name="live_capturing">قرآنی صفحے کی تصویر لی جا رہی ہے…</string>
-    <string name="live_auto_paused_notice">خودکار اسکین موقوف ہے۔ آپ اب بھی تصویر اسکین کر سکتے ہیں۔</string>
+    <string name="live_auto_paused_notice">خودکار اسکین موقوف ہے۔ دوبارہ شروع کرنے کے لیے خودکار اسکین دوبارہ چلائیں دبائیں، یا ایک واضح تصویر لینے کے لیے تصویر اسکین کریں دبائیں۔</string>
     <string name="live_auto_resumed_notice">خودکار اسکین دوبارہ شروع ہو گیا۔ شناخت شدہ متن کی جانچ کریں۔</string>
     <string name="live_processing">عربی متن کی آف لائن پہچان جاری ہے…</string>
-    <string name="live_empty_result">پڑھنے کے قابل عربی متن نہیں ملا۔ صفحہ ساکن رکھیں، روشنی بہتر کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="live_empty_result">پڑھنے کے قابل عربی متن نہیں ملا۔ اگر خودکار اسکین رکا ہے تو اسے دوبارہ شروع کریں، یا زیادہ واضح تصویر کے لیے تصویر اسکین کریں دبائیں۔ قریب جائیں، چمک سے بچیں اور ایک یا دو سطریں منتخب کریں۔</string>
     <string name="live_no_reference">مصدقہ قرآنی حوالہ دستیاب نہیں۔ تلاوت بند ہے۔</string>
     <string name="live_no_candidate">کوئی قابل اعتماد آیت نہیں ملی۔ تلاوت بند ہے۔</string>
     <string name="live_exposure_step">روشنی کا درجہ %1$d ہے۔ فوکس کے لیے صفحے پر تھپتھپائیں۔</string>

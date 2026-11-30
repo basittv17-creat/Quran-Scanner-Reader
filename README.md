@@ -16,7 +16,7 @@ Gallery images/screenshots start offline full-image OCR after selection, and use
 
 ## Android package status
 
-The current GitHub Actions workflow is source-only: it compiles Kotlin, processes Android resources, runs JVM tests and lint, and deliberately does not create APK/AAB files. Do not look for an APK artifact in the current workflow. Physical-device installation and audio tests remain pending separate package authorization.
+The `source-validation.yml` workflow remains source-only: it compiles Kotlin, processes Android resources, runs JVM tests and lint, and deliberately does not create APK/AAB files. The separate `android-package-artifacts.yml` workflow builds a debug APK and a release AAB, then uploads them as two independent ZIP artifacts. The APK is debug-signed for testing; the AAB is unsigned until the owner's private release key is configured. See [Android package artifacts](docs/ANDROID_PACKAGE_ARTIFACTS.md). Physical-device installation and audio tests remain separate QA gates.
 
 The reader displays the canonical Tanzil ayah and surah/ayah reference. A unique full-ayah match can start the Alafasy recitation immediately; first playback streams and saves the audio privately, and later plays use the saved file offline. Ambiguous single-word or partial matches require the user to choose a candidate. See [external assets and device QA](docs/EXTERNAL_ASSETS_AND_QA.md).
 

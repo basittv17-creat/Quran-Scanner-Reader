@@ -84,6 +84,9 @@ class LiveScanActivity : ComponentActivity() {
     private var targetRotation: Int? = null
     private var cameraFailed = false
     private var resumed = false
+    // An exact ayah match temporarily opens recitation; resume the live scanner on return.
+    private var resumeAutomaticAfterRecitation = false
+    private var autoResumeNoticePending = false
     private var permissionRequested = false
     private val displayManager by lazy { getSystemService(DisplayManager::class.java) }
     private val displayListener = object : DisplayManager.DisplayListener {
@@ -132,6 +135,7 @@ class LiveScanActivity : ComponentActivity() {
             scanRegion = LiveScanRegion.FULL_IMAGE
         }
         permissionRequested = savedInstanceState?.getBoolean("live_permission_requested") == true
+        resumeAutomaticAfterRecitation = savedInstanceState?.getBoolean("resume_auto_after_recitation") == true
         buildInterface()
     }
 
@@ -139,6 +143,7 @@ class LiveScanActivity : ComponentActivity() {
         outState.putBoolean("live_permission_requested", permissionRequested)
         outState.putFloatArray("live_scan_region", scanRegion.coordinates())
         outState.putBoolean("live_scan_full_image", scanRegion.useFullImage)
+        outState.putBoolean("resume_auto_after_recitation", resumeAutomaticAfterRecitation)
         super.onSaveInstanceState(outState)
     }
 
@@ -368,7 +373,8 @@ class LiveScanActivity : ComponentActivity() {
         val analysis = ImageAnalysis.Builder()
             .setTargetRotation(rotation)
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-            .setTargetResolution(android.util.Size(960, 720))
+            // More pixels help small Arabic dots and harakat in automatic preview scans.
+            .setTargetResolution(android.util.Size(1280, 960))
             .build()
         val still = ImageCapture.Builder()
             .setTargetRotation(rotation)
@@ -400,7 +406,14 @@ class LiveScanActivity : ComponentActivity() {
                 status.setText(R.string.live_camera_retry)
             } else if (state.type == CameraState.Type.OPEN) {
                 cameraFailed = false
-                status.setText(R.string.live_crop_hint)
+                when {
+                    paused.get() -> status.setText(R.string.live_auto_paused_notice)
+                    autoResumeNoticePending -> {
+                        status.setText(R.string.live_auto_resumed_notice)
+                        autoResumeNoticePending = false
+                    }
+                    else -> status.setText(R.string.live_crop_hint)
+                }
             }
         }
         if (gate.isCurrent(session)) {
@@ -564,14 +577,20 @@ class LiveScanActivity : ComponentActivity() {
         try {
             if (!isCurrentScan(claim, region)) return
             postStatus(getString(R.string.live_processing), claim.session, region)
-            val scan = OfflineArabicOcr(applicationContext).read(bitmap, profile, selectedRegion = true)
+            val scan = OfflineArabicOcr(applicationContext).read(
+                bitmap, profile, selectedRegion = true, tryRotations = true
+            )
             if (!isCurrentScan(claim, region)) return
             val corpus = OfflineCorpus(applicationContext)
             val complete = corpus.isComplete()
-            val exact = if (complete) ConservativeVerseMatcher(corpus.asMap()).match(scan.rawUnverifiedText)
+            val exactText = scan.rawUnverifiedText.ifBlank { scan.sparseText }
+            val exact = if (complete) ConservativeVerseMatcher(corpus.asMap()).match(exactText)
                 as? RecognitionResult.VerifiedCandidate else null
             val page = if (complete && exact == null)
-                QuranPageVerseMatcher.find(scan.rawUnverifiedText, corpus.asMap()) else null
+                QuranPageVerseMatcher.find(
+                    listOf(scan.rawUnverifiedText, scan.sparseText).filter { it.isNotBlank() }.joinToString("\n"),
+                    corpus.asMap()
+                ) else null
             val candidates = when {
                 exact != null -> listOf(VerseCandidates.Suggestion(exact.match.id, exact.match.canonicalArabic, 1f))
                 page != null && page.matches.isNotEmpty() -> page.matches
@@ -584,6 +603,7 @@ class LiveScanActivity : ComponentActivity() {
                 if (!isCurrentScan(claim, region) || isFinishing || isDestroyed) return@runOnUiThread
                 if (autoVerse != null && hasWindowFocus()) {
                     paused.set(true)
+                    resumeAutomaticAfterRecitation = true
                     togglePause.setText(R.string.live_resume_auto)
                     startActivity(Intent(this, RecitationActivity::class.java).apply {
                         putExtra(RecitationActivity.EXTRA_SURAH, autoVerse.surah)
@@ -674,6 +694,15 @@ class LiveScanActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         resumed = true
+        if (resumeAutomaticAfterRecitation) {
+            resumeAutomaticAfterRecitation = false
+            paused.set(false)
+            getSharedPreferences("quran_reader_settings", MODE_PRIVATE).edit()
+                .putBoolean("auto_scan_paused", false).apply()
+            togglePause.text = getString(R.string.live_pause_auto)
+            gate.resetInterval()
+            autoResumeNoticePending = true
+        }
         displayManager?.registerDisplayListener(displayListener, Handler(Looper.getMainLooper()))
         // Allow lifecycle dispatch and layout to complete before binding.
         previewView.post {
