@@ -202,4 +202,12 @@
     <string name="recitation_clear_downloads_confirm">کیا فون سے تمام محفوظ آیات کی آڈیو حذف کرنی ہے؟ اگلی بار چلانے کے لیے انٹرنیٹ درکار ہوگا۔</string>
     <string name="recitation_clearing_downloads">محفوظ تلاوتیں حذف کی جا رہی ہیں…</string>
     <string name="recitation_downloads_cleared">محفوظ تلاوتیں حذف ہو گئیں۔</string>
+    <string name="scan_single_word_note">ایک لفظ قرآن کی کئی آیات میں آ سکتا ہے۔ درست آیت چنیں یا زیادہ الفاظ اسکین کریں تاکہ نتیجہ محدود ہو سکے۔</string>
+    <string name="online_check_pending">مقامی قرآن دستیاب ہے؛ منتخب آیت کے لیے اضافی آن لائن متن کی جانچ بھی کی جائے گی۔</string>
+    <string name="online_checking">اس آیت کو آن لائن قرآن کے متن سے ملایا جا رہا ہے…</string>
+    <string name="online_match">القرآن کلاؤڈ کا آن لائن متن مقامی مستند آیت سے مطابقت رکھتا ہے۔</string>
+    <string name="online_mismatch">آن لائن متن مقامی نسخے سے مختلف ہے۔ مقامی تنزیل کا متن برقرار رکھا گیا ہے؛ تلاوت سے پہلے آیت کا جائزہ لیں۔</string>
+    <string name="online_unavailable">آن لائن تصدیق دستیاب نہیں۔ آف لائن قرآن کی تلاش اور محفوظ آڈیو پھر بھی کام کرتی رہے گی۔</string>
+    <string name="online_open_failed">قرآن کا بیرونی حوالہ نہیں کھل سکا۔</string>
+    <string name="recitation_open_quran_com">یہ آیت Quran.com پر کھولیں</string>
 </resources>

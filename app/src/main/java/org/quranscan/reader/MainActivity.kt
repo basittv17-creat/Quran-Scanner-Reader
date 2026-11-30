@@ -448,6 +448,9 @@ class MainActivity : Activity() {
                         action(getString(R.string.nav_recitation)) { recitation() }
                     } else {
                         label(getString(R.string.gallery_possible_matches), 14, gold)
+                        if (candidates.any { it.wordCount == 1 }) {
+                            label(getString(R.string.scan_single_word_note), 13, gold)
+                        }
                         candidates.forEach { c ->
                             val reference = candidateReference(c)
                             label(reference, 15, gold)
