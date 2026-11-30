@@ -1,5 +1,16 @@
 # Quran Scan Reader — Native Android development source
 
+## Unified Quran word matching — 30 November 2026
+
+[PR #5](https://github.com/basittv17-creat/Quran-Scanner-Reader/pull/5) merged into main as `c2272ff4910cbe5fd9f1e6db156c1869f64c3432`. The scanner now returns up to eight ranked review candidates for a single Arabic word or a contiguous partial phrase. It preserves word positions, highlights the matched range in the canonical ayah, and never auto-plays an ambiguous one-word match. Scan a longer phrase when a common word produces several possible ayat.
+
+The reader retains full Mishary Alafasy ayah streaming with first-play private caching for offline replay. Matched-word segment playback is exposed only when a matching local audio pack and reviewed word timings exist; otherwise the full ayah remains available. A bounded Al Quran Cloud Uthmani text check compares the selected ayah online without uploading the scan image or OCR text, and a Quran.com deep link opens the selected reference. See [unified matching and online verification](docs/UNIFIED_AYAH_MATCHING_AND_ONLINE_VERIFICATION.md).
+
+PR #5's final source validation [46486262228](https://github.com/basittv17-creat/Quran-Scanner-Reader/actions/runs/46486262228) passed Android compilation/resources, **92 JVM tests**, and lint (**0 errors / 27 warnings**). This was a source-only run and intentionally produced no APK/AAB. The separate main-branch packaging workflow builds two independent ZIP artifacts.
+
+**Accuracy boundary:** the bundled generic Arabic Tesseract model does not guarantee every font, Nastaliq/Indo-Pak print, Madani edition, harakat, or camera condition. Single-word results may be ambiguous. Real Mushaf benchmark data and physical Android-device QA are still required. Quran Foundation's authenticated Content API is not embedded in the APK; its client secret requires a backend. This build uses Al Quran Cloud's public ayah text endpoint and a Quran.com browser link.
+
+
 ## Current recitation update — 29 November 2026
 
 [Pull Request #3](https://github.com/basittv17-creat/Quran-Scanner-Reader/pull/3) adds first-play Mishary Alafasy streaming with a background per-ayah download into private phone storage. Once a complete ayah is cached, later playback uses the local MP3 without internet. Only audio uses the network; camera, gallery OCR and Quran matching stay on-device. PR #3 is merged into main as [8f8d3ed](https://github.com/basittv17-creat/Quran-Scanner-Reader/commit/8f8d3ed9c5b01489f6df9e413c021230251fb886). Source-only Actions [46242730484](https://github.com/basittv17-creat/Quran-Scanner-Reader/actions/runs/46242730484) passed: Android compile/resources, 72 JVM tests, 22 OCR metric tests, lint 0 errors / 28 warnings, and no APK/AAB artifacts. Physical-device and independent recitation review remain pending.
@@ -36,8 +47,7 @@ See [the current development handoff](docs/NEXT_STEPS.md) for source checkpoints
 
 **بِسْمِ اللّٰهِ الرَّحْمَٰنِ الرَّحِيمِ**
 
-This Android Studio **source** project is not a complete verified Quran reader and
-keeps camera, gallery OCR and Quran matching offline; the only network use is first-play ayah audio, which is cached for later offline playback.
+This Android Studio **source** project is not yet certified for every printed Quran font or physical-device condition. Camera/gallery OCR and primary Quran matching remain on-device; optional online ayah verification sends only a numeric verse reference to Al Quran Cloud, and first-play ayah audio streams then caches privately for offline replay. Quran.com opens as an external reference.
 
 ## Current verified continuation - 19 November 2026
 
