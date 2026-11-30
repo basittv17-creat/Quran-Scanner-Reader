@@ -61,14 +61,16 @@ class CoreSafetyTest {
         val r = ConservativeVerseMatcher(mapOf(VerseId(1, 1) to "مثال اصطناعي لا يمثل نص القرآن")).match("مثال اصطناعي لا يمثل نص القرآن")
         assertTrue(r is RecognitionResult.Uncertain)
     }
-    @Test fun repeatedTextRequiresReviewOfEveryCandidate() {
+    @Test fun repeatedTextRequiresReviewAndCommonSingleWordMatchesAreBounded() {
         val corpus = linkedMapOf<VerseId, String>()
         QuranVerseCounts.counts.forEachIndexed { s, n ->
             (1..n).forEach { a -> corpus[VerseId(s + 1, a)] = "اختبار بيانات تجريبية فقط" }
         }
         assertTrue(ConservativeVerseMatcher(corpus).match("اختبار بيانات تجريبية فقط") is RecognitionResult.Uncertain)
         assertEquals(3, VerseCandidates.suggest("اختبار بيانات تجريبية فقط", corpus).size)
-        assertTrue(VerseCandidates.suggest("اختبار", corpus).isEmpty())
+        val commonWordCandidates = VerseCandidates.suggest("اختبار", corpus)
+        assertEquals(8, commonWordCandidates.size)
+        assertTrue(commonWordCandidates.all { it.wordCount == 1 })
         assertTrue(VerseCandidates.suggest("اختبار بيانات تجريبية فقط", corpus - VerseId(1,1)).isEmpty())
     }
     @Test fun uniqueFullVerseMatchesAndKeepsCanonicalMarks() {
