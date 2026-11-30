@@ -4,7 +4,6 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.URL
-import java.security.MessageDigest
 import javax.net.ssl.HttpsURLConnection
 
 /**
@@ -42,7 +41,7 @@ object QuranOnlineTextVerifier {
             if (type != null && type != "application/json" && !type.endsWith("+json")) {
                 throw IOException("Online Quran source returned a non-JSON response")
             }
-            if (connection.contentLengthLong > MAX_RESPONSE_BYTES) {
+            if (connection.contentLength > MAX_RESPONSE_BYTES) {
                 throw IOException("Online Quran response is too large")
             }
             val payload = connection.inputStream.use { input ->
