@@ -1,12 +1,20 @@
 package org.quranscan.reader
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.quranscan.reader.core.QuranOnlineTextVerifier
+import org.quranscan.reader.core.VerseId
 
 /** The online verifier's text comparison is tested locally; no network calls are made. */
 class QuranOnlineTextVerifierTest {
+    @Test fun globalAyahNumbersMatchCanonicalQuranReferences() {
+        assertEquals(1, QuranOnlineTextVerifier.globalAyahNumber(VerseId(1, 1)))
+        assertEquals(160, QuranOnlineTextVerifier.globalAyahNumber(VerseId(2, 153)))
+        assertEquals(6236, QuranOnlineTextVerifier.globalAyahNumber(VerseId(114, 6)))
+    }
+
     @Test fun arabicDiacriticsAndAlifVariantsDoNotChangeTheComparedWords() {
         assertTrue(
             QuranOnlineTextVerifier.sameNormalizedAyah(
