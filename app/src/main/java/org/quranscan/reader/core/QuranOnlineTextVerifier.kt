@@ -1,6 +1,7 @@
 package org.quranscan.reader.core
 
 import org.json.JSONObject
+import java.text.Normalizer
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.URL
@@ -64,7 +65,8 @@ object QuranOnlineTextVerifier {
             val data = root.optJSONObject("data") ?: throw IOException("Missing ayah data")
             val surah = data.optJSONObject("surah") ?: throw IOException("Missing surah reference")
             val edition = data.optJSONObject("edition") ?: throw IOException("Missing Quran edition")
-            if (surah.optInt("number") != id.surah ||
+            if (data.optInt("number") != globalAyah ||
+                surah.optInt("number") != id.surah ||
                 data.optInt("numberInSurah") != id.ayah ||
                 edition.optString("identifier") != EXPECTED_EDITION) {
                 throw IOException("Online Quran source returned a different reference or edition")
@@ -84,10 +86,21 @@ object QuranOnlineTextVerifier {
 
     /** Public for deterministic unit tests; no source text is modified or persisted. */
     fun sameNormalizedAyah(localArabic: String, onlineArabic: String): Boolean {
-        val local = VerseCandidates.normalizedWords(localArabic)
-        val online = VerseCandidates.normalizedWords(onlineArabic)
+        val local = allArabicTokens(localArabic)
+        val online = allArabicTokens(onlineArabic)
         return local.isNotEmpty() && local == online
     }
+
+    private fun allArabicTokens(value: String): List<String> {
+        val clean = Normalizer.normalize(value, Normalizer.Form.NFKC)
+            .replace(ARABIC_MARKS, "")
+            .replace('ٱ', 'ا').replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+            .replace('ى', 'ي').replace('ی', 'ي').replace('ک', 'ك')
+        return ARABIC_WORD.findAll(clean).map { it.value }.toList()
+    }
+
+    private val ARABIC_MARKS = Regex("[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]")
+    private val ARABIC_WORD = Regex("[\\p{IsArabic}&&\\p{L}]+")
 
     private const val API_HOST = "api.alquran.cloud"
     private const val EXPECTED_EDITION = "quran-uthmani"
