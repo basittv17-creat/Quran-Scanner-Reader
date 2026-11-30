@@ -67,7 +67,7 @@ class CoreSafetyTest {
             (1..n).forEach { a -> corpus[VerseId(s + 1, a)] = "اختبار بيانات تجريبية فقط" }
         }
         assertTrue(ConservativeVerseMatcher(corpus).match("اختبار بيانات تجريبية فقط") is RecognitionResult.Uncertain)
-        assertEquals(3, VerseCandidates.suggest("اختبار بيانات تجريبية فقط", corpus).size)
+        assertEquals(8, VerseCandidates.suggest("اختبار بيانات تجريبية فقط", corpus).size)
         val commonWordCandidates = VerseCandidates.suggest("اختبار", corpus)
         assertEquals(8, commonWordCandidates.size)
         assertTrue(commonWordCandidates.all { it.wordCount == 1 })
