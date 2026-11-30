@@ -64,6 +64,7 @@ class RecitationActivity : ComponentActivity() {
     private val timer = Handler(Looper.getMainLooper())
     private lateinit var status: TextView
     private lateinit var onlineStatus: TextView
+    private lateinit var scannedPhraseButton: Button
     private lateinit var verseView: TextView
     private lateinit var verseReference: TextView
     private lateinit var scanHeading: TextView
@@ -184,8 +185,8 @@ class RecitationActivity : ComponentActivity() {
                 column.addView(this)
             }
         }
-        fun button(value: String, callback: () -> Unit) {
-            column.addView(Button(this).apply {
+        fun button(value: String, callback: () -> Unit): Button {
+            val control = Button(this).apply {
                 text = value
                 isAllCaps = false
                 minHeight = dp(51)
@@ -193,7 +194,9 @@ class RecitationActivity : ComponentActivity() {
                     if (importBusy) status.setText(R.string.import_busy)
                     else callback()
                 }
-            }, LinearLayout.LayoutParams(-1, -2))
+            }
+            column.addView(control, LinearLayout.LayoutParams(-1, -2))
+            return control
         }
         heading(getString(R.string.recitation_title), 22f, gold)
         heading(getString(R.string.recitation_intro), 15f)
@@ -246,11 +249,11 @@ class RecitationActivity : ComponentActivity() {
             showMode()
             playPreferred()
         }
-        button(getString(R.string.recitation_play_scan_phrase)) {
+        scannedPhraseButton = button(getString(R.string.recitation_play_scan_phrase)) {
             mode = RecitationMode.FOLLOW_WORDS
             showMode()
             playScannedPhrase()
-        }
+        }.apply { visibility = View.GONE }
         button(getString(R.string.recitation_open_quran_com)) {
             val uri = Uri.parse("https://quran.com/${activeKey.surah}/${activeKey.ayah}")
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
@@ -367,6 +370,7 @@ class RecitationActivity : ComponentActivity() {
         clearPlaybackConfirmation()
         onlineCheckToken++
         onlineStatus.setText(R.string.online_check_pending)
+        scannedPhraseButton.visibility = View.GONE
         confirmation.isEnabled = false
         lastHighlighted = -2
         canonicalArabic = null
@@ -407,6 +411,12 @@ class RecitationActivity : ComponentActivity() {
                     confirmation.isEnabled = true
                     timing = windows
                     recordingSelection = selection
+                    val scannedFirst = intent.getIntExtra(EXTRA_FIRST_WORD, -1)
+                    val scannedCount = intent.getIntExtra(EXTRA_WORD_COUNT, 0)
+                    val scannedAyah = activeKey.surah == intent.getIntExtra(EXTRA_SURAH, -1) &&
+                        activeKey.ayah == intent.getIntExtra(EXTRA_AYAH, -1)
+                    scannedPhraseButton.visibility = if (scannedAyah && selection != null && windows != null &&
+                        scannedFirst >= 0 && scannedCount in 1..(windows.size - scannedFirst)) View.VISIBLE else View.GONE
                     chosenWord = restoredWord.coerceIn(0, (windows?.size ?: 1) - 1)
                     verseReference.text = getString(R.string.canonical_ayah_reference, key.surah, key.ayah)
                     displayWord(if (mode == RecitationMode.SELECTED_WORD && windows != null) chosenWord else -1)
