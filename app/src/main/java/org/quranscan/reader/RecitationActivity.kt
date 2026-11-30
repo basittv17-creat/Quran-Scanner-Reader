@@ -1,6 +1,7 @@
 package org.quranscan.reader
 
 import android.content.Intent
+import android.net.Uri
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
@@ -33,6 +34,7 @@ import org.quranscan.reader.audio.WordHighlightText
 import org.quranscan.reader.audio.WordTimingFormat
 import org.quranscan.reader.core.OfflineCorpus
 import org.quranscan.reader.core.QuranVerseCounts
+import org.quranscan.reader.core.QuranOnlineTextVerifier
 import org.quranscan.reader.core.VerseId
 import org.quranscan.reader.core.VerseNavigation
 import java.io.FileInputStream
@@ -58,8 +60,10 @@ class RecitationActivity : ComponentActivity() {
     private val timingStore by lazy { OfflineWordTimingStore(applicationContext) }
     private val corpus by lazy { OfflineCorpus(applicationContext) }
     private val executor = Executors.newSingleThreadExecutor()
+    private val onlineExecutor = Executors.newSingleThreadExecutor()
     private val timer = Handler(Looper.getMainLooper())
     private lateinit var status: TextView
+    private lateinit var onlineStatus: TextView
     private lateinit var verseView: TextView
     private lateinit var verseReference: TextView
     private lateinit var scanHeading: TextView
@@ -74,6 +78,7 @@ class RecitationActivity : ComponentActivity() {
     private lateinit var confirmation: CheckBox
     private var slowPlayback = false
     private var selectionToken = 0
+    private var onlineCheckToken = 0
     private val playbackGate = RecitationPlaybackGate()
     private var recordingSelection: Pair<String, String>? = null
     private var activeKey = AudioVerseKey(1, 1)
@@ -223,6 +228,9 @@ class RecitationActivity : ComponentActivity() {
         status = heading(getString(R.string.recitation_check_resources), 14f, gold).apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
+        onlineStatus = heading(getString(R.string.online_check_pending), 12f, gold).apply {
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
         updateScanComparison(null)
         confirmation = CheckBox(this).apply {
             text = getString(R.string.confirm_verse)
@@ -235,7 +243,18 @@ class RecitationActivity : ComponentActivity() {
         column.addView(confirmation)
         button(getString(R.string.recitation_play_ayah)) {
             mode = RecitationMode.FULL_AYAH
+            showMode()
             playPreferred()
+        }
+        button(getString(R.string.recitation_play_scan_phrase)) {
+            mode = RecitationMode.FOLLOW_WORDS
+            showMode()
+            playScannedPhrase()
+        }
+        button(getString(R.string.recitation_open_quran_com)) {
+            val uri = Uri.parse("https://quran.com/${activeKey.surah}/${activeKey.ayah}")
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                .onFailure { onlineStatus.setText(R.string.online_open_failed) }
         }
         button(getString(R.string.recitation_pause)) {
             playbackGate.cancelRequest()
@@ -346,6 +365,8 @@ class RecitationActivity : ComponentActivity() {
 
     private fun loadSelection(restoredWord: Int = 0, notice: String? = null, autoPlay: Boolean = false) {
         clearPlaybackConfirmation()
+        onlineCheckToken++
+        onlineStatus.setText(R.string.online_check_pending)
         confirmation.isEnabled = false
         lastHighlighted = -2
         canonicalArabic = null
@@ -389,6 +410,7 @@ class RecitationActivity : ComponentActivity() {
                     chosenWord = restoredWord.coerceIn(0, (windows?.size ?: 1) - 1)
                     verseReference.text = getString(R.string.canonical_ayah_reference, key.surah, key.ayah)
                     displayWord(if (mode == RecitationMode.SELECTED_WORD && windows != null) chosenWord else -1)
+                    displayScannedRange()
                     updateScanComparison(key)
                     val details = when {
                         selection == null -> getString(R.string.recitation_no_recording_for_verse, s, a)
@@ -397,6 +419,7 @@ class RecitationActivity : ComponentActivity() {
                             windows.size, bidi.unicodeWrap(reciter.orEmpty()), windows.size)
                     }
                     status.text = if (notice == null) details else getString(R.string.status_with_details, notice, details)
+                    verifyOnlineAyah(VerseId(s, a), verse, token)
                     if (autoPlay && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                         mode = RecitationMode.FULL_AYAH
                         confirmation.isChecked = true
@@ -405,6 +428,36 @@ class RecitationActivity : ComponentActivity() {
                 }.onFailure {
                     status.setText(R.string.recitation_load_failed)
                 }
+            }
+        }
+    }
+
+    private fun displayScannedRange() {
+        val first = intent.getIntExtra(EXTRA_FIRST_WORD, -1)
+        val count = intent.getIntExtra(EXTRA_WORD_COUNT, 0)
+        val sameVerse = activeKey.surah == intent.getIntExtra(EXTRA_SURAH, -1) &&
+            activeKey.ayah == intent.getIntExtra(EXTRA_AYAH, -1)
+        val verse = canonicalArabic ?: return
+        if (sameVerse && first >= 0 && count > 0) {
+            verseView.text = WordHighlightText.decorate(verse, first, count)
+            // Keep the range visible through full-ayah playback; displayWord(-1) clears it later.
+            lastHighlighted = -3
+        }
+    }
+
+    private fun verifyOnlineAyah(id: VerseId, canonicalArabic: String, selectedToken: Int) {
+        val request = ++onlineCheckToken
+        onlineStatus.setText(R.string.online_checking)
+        onlineExecutor.execute {
+            val result = QuranOnlineTextVerifier.verify(id, canonicalArabic)
+            runOnUiThread {
+                if (selectedToken != selectionToken || request != onlineCheckToken ||
+                    isFinishing || isDestroyed) return@runOnUiThread
+                onlineStatus.setText(when (result.status) {
+                    QuranOnlineTextVerifier.Status.MATCH -> R.string.online_match
+                    QuranOnlineTextVerifier.Status.DIFFERENT_TEXT -> R.string.online_mismatch
+                    QuranOnlineTextVerifier.Status.UNAVAILABLE -> R.string.online_unavailable
+                })
             }
         }
     }
@@ -447,7 +500,7 @@ class RecitationActivity : ComponentActivity() {
 
     /** Stream on the first play while saving the same ayah for later offline use. */
     private fun playCachedAyah() {
-        cancelPlayback()
+        cancelPlayback(preserveScanHighlight = true)
         val request = playbackGate.beginRequest() ?: return
         val key = activeKey
         status.setText(R.string.recitation_checking_audio_cache)
@@ -549,11 +602,11 @@ class RecitationActivity : ComponentActivity() {
         )
     }
 
-    private fun cancelPlayback() {
+    private fun cancelPlayback(preserveScanHighlight: Boolean = false) {
         playbackGate.cancelRequest()
         highlightMode = null
         player.stop()
-        displayWord(-1)
+        if (preserveScanHighlight) displayScannedRange() else displayWord(-1)
     }
 
     private fun clearPlaybackConfirmation() {
@@ -575,7 +628,7 @@ class RecitationActivity : ComponentActivity() {
             status.setText(R.string.recitation_no_audio)
             return
         }
-        cancelPlayback()
+        cancelPlayback(preserveScanHighlight = playbackMode == RecitationMode.FULL_AYAH)
         val request = playbackGate.beginRequest() ?: return
         val (packId, expectedSha) = selection
         val key = activeKey
@@ -642,8 +695,10 @@ class RecitationActivity : ComponentActivity() {
     override fun onDestroy() {
         selectionToken++
         timer.removeCallbacks(highlightLoop)
+        onlineCheckToken++
         player.release()
         executor.shutdownNow()
+        onlineExecutor.shutdownNow()
         super.onDestroy()
     }
 }
