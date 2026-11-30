@@ -25,7 +25,7 @@ object VerseCandidates {
     fun normalizedWords(text: String): List<String> = arabicWord.findAll(normalize(text))
         .map { it.value }.filter { it.length >= 2 }.toList()
 
-    fun suggest(rawOcr: String, corpus: Map<VerseId, String>, limit: Int = 3): List<Suggestion> {
+    fun suggest(rawOcr: String, corpus: Map<VerseId, String>, limit: Int = 8): List<Suggestion> {
         if (rawOcr.length !in 1..20001 || corpus.size != 6236) return emptyList()
         // Keep boundaries between scripts, punctuation and lines so separate snippets cannot join.
         val runs = normalize(rawOcr).replace(nonArabic, "|").split('|').asSequence()
@@ -42,38 +42,53 @@ object VerseCandidates {
         }
         if (positions.isEmpty()) return emptyList()
 
-        val maximum = limit.coerceIn(1, 5)
-        val results = mutableListOf<Suggestion>()
+        // Keep the best contiguous run per ayah. A one-word match is still useful as
+        // a review candidate, but it is never enough evidence for automatic recitation.
+        val maximum = limit.coerceIn(1, 8)
+        val bestByVerse = linkedMapOf<VerseId, Suggestion>()
         var longest = 0
-        var occurrences = 0
         for ((id, arabic) in corpus) {
-            // This is the same whitespace boundary used by word-timing files.
+            // Keep the same whitespace boundaries as imported word-timing files.
             val canonicalWords = whitespace.split(arabic).map { word ->
                 val normalized = normalize(word)
                 arabicWord.findAll(normalized).joinToString("") { it.value }
             }
+            var verseBest = 0
+            var verseStart = -1
             for ((start, word) in canonicalWords.withIndex()) {
-                var best = 0
+                if (word.isEmpty()) continue
                 for ((run, index) in positions[word].orEmpty()) {
                     var count = 1
                     while (start + count < canonicalWords.size && index + count < run.size &&
+                        canonicalWords[start + count].isNotEmpty() &&
                         canonicalWords[start + count] == run[index + count]) count++
-                    best = maxOf(best, count)
+                    if (count > verseBest || (count == verseBest && (verseStart < 0 || start < verseStart))) {
+                        verseBest = count
+                        verseStart = start
+                    }
                 }
-                if (best == 0 || best < longest || (best == 1 && word.length < 4)) continue
-                if (best > longest) {
-                    longest = best
-                    results.clear()
-                    occurrences = 0
-                }
-                occurrences++
-                if (results.size < maximum) {
-                    results.add(Suggestion(id, arabic, best.toFloat() / canonicalWords.size, start, best))
+            }
+            if (verseBest == 0) continue
+            if (verseBest > longest) {
+                longest = verseBest
+                bestByVerse.clear()
+            }
+            if (verseBest == longest) {
+                val candidate = Suggestion(
+                    id, arabic, verseBest.toFloat() / canonicalWords.size.coerceAtLeast(1),
+                    verseStart, verseBest
+                )
+                val previous = bestByVerse[id]
+                if (previous == null || candidate.tokenCoverage > previous.tokenCoverage ||
+                    (candidate.tokenCoverage == previous.tokenCoverage && candidate.firstWord < previous.firstWord)) {
+                    bestByVerse[id] = candidate
                 }
             }
         }
-        // A common isolated word has too many possible locations to present as a useful result.
-        return if (longest == 1 && occurrences > maximum) emptyList() else results
+        return bestByVerse.values
+            .sortedWith(compareByDescending<Suggestion> { it.tokenCoverage }
+                .thenBy { it.id.surah }.thenBy { it.id.ayah })
+            .take(maximum)
     }
 
     /** Recover a review-only full-verse candidate from a short noisy OCR line. */
