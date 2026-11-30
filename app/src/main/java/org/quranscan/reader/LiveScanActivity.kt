@@ -648,13 +648,14 @@ class LiveScanActivity : ComponentActivity() {
                 rawOutput.text = result.take(1800)
                 rawOutput.visibility = if (result.isEmpty()) View.GONE else View.VISIBLE
                 resultGuidance.text = if (result.isEmpty()) getString(R.string.live_empty_result)
-                else listOf(
+                else listOfNotNull(
                     getString(R.string.gallery_ocr_unverified),
                     getString(when {
                         !complete -> R.string.live_no_reference
                         candidates.isEmpty() -> R.string.live_no_candidate
                         else -> R.string.gallery_possible_matches
-                    })
+                    }),
+                    getString(R.string.scan_single_word_note).takeIf { candidates.any { c -> c.wordCount == 1 } }
                 ).joinToString("\n")
                 val summary = resources.getQuantityString(R.plurals.scan_processing_summary, scan.variantsChecked,
                     scan.variantsChecked, scan.elapsedMs)
