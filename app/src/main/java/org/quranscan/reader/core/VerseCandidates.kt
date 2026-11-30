@@ -29,7 +29,7 @@ object VerseCandidates {
         if (rawOcr.length !in 1..20001 || corpus.size != 6236) return emptyList()
         // Keep boundaries between scripts, punctuation and lines so separate snippets cannot join.
         val runs = normalize(rawOcr).replace(nonArabic, "|").split('|').asSequence()
-            .map { piece -> whitespace.split(piece.trim()).filter { arabicWord.matches(it) } }
+            .map { piece -> arabicWord.findAll(piece).map { it.value }.toList() }
             .filter { it.isNotEmpty() }
             .take(128)
             .toList()
