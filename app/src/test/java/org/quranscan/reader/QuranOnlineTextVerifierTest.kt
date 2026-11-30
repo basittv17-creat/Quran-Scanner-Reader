@@ -25,6 +25,15 @@ class QuranOnlineTextVerifierTest {
         )
     }
 
+    @Test fun isolatedOneLetterArabicWordsAreNotIgnored() {
+        assertFalse(
+            QuranOnlineTextVerifier.sameNormalizedAyah(
+                "وَ اللَّهُ",
+                "اللَّهُ"
+            )
+        )
+    }
+
     @Test fun emptyOrNonArabicTextCannotVerifyAnAyah() {
         assertFalse(QuranOnlineTextVerifier.sameNormalizedAyah("", ""))
         assertFalse(QuranOnlineTextVerifier.sameNormalizedAyah(" ", "نص"))
