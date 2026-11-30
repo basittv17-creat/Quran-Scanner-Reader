@@ -22,7 +22,7 @@ object QuranOnlineTextVerifier {
     fun verify(id: VerseId, canonicalArabic: String): Result {
         var connection: HttpsURLConnection? = null
         return try {
-            val globalAyah = QuranVerseCounts.counts.take(id.surah - 1).sum() + id.ayah
+            val globalAyah = globalAyahNumber(id)
             val url = URL("https://api.alquran.cloud/v1/ayah/$globalAyah/quran-uthmani")
             connection = url.openConnection() as? HttpsURLConnection
                 ?: throw IOException("Expected HTTPS connection")
@@ -83,6 +83,10 @@ object QuranOnlineTextVerifier {
             connection?.disconnect()
         }
     }
+
+    /** Al Quran Cloud's ayah endpoint uses the one-based global ayah number. */
+    fun globalAyahNumber(id: VerseId): Int =
+        QuranVerseCounts.counts.take(id.surah - 1).sum() + id.ayah
 
     /** Public for deterministic unit tests; no source text is modified or persisted. */
     fun sameNormalizedAyah(localArabic: String, onlineArabic: String): Boolean {
