@@ -21,6 +21,7 @@ class VerseCandidatesPartialMatchTest {
         put(first, "هَٰذَا مُحَمَّدٌ كَلَامٌ طَيِّبٌ")
         put(second, "إِنَّ مُحَمَّدٌ رَسُولٌ كَرِيمٌ")
         put(third, "آيَةٌ مُحَمَّدٌ حَقٌّ")
+        put(VerseId(5, 6), "نُورٌ رَحْمَةٌ")
     }
 
     @Test fun aSingleDistinctArabicWordReturnsReviewCandidates() {
@@ -61,9 +62,11 @@ class VerseCandidatesPartialMatchTest {
     }
 
     @Test fun wordsSeparatedByAnotherScriptAreNotJoinedIntoOnePhrase() {
+        val target = VerseId(5, 6)
         val result = VerseCandidates.suggest("نُورٌ English رَحْمَةٌ", corpus(), limit = 8)
 
-        assertFalse(result.any { it.wordCount >= 2 })
+        assertTrue(result.any { it.id == target })
+        assertFalse(result.any { it.id == target && it.wordCount >= 2 })
     }
 
     @Test fun incompleteCorpusStillFailsClosed() {
