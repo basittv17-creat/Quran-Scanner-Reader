@@ -56,7 +56,7 @@ object VerseCandidates {
             var verseBest = 0
             var verseStart = -1
             for ((start, word) in canonicalWords.withIndex()) {
-                if (word.isEmpty()) continue
+                if (word.length < 2) continue
                 for ((run, index) in positions[word].orEmpty()) {
                     var count = 1
                     while (start + count < canonicalWords.size && index + count < run.size &&
