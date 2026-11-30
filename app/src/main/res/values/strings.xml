@@ -200,4 +200,12 @@
     <string name="recitation_clear_downloads_confirm">Delete all saved ayah audio from this device? The next play will need internet again.</string>
     <string name="recitation_clearing_downloads">Removing saved recitations…</string>
     <string name="recitation_downloads_cleared">Saved recitations cleared.</string>
+    <string name="scan_single_word_note">A single word can occur in many ayat. Choose a candidate or scan a longer phrase to narrow the match.</string>
+    <string name="online_check_pending">The local Quran remains available; an optional online text check runs for the selected ayah.</string>
+    <string name="online_checking">Checking this ayah against the online Quran text…</string>
+    <string name="online_match">Online Al Quran Cloud text agrees with the local canonical ayah.</string>
+    <string name="online_mismatch">The online text differs from the local edition. The verified local Tanzil text is kept; please review before reciting.</string>
+    <string name="online_unavailable">Online verification is unavailable. Offline Quran matching and saved audio remain available.</string>
+    <string name="online_open_failed">Could not open the external Quran reference.</string>
+    <string name="recitation_open_quran_com">Open this ayah on Quran.com</string>
 </resources>
