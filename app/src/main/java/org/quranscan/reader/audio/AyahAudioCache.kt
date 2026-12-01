@@ -9,9 +9,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.URL
 import java.security.MessageDigest
-import java.util.Collections
 import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import javax.net.ssl.HttpsURLConnection
 
@@ -46,24 +44,32 @@ class AyahAudioCache(context: Context, private val reciter: OnlineReciter = Onli
 
     fun downloadIfNeeded(key: AudioVerseKey, onComplete: (File?) -> Unit) {
         val number = AyahAudioAddress.cacheStem(key, reciter)
-        if (!inFlight.add(number)) return
+        val generation = synchronized(ioLock) {
+            pending[number]?.let { it.add(onComplete); return }
+            pending[number] = mutableListOf(onComplete)
+            cacheGeneration
+        }
         downloads.execute {
-            val result = runCatching { synchronized(ioLock) { downloadLocked(key, number) } }.getOrNull()
-            inFlight.remove(number)
-            mainHandler.post { runCatching { onComplete(result) } }
+            val result = runCatching { downloadLocked(key, number, generation) }.getOrNull()
+            val callbacks = synchronized(ioLock) { pending.remove(number).orEmpty().toList() }
+            mainHandler.post { callbacks.forEach { callback -> runCatching { callback(result) } } }
         }
     }
 
     fun clearAll(): Boolean = synchronized(ioLock) {
+        cacheGeneration++
         if (!root.exists()) return@synchronized true
         val children = root.listFiles() ?: return@synchronized false
         var success = true
-        children.forEach { if (it.isFile && !it.delete()) success = false }
+        children.forEach { if (it.isFile && !it.name.endsWith(".part") && !it.delete()) success = false }
         success
     }
 
-    private fun downloadLocked(key: AudioVerseKey, number: String): File {
-        cachedFile(key)?.let { return it }
+    private fun downloadLocked(key: AudioVerseKey, number: String, generation: Long): File {
+        synchronized(ioLock) {
+            check(generation == cacheGeneration) { "Cache cleared" }
+            cachedFile(key)?.let { return it }
+        }
         if (!root.isDirectory && !root.mkdirs()) throw IOException("Cannot create private recitation cache")
 
         val audio = File(root, "$number.mp3")
@@ -116,14 +122,17 @@ class AyahAudioCache(context: Context, private val reciter: OnlineReciter = Onli
                 output.write(digest.toByteArray(Charsets.US_ASCII))
                 output.fd.sync()
             }
-            audio.delete()
-            digestFile.delete()
-            if (!part.renameTo(audio)) throw IOException("Cannot save recitation audio")
+            synchronized(ioLock) {
+                check(generation == cacheGeneration) { "Cache cleared during download" }
+                audio.delete()
+                digestFile.delete()
+                if (!part.renameTo(audio)) throw IOException("Cannot save recitation audio")
             if (!digestPart.renameTo(digestFile)) {
                 audio.delete()
                 throw IOException("Cannot save recitation integrity record")
             }
-            return audio
+                return audio
+            }
         } finally {
             connection?.disconnect()
             part.delete()
@@ -163,7 +172,8 @@ class AyahAudioCache(context: Context, private val reciter: OnlineReciter = Onli
         private const val READ_TIMEOUT_MS = 20_000
         private val SHA_PATTERN = Regex("[a-fA-F0-9]{64}")
         private val ioLock = Any()
-        private val inFlight = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
+        private var cacheGeneration = 0L
+        private val pending = mutableMapOf<String, MutableList<(File?) -> Unit>>()
         private val mainHandler = Handler(Looper.getMainLooper())
         private val downloads = Executors.newSingleThreadExecutor { task ->
             Thread(task, "QuranAyahAudioCache").apply { isDaemon = true }

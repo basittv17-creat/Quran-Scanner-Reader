@@ -155,7 +155,6 @@ class MainActivity : Activity() {
         item(getString(R.string.nav_help)) { help() }
         item(getString(R.string.nav_about)) { about() }
         item(getString(R.string.nav_exit)) { finishAndRemoveTask() }
-        item(getString(R.string.nav_preview)) { preview() }
         drawer.addView(ScrollView(this).apply {
             addView(side)
             applyReaderInsets()
@@ -241,8 +240,6 @@ class MainActivity : Activity() {
         action(getString(R.string.nav_recitation)) { recitation() }
         action(getString(R.string.nav_settings)) { settings() }
         action(getString(R.string.nav_help)) { help() }
-        action(getString(R.string.nav_about)) { about() }
-        action(getString(R.string.nav_preview)) { preview() }
         label(getString(R.string.home_privacy), 12)
     }
 
@@ -403,7 +400,7 @@ class MainActivity : Activity() {
                     val exact = if (complete) ConservativeVerseMatcher(db.asMap())
                         .match(exactText) as? RecognitionResult.VerifiedCandidate else null
                     val page = if (complete && exact == null)
-                        QuranPageVerseMatcher.find(pageText, db.asMap()) else null
+                        QuranPageVerseMatcher.findAlternatives(ocr.rawUnverifiedText, ocr.sparseText, db.asMap()) else null
                     val candidates = when {
                         exact != null -> listOf(VerseCandidates.Suggestion(exact.match.id, exact.match.canonicalArabic, 1f))
                         page != null && page.matches.isNotEmpty() -> page.matches
@@ -459,7 +456,7 @@ class MainActivity : Activity() {
                                 text = WordHighlightText.decorate(c.canonicalArabic, c.firstWord, c.wordCount)
                             }
                             action(getString(R.string.scan_review_candidate, reference)) {
-                                recitation(c.id.surah, c.id.ayah, scannedText, autoPlay = true,
+                                recitation(c.id.surah, c.id.ayah, scannedText, autoPlay = false,
                                     firstWord = c.firstWord, wordCount = c.wordCount)
                             }
                         }

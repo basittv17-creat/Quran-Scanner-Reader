@@ -78,7 +78,7 @@
     <string name="recitation_choose_ayah">آیت منتخب کریں</string>
     <string name="recitation_previous_ayah">پچھلی آیت</string>
     <string name="recitation_next_ayah">اگلی آیت</string>
-    <string name="recitation_play_ayah">مکمل آیت چلائیں</string>
+    <string name="recitation_play_ayah">پوری آیت سنیں (انتخاب کی تصدیق)</string>
     <string name="recitation_play_follow">آیت چلائیں اور الفاظ نمایاں کریں</string>
     <string name="recitation_previous_word">پچھلا لفظ</string>
     <string name="recitation_next_word">اگلا لفظ</string>

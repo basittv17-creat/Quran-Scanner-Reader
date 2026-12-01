@@ -76,7 +76,7 @@
     <string name="recitation_choose_ayah">Select ayah</string>
     <string name="recitation_previous_ayah">Previous ayah</string>
     <string name="recitation_next_ayah">Next ayah</string>
-    <string name="recitation_play_ayah">Play full ayah</string>
+    <string name="recitation_play_ayah">Play full ayah (confirm selection)</string>
     <string name="recitation_play_follow">Play ayah and highlight words</string>
     <string name="recitation_previous_word">Previous word</string>
     <string name="recitation_next_word">Next word</string>

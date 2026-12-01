@@ -72,6 +72,7 @@ class RecitationActivity : ComponentActivity() {
     private lateinit var status: TextView
     private lateinit var onlineStatus: TextView
     private lateinit var scannedPhraseButton: Button
+    private lateinit var installedPackButton: Button
     private lateinit var verseView: TextView
     private lateinit var verseReference: TextView
     private lateinit var scanHeading: TextView
@@ -82,7 +83,6 @@ class RecitationActivity : ComponentActivity() {
     private val bidi by lazy { BidiFormatter.getInstance(ConfigurationCompat.getLocales(resources.configuration)[0] ?: java.util.Locale.getDefault()) }
     private val preferences by lazy { getSharedPreferences("quran_reader_settings", MODE_PRIVATE) }
     private var mode = RecitationMode.FULL_AYAH
-    private lateinit var modeLabel: TextView
     private lateinit var confirmation: CheckBox
     private var slowPlayback = false
     private var selectionToken = 0
@@ -253,18 +253,16 @@ class RecitationActivity : ComponentActivity() {
         }
         column.addView(confirmation)
         button(getString(R.string.recitation_play_ayah)) {
+            if (confirmation.isEnabled && canonicalArabic != null) confirmation.isChecked = true
             mode = RecitationMode.FULL_AYAH
-            showMode()
             playPreferred()
         }
-        button(getString(R.string.recitation_play_installed_pack)) {
+        installedPackButton = button(getString(R.string.recitation_play_installed_pack)) {
             mode = RecitationMode.FULL_AYAH
-            showMode()
             playFull()
-        }
+        }.apply { visibility = View.GONE }
         scannedPhraseButton = button(getString(R.string.recitation_play_scan_phrase)) {
             mode = RecitationMode.FOLLOW_WORDS
-            showMode()
             playScannedPhrase()
         }.apply { visibility = View.GONE }
         button(getString(R.string.recitation_open_quran_com)) {
@@ -292,6 +290,14 @@ class RecitationActivity : ComponentActivity() {
         selectionToken++
         confirmation.isEnabled = false
         clearPlaybackConfirmation()
+        canonicalArabic = null
+        timing = null
+        recordingSelection = null
+        verseView.text = ""
+        verseReference.text = ""
+        scannedPhraseButton.visibility = View.GONE
+        installedPackButton.visibility = View.GONE
+        onlineStatus.setText(R.string.online_check_pending)
         updateScanComparison(null)
     }
 
@@ -384,6 +390,7 @@ class RecitationActivity : ComponentActivity() {
         onlineCheckToken++
         onlineStatus.setText(R.string.online_check_pending)
         scannedPhraseButton.visibility = View.GONE
+        installedPackButton.visibility = View.GONE
         confirmation.isEnabled = false
         lastHighlighted = -2
         canonicalArabic = null
@@ -424,6 +431,7 @@ class RecitationActivity : ComponentActivity() {
                     confirmation.isEnabled = true
                     timing = windows
                     recordingSelection = selection
+                    installedPackButton.visibility = if (selection != null) View.VISIBLE else View.GONE
                     val scannedFirst = intent.getIntExtra(EXTRA_FIRST_WORD, -1)
                     val scannedCount = intent.getIntExtra(EXTRA_WORD_COUNT, 0)
                     val scannedAyah = activeKey.surah == intent.getIntExtra(EXTRA_SURAH, -1) &&
@@ -494,22 +502,6 @@ class RecitationActivity : ComponentActivity() {
         scannedText.text = if (matches) raw else ""
     }
 
-    private fun showMode() {
-        val label = when (mode) {
-            RecitationMode.FULL_AYAH -> R.string.mode_full_ayah
-            RecitationMode.FOLLOW_WORDS -> R.string.mode_follow_words
-            RecitationMode.SELECTED_WORD -> R.string.mode_selected_word
-        }
-        modeLabel.text = getString(R.string.current_recitation_mode, getString(label))
-    }
-
-    private fun setMode(value: RecitationMode) {
-        cancelPlayback()
-        mode = value
-        preferences.edit().putString("recitation_mode", mode.name).apply()
-        showMode()
-    }
-
     private fun playPreferred() {
         if (!playbackGate.canPlay) { status.setText(R.string.confirm_before_play); return }
         if (mode == RecitationMode.FULL_AYAH || recordingSelection == null) {
@@ -538,14 +530,14 @@ class RecitationActivity : ComponentActivity() {
                         FileInputStream(cached).use { player.play(it.fd, slowPlayback = false) }
                     }
                     if (localStart.isSuccess) {
-                        status.setText(R.string.recitation_playing_offline)
+                        if (playbackGate.accepts(request)) status.setText(R.string.recitation_playing_offline)
                         return@runOnUiThread
                     }
                 }
                 status.setText(R.string.recitation_streaming_saving)
                 player.playUrl(ayahAudioCache.audioUrl(key))
                 ayahAudioCache.downloadIfNeeded(key) { saved ->
-                    if (!isFinishing && !isDestroyed && activeKey == key && playbackGate.canPlay) {
+                    if (!isFinishing && !isDestroyed && activeKey == key && playbackGate.accepts(request)) {
                         status.setText(if (saved != null) R.string.recitation_saved_offline
                             else R.string.recitation_cache_failed)
                     }

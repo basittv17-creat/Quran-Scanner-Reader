@@ -48,6 +48,19 @@ class QuranPageVerseMatcherTest {
         assertNull(result.autoPlayable)
     }
 
+    @Test fun independentOcrVariantsNeverCreateSyntheticAyah() {
+        val result = QuranPageVerseMatcher.findAlternatives(
+            "ابجد بسيط مثال", "كلمة ممتازة رائعة", corpus())
+        assertTrue(result.matches.isEmpty())
+        assertNull(result.autoPlayable)
+    }
+
+    @Test fun conflictingVariantsRequireReview() {
+        val result = QuranPageVerseMatcher.findAlternatives(markedFirst, markedSecond, corpus())
+        assertEquals(setOf(first, second), result.matches.map { it.id }.toSet())
+        assertNull(result.autoPlayable)
+    }
+
     @Test fun mixedScriptInterruptionCannotBecomeExact() {
         val result = QuranPageVerseMatcher.find("ابجد بسيط English مثال كلمة ممتازة رائعة", corpus())
         assertNull(result.autoPlayable)

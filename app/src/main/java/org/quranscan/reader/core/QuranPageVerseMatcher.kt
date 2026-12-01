@@ -37,6 +37,17 @@ object QuranPageVerseMatcher {
         }
     }
 
+    /** Independent OCR variants are never concatenated into artificial text. */
+    fun findAlternatives(primary: String, secondary: String, corpus: Map<VerseId, String>): Result {
+        val first = find(primary, corpus)
+        val second = if (secondary == primary) first else find(secondary, corpus)
+        val matches = (first.matches + second.matches).distinctBy { it.id }.take(8)
+        val auto = first.autoPlayable?.takeIf { candidate ->
+            matches.size == 1 && matches.single().id == candidate.id
+        }
+        return Result(matches, auto)
+    }
+
     fun find(rawOcr: String, corpus: Map<VerseId, String>, limit: Int = 8): Result {
         val empty = Result(emptyList(), null)
         if (rawOcr.length !in 1..20000 || corpus.size != QuranVerseCounts.totalVerses) return empty
@@ -56,7 +67,11 @@ object QuranPageVerseMatcher {
         // Multiple or repeated canonical references are review-only. A single very
         // short match inside a long noisy page must never trigger a recitation.
         val single = hits.singleOrNull()
-        val dominant = single != null && single.verse.words.size >= 6 &&
+        val repeated = single?.let { hit ->
+            val needle = " " + hit.verse.words.joinToString(" ") + " "
+            page.indexOf(needle, hit.at + 1) >= 0
+        } ?: false
+        val dominant = single != null && !repeated && single.verse.words.size >= 6 &&
             single.verse.words.sumOf { it.length } >= 25 &&
             single.verse.words.size.toFloat() / input.size >= 0.60f
         return Result(matches, if (dominant) matches.singleOrNull() else null)

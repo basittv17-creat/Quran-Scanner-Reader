@@ -86,6 +86,7 @@ class LiveScanActivity : ComponentActivity() {
     private var resumed = false
     // An exact ayah match temporarily opens recitation; resume the live scanner on return.
     private var resumeAutomaticAfterRecitation = false
+    private var lastOpenedAyah: org.quranscan.reader.core.VerseId? = null
     private var autoResumeNoticePending = false
     private var permissionRequested = false
     private val displayManager by lazy { getSystemService(DisplayManager::class.java) }
@@ -127,7 +128,7 @@ class LiveScanActivity : ComponentActivity() {
             )
         }.getOrDefault(OfflineArabicOcr.Profile.AUTO)
         // Recreated screens wait for a new scan or an explicit automatic-scan resume.
-        paused.set(savedInstanceState != null || getSharedPreferences("quran_reader_settings", MODE_PRIVATE).getBoolean("auto_scan_paused", false))
+        paused.set(getSharedPreferences("quran_reader_settings", MODE_PRIVATE).getBoolean("auto_scan_paused", false))
         savedInstanceState?.getFloatArray("live_scan_region")?.takeIf { it.size == 4 }?.let {
             scanRegion = LiveScanRegion.selection(it[0], it[1], it[2], it[3]) ?: LiveScanRegion.DEFAULT
         }
@@ -136,6 +137,9 @@ class LiveScanActivity : ComponentActivity() {
         }
         permissionRequested = savedInstanceState?.getBoolean("live_permission_requested") == true
         resumeAutomaticAfterRecitation = savedInstanceState?.getBoolean("resume_auto_after_recitation") == true
+        val previousSurah = savedInstanceState?.getInt("last_opened_surah", 0) ?: 0
+        val previousAyah = savedInstanceState?.getInt("last_opened_ayah", 0) ?: 0
+        lastOpenedAyah = runCatching { org.quranscan.reader.core.VerseId(previousSurah, previousAyah) }.getOrNull()
         buildInterface()
     }
 
@@ -144,6 +148,7 @@ class LiveScanActivity : ComponentActivity() {
         outState.putFloatArray("live_scan_region", scanRegion.coordinates())
         outState.putBoolean("live_scan_full_image", scanRegion.useFullImage)
         outState.putBoolean("resume_auto_after_recitation", resumeAutomaticAfterRecitation)
+        lastOpenedAyah?.let { outState.putInt("last_opened_surah", it.surah); outState.putInt("last_opened_ayah", it.ayah) }
         super.onSaveInstanceState(outState)
     }
 
@@ -472,7 +477,9 @@ class LiveScanActivity : ComponentActivity() {
         val region = scanRegion
         val still = imageCapture
         if (still == null) {
-            status.setText(if (gate.requestNextFrame(session)) R.string.live_frame_fallback
+            val requested = gate.requestNextFrame(session)
+            if (requested) lastOpenedAyah = null
+            status.setText(if (requested) R.string.live_frame_fallback
                 else R.string.live_previous_scan_running)
             return
         }
@@ -481,6 +488,7 @@ class LiveScanActivity : ComponentActivity() {
             status.setText(R.string.live_previous_scan_running)
             return
         }
+        lastOpenedAyah = null
         status.setText(R.string.live_capturing)
         try {
             still.takePicture(cameraCallbacks, object : ImageCapture.OnImageCapturedCallback() {
@@ -517,7 +525,7 @@ class LiveScanActivity : ComponentActivity() {
         paused.set(nowPaused)
         getSharedPreferences("quran_reader_settings", MODE_PRIVATE).edit().putBoolean("auto_scan_paused", nowPaused).apply()
         togglePause.text = if (nowPaused) getString(R.string.live_resume_auto) else getString(R.string.live_pause_auto)
-        if (!nowPaused) gate.resetInterval()
+        if (!nowPaused) { lastOpenedAyah = null; gate.resetInterval() }
         showStatus(if (nowPaused) getString(R.string.live_auto_paused_notice)
             else getString(R.string.live_auto_resumed_notice))
     }
@@ -587,10 +595,7 @@ class LiveScanActivity : ComponentActivity() {
             val exact = if (complete) ConservativeVerseMatcher(corpus.asMap()).match(exactText)
                 as? RecognitionResult.VerifiedCandidate else null
             val page = if (complete && exact == null)
-                QuranPageVerseMatcher.find(
-                    listOf(scan.rawUnverifiedText, scan.sparseText).filter { it.isNotBlank() }.joinToString("\n"),
-                    corpus.asMap()
-                ) else null
+                QuranPageVerseMatcher.findAlternatives(scan.rawUnverifiedText, scan.sparseText, corpus.asMap()) else null
             val candidates = when {
                 exact != null -> listOf(VerseCandidates.Suggestion(exact.match.id, exact.match.canonicalArabic, 1f))
                 page != null && page.matches.isNotEmpty() -> page.matches
@@ -601,9 +606,10 @@ class LiveScanActivity : ComponentActivity() {
             val autoVerse = exact?.match?.id ?: page?.autoPlayable?.id
             runOnUiThread {
                 if (!isCurrentScan(claim, region) || isFinishing || isDestroyed) return@runOnUiThread
-                if (autoVerse != null && hasWindowFocus()) {
+                if (autoVerse != null && autoVerse != lastOpenedAyah && hasWindowFocus()) {
+                    lastOpenedAyah = autoVerse
+                    resumeAutomaticAfterRecitation = !paused.get()
                     paused.set(true)
-                    resumeAutomaticAfterRecitation = true
                     togglePause.setText(R.string.live_resume_auto)
                     startActivity(Intent(this, RecitationActivity::class.java).apply {
                         putExtra(RecitationActivity.EXTRA_SURAH, autoVerse.surah)
@@ -622,10 +628,11 @@ class LiveScanActivity : ComponentActivity() {
                             isAllCaps = false
                             minHeight = dp(48)
                             setOnClickListener {
+                                lastOpenedAyah = candidate.id
                                 startActivity(Intent(this@LiveScanActivity, RecitationActivity::class.java).apply {
                                     putExtra(RecitationActivity.EXTRA_SURAH, candidate.id.surah)
                                     putExtra(RecitationActivity.EXTRA_AYAH, candidate.id.ayah)
-                                    putExtra(RecitationActivity.EXTRA_AUTO_PLAY, true)
+                                    putExtra(RecitationActivity.EXTRA_AUTO_PLAY, false)
                                     putExtra(RecitationActivity.EXTRA_FIRST_WORD, candidate.firstWord)
                                     putExtra(RecitationActivity.EXTRA_WORD_COUNT, candidate.wordCount)
                                     putExtra(RecitationActivity.EXTRA_SCANNED_TEXT,
@@ -698,8 +705,6 @@ class LiveScanActivity : ComponentActivity() {
         if (resumeAutomaticAfterRecitation) {
             resumeAutomaticAfterRecitation = false
             paused.set(false)
-            getSharedPreferences("quran_reader_settings", MODE_PRIVATE).edit()
-                .putBoolean("auto_scan_paused", false).apply()
             togglePause.text = getString(R.string.live_pause_auto)
             gate.resetInterval()
             autoResumeNoticePending = true
