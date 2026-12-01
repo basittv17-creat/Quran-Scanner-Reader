@@ -14,6 +14,11 @@ class ConservativeVerseMatcher(private val corpus: Map<VerseId, String>) {
         .replace(separators, " ")
         .trim()
 
+    fun matchAlternatives(primary: String, secondary: String): List<VerseMatch> =
+        listOf(primary, secondary).filter { it.isNotBlank() }.distinct()
+            .mapNotNull { (match(it) as? RecognitionResult.VerifiedCandidate)?.match }
+            .distinctBy { it.id }
+
     fun match(ocrText: String): RecognitionResult {
         if (corpus.size != QuranVerseCounts.totalVerses) return RecognitionResult.Uncertain("Incomplete reference corpus")
         val candidate = key(ocrText)

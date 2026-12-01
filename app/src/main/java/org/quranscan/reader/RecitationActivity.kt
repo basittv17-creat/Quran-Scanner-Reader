@@ -71,6 +71,7 @@ class RecitationActivity : ComponentActivity() {
     private val timer = Handler(Looper.getMainLooper())
     private lateinit var status: TextView
     private lateinit var onlineStatus: TextView
+    private lateinit var downloadStatus: TextView
     private lateinit var scannedPhraseButton: Button
     private lateinit var installedPackButton: Button
     private lateinit var verseView: TextView
@@ -239,6 +240,10 @@ class RecitationActivity : ComponentActivity() {
         status = heading(getString(R.string.recitation_check_resources), 14f, gold).apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
+        downloadStatus = heading("", 14f, gold).apply {
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            visibility = View.GONE
+        }
         onlineStatus = heading(getString(R.string.online_check_pending), 12f, gold).apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
@@ -297,6 +302,7 @@ class RecitationActivity : ComponentActivity() {
         verseReference.text = ""
         scannedPhraseButton.visibility = View.GONE
         installedPackButton.visibility = View.GONE
+        downloadStatus.visibility = View.GONE
         onlineStatus.setText(R.string.online_check_pending)
         updateScanComparison(null)
     }
@@ -382,12 +388,14 @@ class RecitationActivity : ComponentActivity() {
         val arabic: String,
         val reciter: String?,
         val recording: Pair<String, String>?,
-        val windows: List<TimedWord>?
+        val windows: List<TimedWord>?,
+        val savedAudio: Boolean
     )
 
     private fun loadSelection(restoredWord: Int = 0, notice: String? = null, autoPlay: Boolean = false) {
         clearPlaybackConfirmation()
         onlineCheckToken++
+        downloadStatus.visibility = View.GONE
         onlineStatus.setText(R.string.online_check_pending)
         scannedPhraseButton.visibility = View.GONE
         installedPackButton.visibility = View.GONE
@@ -422,11 +430,12 @@ class RecitationActivity : ComponentActivity() {
                 val selection = audio?.entries?.get(key)?.sha256?.let { sha ->
                     if (packId != null && audioStore.selectedPackId() == packId) packId to sha else null
                 }
-                LoadedVerse(verse, audio?.reciter, selection, windows.takeIf { selection != null })
+                LoadedVerse(verse, audio?.reciter, selection, windows.takeIf { selection != null },
+                    runCatching { ayahAudioCache.cachedFile(key) != null }.getOrDefault(false))
             }
             runOnUiThread {
                 if (token != selectionToken || isFinishing || isDestroyed) return@runOnUiThread
-                loaded.onSuccess { (verse, reciter, selection, windows) ->
+                loaded.onSuccess { (verse, reciter, selection, windows, savedAudio) ->
                     canonicalArabic = verse
                     confirmation.isEnabled = true
                     timing = windows
@@ -450,7 +459,10 @@ class RecitationActivity : ComponentActivity() {
                             windows.size, bidi.unicodeWrap(reciter.orEmpty()), windows.size)
                     }
                     status.text = if (notice == null) details else getString(R.string.status_with_details, notice, details)
-                    verifyOnlineAyah(VerseId(s, a), verse, token)
+                    if (savedAudio) {
+                        showDownloadStatus(R.string.recitation_saved_offline)
+                        onlineStatus.setText(R.string.online_local_saved)
+                    } else verifyOnlineAyah(VerseId(s, a), verse, token)
                     if (autoPlay && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                         mode = RecitationMode.FULL_AYAH
                         confirmation.isChecked = true
@@ -514,6 +526,11 @@ class RecitationActivity : ComponentActivity() {
     }
 
     /** Stream on the first play while saving the same ayah for later offline use. */
+    private fun showDownloadStatus(message: Int) {
+        downloadStatus.setText(message)
+        downloadStatus.visibility = View.VISIBLE
+    }
+
     private fun playCachedAyah() {
         cancelPlayback(preserveScanHighlight = true)
         val request = playbackGate.beginRequest() ?: return
@@ -530,15 +547,20 @@ class RecitationActivity : ComponentActivity() {
                         FileInputStream(cached).use { player.play(it.fd, slowPlayback = false) }
                     }
                     if (localStart.isSuccess) {
-                        if (playbackGate.accepts(request)) status.setText(R.string.recitation_playing_offline)
+                        if (playbackGate.accepts(request)) {
+                            status.setText(R.string.recitation_playing_offline)
+                            showDownloadStatus(R.string.recitation_saved_offline)
+                        }
                         return@runOnUiThread
                     }
                 }
                 status.setText(R.string.recitation_streaming_saving)
+                showDownloadStatus(R.string.recitation_download_in_progress)
+                val selectedToken = selectionToken
                 player.playUrl(ayahAudioCache.audioUrl(key))
                 ayahAudioCache.downloadIfNeeded(key) { saved ->
-                    if (!isFinishing && !isDestroyed && activeKey == key && playbackGate.accepts(request)) {
-                        status.setText(if (saved != null) R.string.recitation_saved_offline
+                    if (!isFinishing && !isDestroyed && activeKey == key && selectedToken == selectionToken) {
+                        showDownloadStatus(if (saved != null) R.string.recitation_saved_offline
                             else R.string.recitation_cache_failed)
                     }
                 }
@@ -557,6 +579,7 @@ class RecitationActivity : ComponentActivity() {
                     val cleared = runCatching { ayahAudioCache.clearAll() }.getOrDefault(false)
                     runOnUiThread {
                         if (!isFinishing && !isDestroyed) {
+                            downloadStatus.visibility = View.GONE
                             status.setText(if (cleared) R.string.recitation_downloads_cleared
                                 else R.string.recitation_cache_failed)
                         }

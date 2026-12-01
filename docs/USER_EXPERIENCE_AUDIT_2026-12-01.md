@@ -12,3 +12,6 @@ Fixes:
 - Reject stale download status updates; hide development preview from normal navigation.
 
 Outstanding: real-device camera/rotation, accessibility, playback and offline repeat tests; authentic printed Mushaf OCR benchmarks; word timings tied to independently reviewed audio; independent Quran/recitation review. Not all Arabic fonts or OCR cases are proven. No new external provider or commercial rights certified. User should install the test APK and exercise the actual page that previously failed.
+
+## Follow-up offline-cache audit (1 December 2026)
+Prior commit 0de10a64 passed source CI 46605233243 and packaging 46605233300. Follow-up fixes isolate download callbacks by cache-clear generation, prevent stale success after clearing, show persistent separate download status even after playback finishes, skip remote text check for cached audio, and require agreement among available full-ayah matches before autoplay. Streaming and saving request the same selected recording URL separately; byte-identical stream/cache content is not independently verified. Process death during download, real printed OCR and actual audio playback remain unverified. Test retry after clear, short ayahs, slow network, cached replay in airplane mode and conflicting OCR variants on physical phones.

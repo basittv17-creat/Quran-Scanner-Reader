@@ -217,4 +217,6 @@
     <string name="choose_online_reciter">قاری منتخب کریں</string>
     <string name="reciter_source_info">آڈیو: Al Quran Cloud / Islamic Network، بشکریہ EveryAyah۔ ذاتی اور تعلیمی استعمال؛ تجارتی حقوق الگ تصدیق کریں۔</string>
     <string name="recitation_play_installed_pack">درآمد شدہ مقامی آڈیو پیک سے سنیں</string>
+    <string name="online_local_saved">محفوظ مقامی آیت استعمال ہو رہی ہے؛ آن لائن جانچ ضروری نہیں۔</string>
+    <string name="recitation_download_in_progress">تلاوت آف لائن استعمال کے لیے محفوظ ہو رہی ہے…</string>
 </resources>

@@ -22,7 +22,6 @@ import org.quranscan.reader.audio.OnlineReciter
 import org.quranscan.reader.core.VerseCandidates
 import org.quranscan.reader.core.QuranPageVerseMatcher
 import org.quranscan.reader.core.ConservativeVerseMatcher
-import org.quranscan.reader.core.RecognitionResult
 import org.quranscan.reader.core.VerseId
 import org.quranscan.reader.ocr.OfflineArabicOcr
 import java.util.concurrent.Executors
@@ -396,19 +395,21 @@ class MainActivity : Activity() {
                     val complete = db.isComplete()
                     val pageText = listOf(ocr.rawUnverifiedText, ocr.sparseText)
                         .filter { it.isNotBlank() }.joinToString("\n")
-                    val exactText = ocr.rawUnverifiedText.ifBlank { ocr.sparseText }
                     val exact = if (complete) ConservativeVerseMatcher(db.asMap())
-                        .match(exactText) as? RecognitionResult.VerifiedCandidate else null
-                    val page = if (complete && exact == null)
+                        .matchAlternatives(ocr.rawUnverifiedText, ocr.sparseText) else emptyList()
+                    val page = if (complete)
                         QuranPageVerseMatcher.findAlternatives(ocr.rawUnverifiedText, ocr.sparseText, db.asMap()) else null
+                    val fullMatches = (exact.map { VerseCandidates.Suggestion(it.id, it.canonicalArabic, 1f) } +
+                        page?.matches.orEmpty()).distinctBy { it.id }
                     val candidates = when {
-                        exact != null -> listOf(VerseCandidates.Suggestion(exact.match.id, exact.match.canonicalArabic, 1f))
-                        page != null && page.matches.isNotEmpty() -> page.matches
+                        fullMatches.isNotEmpty() -> fullMatches
                         complete -> VerseCandidates.suggest(pageText, db.asMap())
                             .ifEmpty { listOfNotNull(VerseCandidates.suggestNoisyLine(ocr.lineAlternatives, db.asMap())) }
                         else -> emptyList()
                     }
-                    Triple(ocr, candidates, (exact?.match?.id ?: page?.autoPlayable?.id) to complete)
+                    val auto = (exact.singleOrNull()?.id ?: page?.autoPlayable?.id)
+                        ?.takeIf { fullMatches.size == 1 && fullMatches.single().id == it }
+                    Triple(ocr, candidates, auto to complete)
                 }
             } finally {
                 if (input !== bitmap) input.recycle()

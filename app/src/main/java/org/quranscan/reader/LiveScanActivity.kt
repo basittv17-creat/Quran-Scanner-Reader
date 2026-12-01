@@ -48,7 +48,6 @@ import org.quranscan.reader.audio.WordHighlightText
 import org.quranscan.reader.core.VerseCandidates
 import org.quranscan.reader.core.QuranPageVerseMatcher
 import org.quranscan.reader.core.ConservativeVerseMatcher
-import org.quranscan.reader.core.RecognitionResult
 import org.quranscan.reader.ocr.OfflineArabicOcr
 import java.util.concurrent.Executor
 import java.util.concurrent.RejectedExecutionException
@@ -591,19 +590,20 @@ class LiveScanActivity : ComponentActivity() {
             if (!isCurrentScan(claim, region)) return
             val corpus = OfflineCorpus(applicationContext)
             val complete = corpus.isComplete()
-            val exactText = scan.rawUnverifiedText.ifBlank { scan.sparseText }
-            val exact = if (complete) ConservativeVerseMatcher(corpus.asMap()).match(exactText)
-                as? RecognitionResult.VerifiedCandidate else null
-            val page = if (complete && exact == null)
+            val exact = if (complete) ConservativeVerseMatcher(corpus.asMap())
+                .matchAlternatives(scan.rawUnverifiedText, scan.sparseText) else emptyList()
+            val page = if (complete)
                 QuranPageVerseMatcher.findAlternatives(scan.rawUnverifiedText, scan.sparseText, corpus.asMap()) else null
+            val fullMatches = (exact.map { VerseCandidates.Suggestion(it.id, it.canonicalArabic, 1f) } +
+                page?.matches.orEmpty()).distinctBy { it.id }
             val candidates = when {
-                exact != null -> listOf(VerseCandidates.Suggestion(exact.match.id, exact.match.canonicalArabic, 1f))
-                page != null && page.matches.isNotEmpty() -> page.matches
+                fullMatches.isNotEmpty() -> fullMatches
                 complete -> VerseCandidates.suggest(scan.rawUnverifiedText + "\n" + scan.sparseText, corpus.asMap())
                     .ifEmpty { listOfNotNull(VerseCandidates.suggestNoisyLine(scan.lineAlternatives, corpus.asMap())) }
                 else -> emptyList()
             }
-            val autoVerse = exact?.match?.id ?: page?.autoPlayable?.id
+            val autoVerse = (exact.singleOrNull()?.id ?: page?.autoPlayable?.id)
+                ?.takeIf { fullMatches.size == 1 && fullMatches.single().id == it }
             runOnUiThread {
                 if (!isCurrentScan(claim, region) || isFinishing || isDestroyed) return@runOnUiThread
                 if (autoVerse != null && autoVerse != lastOpenedAyah && hasWindowFocus()) {

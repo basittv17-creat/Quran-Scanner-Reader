@@ -45,14 +45,18 @@ class AyahAudioCache(context: Context, private val reciter: OnlineReciter = Onli
     fun downloadIfNeeded(key: AudioVerseKey, onComplete: (File?) -> Unit) {
         val number = AyahAudioAddress.cacheStem(key, reciter)
         val generation = synchronized(ioLock) {
-            pending[number]?.let { it.add(onComplete); return }
-            pending[number] = mutableListOf(onComplete)
+            val request = number to cacheGeneration
+            pending[request]?.let { it.add(onComplete); return }
+            pending[request] = mutableListOf(onComplete)
             cacheGeneration
         }
         downloads.execute {
             val result = runCatching { downloadLocked(key, number, generation) }.getOrNull()
-            val callbacks = synchronized(ioLock) { pending.remove(number).orEmpty().toList() }
-            mainHandler.post { callbacks.forEach { callback -> runCatching { callback(result) } } }
+            val callbacks = synchronized(ioLock) { pending.remove(number to generation).orEmpty().toList() }
+            mainHandler.post {
+                val published = synchronized(ioLock) { result?.takeIf { generation == cacheGeneration && it.isFile } }
+                callbacks.forEach { callback -> runCatching { callback(published) } }
+            }
         }
     }
 
@@ -173,7 +177,7 @@ class AyahAudioCache(context: Context, private val reciter: OnlineReciter = Onli
         private val SHA_PATTERN = Regex("[a-fA-F0-9]{64}")
         private val ioLock = Any()
         private var cacheGeneration = 0L
-        private val pending = mutableMapOf<String, MutableList<(File?) -> Unit>>()
+        private val pending = mutableMapOf<Pair<String, Long>, MutableList<(File?) -> Unit>>()
         private val mainHandler = Handler(Looper.getMainLooper())
         private val downloads = Executors.newSingleThreadExecutor { task ->
             Thread(task, "QuranAyahAudioCache").apply { isDaemon = true }

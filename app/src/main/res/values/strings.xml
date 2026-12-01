@@ -215,4 +215,6 @@
     <string name="choose_online_reciter">Choose reciter</string>
     <string name="reciter_source_info">Audio: Al Quran Cloud / Islamic Network, with EveryAyah attribution. Personal and educational use; confirm commercial rights separately.</string>
     <string name="recitation_play_installed_pack">Play from installed local audio pack</string>
+    <string name="online_local_saved">Using saved local ayah; online check not needed.</string>
+    <string name="recitation_download_in_progress">Saving recitation for offline use…</string>
 </resources>
