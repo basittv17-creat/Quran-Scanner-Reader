@@ -1,5 +1,9 @@
 # Quran Scan Reader — Native Android development source
 
+## Default reciter update — 1 December 2026
+
+The default online and cached reciter is Abdul Basit Abdus Samad (Murattal, 192 kbps). Settings also offers his 64 kbps edition and Mishary Rashid Alafasy (128 kbps). Each edition has a separate cache identity; existing Alafasy files retain their filenames. Full-ayah playback uses the selected reciter, while an explicit local-pack button and matching imported timing functions remain available. Source: [Al Quran Cloud CDN](https://alquran.cloud/cdn), [actual edition list](https://cdn.islamic.network/quran/info/by-ayah/info.txt), [EveryAyah](https://everyayah.com/recitations_ayat.html). Only Al Quran Cloud is connected for streaming; other providers require independent rights and endpoint review. [Terms](https://alquran.cloud/terms-and-conditions) permit personal/educational streaming and downloading; commercial rights are not certified. Device playback and listening review remain pending. Earlier Alafasy-default descriptions below are historical.
+
 ## Unified Quran word matching — 30 November 2026
 
 [PR #5](https://github.com/basittv17-creat/Quran-Scanner-Reader/pull/5) merged into main as `c2272ff4910cbe5fd9f1e6db156c1869f64c3432`. The scanner now returns up to eight ranked review candidates for a single Arabic word or a contiguous partial phrase. It preserves word positions, highlights the matched range in the canonical ayah, and never auto-plays an ambiguous one-word match. Scan a longer phrase when a common word produces several possible ayat.

@@ -23,6 +23,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.widget.doAfterTextChanged
 import org.quranscan.reader.audio.AudioVerseKey
 import org.quranscan.reader.audio.AyahAudioCache
+import org.quranscan.reader.audio.OnlineReciter
 import org.quranscan.reader.audio.OfflineAudioPackStore
 import org.quranscan.reader.audio.OfflineAyahPlayer
 import org.quranscan.reader.audio.OfflineWordTimingStore
@@ -56,7 +57,13 @@ class RecitationActivity : ComponentActivity() {
     private val dark = Color.rgb(0, 65, 48)
     private val gold = Color.rgb(216, 173, 86)
     private val audioStore by lazy { OfflineAudioPackStore(applicationContext) }
-    private val ayahAudioCache by lazy { AyahAudioCache(applicationContext) }
+    private val onlineReciter by lazy { OnlineReciter.fromPreference(preferences.getString(OnlineReciter.PREFERENCE_KEY, null)) }
+    private val ayahAudioCache by lazy { AyahAudioCache(applicationContext, onlineReciter) }
+    private fun reciterLabel(): String = getString(when (onlineReciter) {
+        OnlineReciter.ABDUL_BASIT_192 -> R.string.reciter_abdul_basit_192
+        OnlineReciter.ABDUL_BASIT_64 -> R.string.reciter_abdul_basit_64
+        OnlineReciter.ALAFASY_128 -> R.string.reciter_alafasy_128
+    })
     private val timingStore by lazy { OfflineWordTimingStore(applicationContext) }
     private val corpus by lazy { OfflineCorpus(applicationContext) }
     private val executor = Executors.newSingleThreadExecutor()
@@ -200,6 +207,7 @@ class RecitationActivity : ComponentActivity() {
         }
         heading(getString(R.string.recitation_title), 22f, gold)
         heading(getString(R.string.recitation_intro), 15f)
+        heading(getString(R.string.settings_online_reciter, reciterLabel()), 14f, gold)
         fun numberInput(label: Int): EditText {
             val field = EditText(this).apply {
                 id = View.generateViewId()
@@ -248,6 +256,11 @@ class RecitationActivity : ComponentActivity() {
             mode = RecitationMode.FULL_AYAH
             showMode()
             playPreferred()
+        }
+        button(getString(R.string.recitation_play_installed_pack)) {
+            mode = RecitationMode.FULL_AYAH
+            showMode()
+            playFull()
         }
         scannedPhraseButton = button(getString(R.string.recitation_play_scan_phrase)) {
             mode = RecitationMode.FOLLOW_WORDS
@@ -423,7 +436,7 @@ class RecitationActivity : ComponentActivity() {
                     displayScannedRange()
                     updateScanComparison(key)
                     val details = when {
-                        selection == null -> getString(R.string.recitation_no_recording_for_verse, s, a)
+                        selection == null -> getString(R.string.recitation_no_recording_for_verse, s, a, reciterLabel())
                         windows == null -> getString(R.string.recitation_no_matching_timings, bidi.unicodeWrap(reciter.orEmpty()))
                         else -> resources.getQuantityString(R.plurals.recitation_timing_count,
                             windows.size, bidi.unicodeWrap(reciter.orEmpty()), windows.size)
@@ -499,7 +512,7 @@ class RecitationActivity : ComponentActivity() {
 
     private fun playPreferred() {
         if (!playbackGate.canPlay) { status.setText(R.string.confirm_before_play); return }
-        if (recordingSelection == null) {
+        if (mode == RecitationMode.FULL_AYAH || recordingSelection == null) {
             playCachedAyah()
         } else if (mode == RecitationMode.SELECTED_WORD) {
             playWord()

@@ -64,9 +64,9 @@
     <string name="help_camera">Allow camera access, hold the page steady in good light, and tap to focus. Drag over the preview to select a scan area. Supported cameras offer exposure controls. You can scan a photo manually while automatic scanning is paused.</string>
     <string name="help_gallery">Choose a Quran photo or screenshot to start offline scanning automatically. From results, use Back to crop a smaller region and retry. EXIF rotation is handled locally.</string>
     <string name="help_review">Compare the raw scan with the complete canonical ayah and its reference. A unique full-ayah match may play automatically; if a word or partial text has multiple possible matches, select the correct ayah before playback.</string>
-    <string name="help_recitation">The first play streams Mishary Alafasy and saves that ayah on this device. Later plays of a fully saved ayah work offline. Only recitation audio is downloaded; scanned images and OCR text stay on the phone.</string>
+    <string name="help_recitation">The selected reciter streams on first play and is saved on this device for offline use. Camera images and OCR text stay on the phone.</string>
     <string name="help_validation">Testing on physical Android devices and accuracy evaluation on Pakistani and Madani pages are pending. The Arabic text uses Tanzil Uthmani v1.1.</string>
-    <string name="about_sources">Arabic OCR uses Tesseract4Android and tessdata_fast (Apache 2.0). The canonical Quran text is Tanzil Uthmani v1.1 (CC BY 3.0), https://tanzil.net. Ayah recitation is streamed from the Al Quran Cloud CDN, Mishary Alafasy edition ar.alafasy, and cached privately on first play. Recitation rights and commercial-use permission must be checked with the provider and reciter.</string>
+    <string name="about_sources">Arabic OCR: Tesseract4Android and tessdata_fast (Apache 2.0). Quran text: Tanzil Uthmani v1.1 (CC BY 3.0), https://tanzil.net. Recitation: Al Quran Cloud / Islamic Network, EveryAyah; Abdul Basit Abdus Samad and Mishary Alafasy. Confirm commercial rights separately.</string>
     <string name="live_scan_full_image">Use full camera image</string>
     <string name="live_scan_full_image_selected">Full image selected. Use Scan photo to scan it now.</string>
     <string name="recitation_title">Quran Scan Reader · Recitation</string>
@@ -154,7 +154,7 @@
     <string name="audio_pack_label">%1$s · %2$s\n%3$s</string>
     <string name="audio_pack_removed">Audio pack removed.</string>
     <string name="audio_pack_selected">Audio pack selected.</string>
-    <string name="recitation_no_recording_for_verse">Mishary Alafasy recitation for %1$d:%2$d streams on first play and is saved for offline use.</string>
+    <string name="recitation_no_recording_for_verse">%1$d:%2$d — %3$s streams on first play and is saved for offline use.</string>
     <string name="recitation_no_matching_timings">%1$s: Ayah audio is installed. Validated timings for this exact audio and text are unavailable.</string>
     <string name="recitation_load_failed">Could not load the local verse or its audio data.</string>
     <string name="recitation_preparing_follow">Preparing word highlighting. MP3 seeking is approximate and timing quality requires review.</string>
@@ -208,4 +208,11 @@
     <string name="online_unavailable">Online verification is unavailable. Offline Quran matching and saved audio remain available.</string>
     <string name="online_open_failed">Could not open the external Quran reference.</string>
     <string name="recitation_open_quran_com">Open this ayah on Quran.com</string>
+    <string name="reciter_abdul_basit_192">Abdul Basit Abdus Samad — Murattal (192 kbps)</string>
+    <string name="reciter_abdul_basit_64">Abdul Basit Abdus Samad — Murattal (64 kbps)</string>
+    <string name="reciter_alafasy_128">Mishary Rashid Alafasy — Murattal (128 kbps)</string>
+    <string name="settings_online_reciter">Selected reciter: %1$s</string>
+    <string name="choose_online_reciter">Choose reciter</string>
+    <string name="reciter_source_info">Audio: Al Quran Cloud / Islamic Network, with EveryAyah attribution. Personal and educational use; confirm commercial rights separately.</string>
+    <string name="recitation_play_installed_pack">Play from installed local audio pack</string>
 </resources>

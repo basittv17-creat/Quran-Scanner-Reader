@@ -18,6 +18,7 @@ import org.quranscan.reader.core.CropBounds
 import org.quranscan.reader.core.GalleryImageState
 import org.quranscan.reader.core.OfflineCorpus
 import org.quranscan.reader.audio.WordHighlightText
+import org.quranscan.reader.audio.OnlineReciter
 import org.quranscan.reader.core.VerseCandidates
 import org.quranscan.reader.core.QuranPageVerseMatcher
 import org.quranscan.reader.core.ConservativeVerseMatcher
@@ -506,6 +507,23 @@ class MainActivity : Activity() {
             preferences.edit().putBoolean("auto_scan_paused", !autoPaused).apply()
             settings()
         }
+        val reciters = OnlineReciter.entries
+        val currentReciter = OnlineReciter.fromPreference(preferences.getString(OnlineReciter.PREFERENCE_KEY, null))
+        val reciterLabels = reciters.map { getString(when (it) {
+            OnlineReciter.ABDUL_BASIT_192 -> R.string.reciter_abdul_basit_192
+            OnlineReciter.ABDUL_BASIT_64 -> R.string.reciter_abdul_basit_64
+            OnlineReciter.ALAFASY_128 -> R.string.reciter_alafasy_128
+        }) }
+        action(getString(R.string.settings_online_reciter, reciterLabels[reciters.indexOf(currentReciter)])) {
+            android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.choose_online_reciter)
+                .setSingleChoiceItems(reciterLabels.toTypedArray(), reciters.indexOf(currentReciter)) { dialog, index ->
+                    preferences.edit().putString(OnlineReciter.PREFERENCE_KEY, reciters[index].name).apply()
+                    dialog.dismiss()
+                    settings()
+                }.setNegativeButton(android.R.string.cancel, null).show()
+        }
+        label(getString(R.string.reciter_source_info), 13)
         action(getString(R.string.settings_recitation)) { recitation() }
         val availableMb = android.os.StatFs(filesDir.absolutePath).availableBytes / (1024 * 1024)
         label(getString(R.string.settings_storage, availableMb), 14)

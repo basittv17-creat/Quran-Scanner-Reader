@@ -17,16 +17,16 @@ import javax.net.ssl.HttpsURLConnection
 
 /**
  * Per-ayah persistent cache. OCR and verse matching remain on-device; only the
- * fixed Alafasy audio URL is requested. A complete download is atomically saved
+ * selected allow-listed reciter audio URL is requested. A complete download is atomically saved
  * in private app storage for subsequent offline playback.
  */
-class AyahAudioCache(context: Context) {
+class AyahAudioCache(context: Context, private val reciter: OnlineReciter = OnlineReciter.DEFAULT) {
     private val root = File(context.applicationContext.filesDir, "quran_recitation_cache")
 
-    fun audioUrl(key: AudioVerseKey): String = AyahAudioAddress.url(key)
+    fun audioUrl(key: AudioVerseKey): String = AyahAudioAddress.url(key, reciter)
 
     fun cachedFile(key: AudioVerseKey): File? = synchronized(ioLock) {
-        val number = AyahAudioAddress.globalAyah(key)
+        val number = AyahAudioAddress.cacheStem(key, reciter)
         val audio = File(root, "$number.mp3")
         val digestFile = File(root, "$number.sha256")
         if (!audio.isFile || audio.length() !in MIN_AUDIO_BYTES..MAX_AUDIO_BYTES || !digestFile.isFile) {
@@ -45,7 +45,7 @@ class AyahAudioCache(context: Context) {
     }
 
     fun downloadIfNeeded(key: AudioVerseKey, onComplete: (File?) -> Unit) {
-        val number = AyahAudioAddress.globalAyah(key)
+        val number = AyahAudioAddress.cacheStem(key, reciter)
         if (!inFlight.add(number)) return
         downloads.execute {
             val result = runCatching { synchronized(ioLock) { downloadLocked(key, number) } }.getOrNull()
@@ -62,7 +62,7 @@ class AyahAudioCache(context: Context) {
         success
     }
 
-    private fun downloadLocked(key: AudioVerseKey, number: Int): File {
+    private fun downloadLocked(key: AudioVerseKey, number: String): File {
         cachedFile(key)?.let { return it }
         if (!root.isDirectory && !root.mkdirs()) throw IOException("Cannot create private recitation cache")
 
@@ -76,10 +76,10 @@ class AyahAudioCache(context: Context) {
                 ?: throw IOException("Recitation source must use HTTPS")
             connection.connectTimeout = CONNECT_TIMEOUT_MS
             connection.readTimeout = READ_TIMEOUT_MS
-            connection.instanceFollowRedirects = true
+            connection.instanceFollowRedirects = false
             connection.setRequestProperty("User-Agent", "Quran-Scan-Reader/0.9")
             connection.connect()
-            if (connection.url.protocol != "https" || connection.url.host != "cdn.islamic.network") {
+            if (connection.url.toString() != audioUrl(key)) {
                 throw IOException("Recitation redirect left the approved HTTPS CDN")
             }
             if (connection.responseCode != HttpsURLConnection.HTTP_OK) {
@@ -107,7 +107,8 @@ class AyahAudioCache(context: Context) {
                     output.fd.sync()
                 }
             }
-            if (total !in MIN_AUDIO_BYTES..MAX_AUDIO_BYTES || !looksLikeMp3(part)) {
+            if (total !in MIN_AUDIO_BYTES..MAX_AUDIO_BYTES ||
+                (connection.contentLength.toLong() >= 0 && total != connection.contentLength.toLong()) || !looksLikeMp3(part)) {
                 throw IOException("Downloaded recitation is incomplete or not MP3 audio")
             }
             val digest = sha256(part)
@@ -162,7 +163,7 @@ class AyahAudioCache(context: Context) {
         private const val READ_TIMEOUT_MS = 20_000
         private val SHA_PATTERN = Regex("[a-fA-F0-9]{64}")
         private val ioLock = Any()
-        private val inFlight = Collections.newSetFromMap(ConcurrentHashMap<Int, Boolean>())
+        private val inFlight = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
         private val mainHandler = Handler(Looper.getMainLooper())
         private val downloads = Executors.newSingleThreadExecutor { task ->
             Thread(task, "QuranAyahAudioCache").apply { isDaemon = true }

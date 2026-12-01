@@ -44,7 +44,9 @@ assert 'HttpsURLConnection' in audio_cache and 'sha256' in audio_cache
 assert 'player.playUrl(ayahAudioCache.audioUrl(key))' in recitation_source
 assert 'ayahAudioCache.downloadIfNeeded(key)' in recitation_source
 assert 'INTERNET' not in (base / 'LiveScanActivity.kt').read_text()
-assert 'CDN_BASE_URL' in player_source
+assert 'AyahAudioAddress.isApprovedUrl(url)' in player_source
+assert 'https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/' in audio_address
+assert 'AyahAudioAddress.cacheStem(key, reciter)' in audio_cache
 run('python3', str(root / 'tools/verify_corpus_provenance.py'))
 model = root / 'app/src/main/assets/tessdata/ara.traineddata'
 assert hashlib.sha256(model.read_bytes()).hexdigest() == 'e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729'

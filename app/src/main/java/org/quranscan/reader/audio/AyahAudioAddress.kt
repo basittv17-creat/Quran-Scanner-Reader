@@ -2,12 +2,21 @@ package org.quranscan.reader.audio
 
 import org.quranscan.reader.core.QuranVerseCounts
 
-/** Stable Al Quran Cloud CDN address for one global ayah number. */
-object AyahAudioAddress {
-    const val EDITION = "ar.alafasy"
-    const val BITRATE = 128
-    const val CDN_BASE_URL = "https://cdn.islamic.network/quran/audio/128/ar.alafasy/"
+/** Fixed, provider-published Hafs per-ayah recordings. No arbitrary URL input. */
+enum class OnlineReciter(val cdnBase: String, val cachePrefix: String) {
+    ABDUL_BASIT_192("https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/", "abdulbasit-192-"),
+    ABDUL_BASIT_64("https://cdn.islamic.network/quran/audio/64/ar.abdulbasitmurattal/", "abdulbasit-64-"),
+    ALAFASY_128("https://cdn.islamic.network/quran/audio/128/ar.alafasy/", "");
 
+    companion object {
+        const val PREFERENCE_KEY = "online_reciter"
+        val DEFAULT = ABDUL_BASIT_192
+        fun fromPreference(value: String?): OnlineReciter =
+            entries.firstOrNull { it.name == value } ?: DEFAULT
+    }
+}
+
+object AyahAudioAddress {
     fun globalAyah(key: AudioVerseKey): Int {
         require(QuranVerseCounts.valid(key.surah, key.ayah)) { "Invalid Quran verse reference" }
         var number = key.ayah
@@ -15,5 +24,15 @@ object AyahAudioAddress {
         return number
     }
 
-    fun url(key: AudioVerseKey): String = "$CDN_BASE_URL${globalAyah(key)}.mp3"
+    fun url(key: AudioVerseKey, reciter: OnlineReciter = OnlineReciter.DEFAULT): String =
+        "${reciter.cdnBase}${globalAyah(key)}.mp3"
+
+    // Keep historical Alafasy cache filenames, never reuse them for Abdul Basit.
+    fun cacheStem(key: AudioVerseKey, reciter: OnlineReciter): String =
+        "${reciter.cachePrefix}${globalAyah(key)}"
+
+    fun isApprovedUrl(url: String): Boolean = OnlineReciter.entries.any { reciter ->
+        val number = url.removePrefix(reciter.cdnBase).removeSuffix(".mp3").toIntOrNull()
+        number != null && number in 1..6236 && url == "${reciter.cdnBase}$number.mp3"
+    }
 }

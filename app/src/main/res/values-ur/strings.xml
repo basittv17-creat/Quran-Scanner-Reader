@@ -66,9 +66,9 @@
     <string name="help_camera">کیمرے کی اجازت دیں، صفحہ اچھی روشنی میں ساکن رکھیں اور فوکس کے لیے چھوئیں۔ اسکین کا حصہ منتخب کرنے کے لیے پیش منظر پر انگلی کھینچیں۔ معاون کیمروں میں روشنی کی سطح بدل سکتے ہیں۔ خودکار اسکین رکنے پر بھی دستی اسکین کر سکتے ہیں۔</string>
     <string name="help_gallery">قرآن کی تصویر یا اسکرین شاٹ منتخب کرتے ہی پورے عکس کا آف لائن اسکین شروع ہوگا۔ نتیجے سے واپس آ کر حصہ تراش کر دوبارہ اسکین بھی کر سکتے ہیں۔ تصویر کا رخ EXIF سے پڑھا جاتا ہے۔</string>
     <string name="help_review">اسکین شدہ عبارت کا مکمل مستند آیت اور اس کے حوالے سے موازنہ کریں۔ مکمل اور منفرد آیت ملنے پر تلاوت خود چل سکتی ہے؛ اگر کسی لفظ یا نامکمل عبارت کے کئی ممکنہ حوالے ہوں تو چلانے سے پہلے درست آیت منتخب کریں۔</string>
-    <string name="help_recitation">پہلی بار مشاری العفاسی کی تلاوت انٹرنیٹ سے چلے گی اور وہ آیت فون میں محفوظ ہو جائے گی۔ مکمل محفوظ آیت بعد میں انٹرنیٹ کے بغیر چلے گی۔ صرف تلاوت کی آڈیو ڈاؤن لوڈ ہوتی ہے؛ اسکین کی تصاویر اور او سی آر متن فون سے باہر نہیں جاتے۔</string>
+    <string name="help_recitation">منتخب قاری کی تلاوت پہلی بار انٹرنیٹ سے چلے گی اور فون میں محفوظ ہو گی۔ بعد میں محفوظ تلاوت آف لائن چلے گی۔ تصاویر اور او سی آر متن فون پر رہتے ہیں۔</string>
     <string name="help_validation">اصل اینڈرائیڈ فون پر جانچ اور پاکستانی و مدنی صفحات پر متن پہچاننے کی درستی کا جائزہ باقی ہے۔ عربی متن تنزیل عثمانی v1.1 سے ہے۔</string>
-    <string name="about_sources">عربی متن کی پہچان کے لیے Tesseract4Android اور tessdata_fast (Apache 2.0) استعمال ہوتے ہیں۔ مستند قرآنی متن تنزیل عثمانی v1.1 (CC BY 3.0)، https://tanzil.net سے ہے۔ آیت کی تلاوت Al Quran Cloud CDN کے مشاری العفاسی ایڈیشن ar.alafasy سے چلتی ہے اور پہلی بار نجی ذخیرے میں محفوظ ہوتی ہے۔ تجارتی استعمال اور تلاوت کے حقوق کی اجازت فراہم کنندہ اور قاری سے الگ تصدیق کریں۔</string>
+    <string name="about_sources">عربی OCR: Tesseract4Android اور tessdata_fast (Apache 2.0)۔ مستند متن: تنزیل عثمانی v1.1 (CC BY 3.0)، https://tanzil.net۔ آڈیو: Al Quran Cloud / Islamic Network، EveryAyah؛ عبدالباسط عبدالصمد اور مشاری العفاسی۔ تجارتی استعمال کی اجازت الگ تصدیق کریں۔</string>
     <string name="live_scan_full_image">کیمرے کی پوری تصویر استعمال کریں</string>
     <string name="live_scan_full_image_selected">پوری تصویر منتخب ہے۔ ابھی اسکین کرنے کے لیے تصویر اسکین کریں کا بٹن استعمال کریں۔</string>
     <string name="recitation_title">قرآن اسکین ریڈر · تلاوت</string>
@@ -156,7 +156,7 @@
     <string name="audio_pack_label">%1$s · %2$s\n%3$s</string>
     <string name="audio_pack_removed">آڈیو پیک ہٹا دیا گیا۔</string>
     <string name="audio_pack_selected">آڈیو پیک منتخب ہو گیا۔</string>
-    <string name="recitation_no_recording_for_verse">%1$d:%2$d کی مشاری العفاسی تلاوت پہلی بار انٹرنیٹ سے چلے گی اور آف لائن استعمال کے لیے محفوظ ہو جائے گی۔</string>
+    <string name="recitation_no_recording_for_verse">%1$d:%2$d — %3$s کی تلاوت پہلی بار آن لائن چلے گی اور آف لائن استعمال کے لیے محفوظ ہو گی۔</string>
     <string name="recitation_no_matching_timings">%1$s: آیت کی آڈیو نصب ہے۔ اسی آڈیو اور متن سے مطابقت رکھنے والے جانچے گئے اوقات دستیاب نہیں ہیں۔</string>
     <string name="recitation_load_failed">مقامی آیت یا اس کی آڈیو کا ڈیٹا نہیں کھل سکا۔</string>
     <string name="recitation_preparing_follow">الفاظ نمایاں کرنے کی تیاری ہو رہی ہے۔ ایم پی تھری میں مقام کا تعین تخمینی ہے اور اوقات کا جائزہ ضروری ہے۔</string>
@@ -210,4 +210,11 @@
     <string name="online_unavailable">آن لائن تصدیق دستیاب نہیں۔ آف لائن قرآن کی تلاش اور محفوظ آڈیو پھر بھی کام کرتی رہے گی۔</string>
     <string name="online_open_failed">قرآن کا بیرونی حوالہ نہیں کھل سکا۔</string>
     <string name="recitation_open_quran_com">یہ آیت Quran.com پر کھولیں</string>
+    <string name="reciter_abdul_basit_192">عبدالباسط عبدالصمد — مرتل (192 kbps)</string>
+    <string name="reciter_abdul_basit_64">عبدالباسط عبدالصمد — مرتل (64 kbps)</string>
+    <string name="reciter_alafasy_128">مشاری راشد العفاسی — مرتل (128 kbps)</string>
+    <string name="settings_online_reciter">منتخب قاری: %1$s</string>
+    <string name="choose_online_reciter">قاری منتخب کریں</string>
+    <string name="reciter_source_info">آڈیو: Al Quran Cloud / Islamic Network، بشکریہ EveryAyah۔ ذاتی اور تعلیمی استعمال؛ تجارتی حقوق الگ تصدیق کریں۔</string>
+    <string name="recitation_play_installed_pack">درآمد شدہ مقامی آڈیو پیک سے سنیں</string>
 </resources>
