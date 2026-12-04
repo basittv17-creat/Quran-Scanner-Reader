@@ -26,25 +26,28 @@ class OfflineArabicOcr(private val context: Context) {
         val elapsedMs: Long,
         val quality: ScanImageQuality?,
         val sparseText: String,
-        val lineAlternatives: List<String>
-    )
+        val lineAlternatives: List<String>,
+        val supplementalReadings: List<String> = emptyList()
+    ) {
+        val previewText: String
+            get() = rawUnverifiedText.ifBlank { sparseText }.ifBlank { supplementalReadings.firstOrNull().orEmpty() }
+    }
 
     fun read(
         bitmap: Bitmap,
         profile: Profile,
         selectedRegion: Boolean = false,
-        tryRotations: Boolean = false
+        tryRotations: Boolean = false,
+        automaticCamera: Boolean = false
     ): Scan {
         val startedAt = SystemClock.elapsedRealtime()
         val quality = if (bitmap.width > 1 && bitmap.height > 1) {
             ScanImageQuality.measure(bitmap.width, bitmap.height, bitmap::getPixel)
         } else null
-        val dataRoot = prepareModel()
+        val dataRoot = prepareModel("ara", MODEL_SHA256)
         val engine = TessBaseAPI()
-        try {
+        val (baseline, baselineScore) = try {
             check(engine.init(dataRoot.absolutePath, "ara")) { "Arabic OCR model failed to initialize" }
-            // All profiles use the same generic Arabic model. They only prioritize
-            // different page-layout modes; none is a font-specific trained model.
             val modes = ArabicOcrPassPlan.layouts(profile.name).map { layout ->
                 when (layout) {
                     ArabicOcrPassPlan.Layout.AUTO -> TessBaseAPI.PageSegMode.PSM_AUTO
@@ -173,24 +176,60 @@ class OfflineArabicOcr(private val context: Context) {
                 count++
                 engine.clear()
             }
-            return Scan(
+            Scan(
                 bestText.take(10000), profile, count,
                 SystemClock.elapsedRealtime() - startedAt, quality, sparseText, lineAlternatives.toList()
-            )
+            ) to bestScore
         } finally {
             engine.recycle()
         }
+        val models = ArabicOcrPassPlan.supplementalModels(profile.name, baselineScore, automaticCamera)
+        if (models.isEmpty()) return baseline
+        if (Thread.currentThread().isInterrupted) throw InterruptedException("OCR cancelled")
+        val wideCrop = selectedRegion && bitmap.width.toLong() >= 3L * bitmap.height
+        val input = if (wideCrop) ImagePreprocessor.prepareLine(bitmap, invert = quality?.lowLight == true)
+            else ImagePreprocessor.normalize(bitmap)
+        val readings = linkedSetOf<String>()
+        var attempted = 0
+        try {
+            for (model in models) {
+                if (Thread.currentThread().isInterrupted) throw InterruptedException("OCR cancelled")
+                // Only one native engine and one prepared image at a time.
+                val text = try {
+                    val root = prepareModel(model.code, model.sha256)
+                    val alternate = TessBaseAPI()
+                    try {
+                        if (!alternate.init(root.absolutePath, model.code)) continue
+                        alternate.setPageSegMode(if (wideCrop) TessBaseAPI.PageSegMode.PSM_SINGLE_LINE
+                            else TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK)
+                        alternate.setImage(input)
+                        attempted++
+                        alternate.getUTF8Text().orEmpty().trim().take(10000)
+                    } finally {
+                        alternate.recycle()
+                    }
+                } catch (error: Exception) {
+                    if (error is InterruptedException) throw error
+                    // A missing supplemental model must not break the original Arabic scan.
+                    continue
+                }
+                if (text.any { it.isLetter() && it in '\u0600'..'\u06FF' }) readings.add(text)
+            }
+        } finally {
+            if (input !== bitmap) input.recycle()
+        }
+        return baseline.copy(variantsChecked = baseline.variantsChecked + attempted,
+            elapsedMs = SystemClock.elapsedRealtime() - startedAt, supplementalReadings = readings.toList())
     }
 
-    private fun prepareModel(): File = synchronized(modelLock) {
+    private fun prepareModel(code: String, expected: String): File = synchronized(modelLock) {
         val folder = File(context.filesDir, "tesseract/tessdata")
         check(folder.isDirectory || folder.mkdirs()) { "Cannot make private OCR data folder" }
-        val dest = File(folder, "ara.traineddata")
-        val asset = "tessdata/ara.traineddata"
+        val dest = File(folder, "$code.traineddata")
+        val asset = "tessdata/$code.traineddata"
         // Verify packaged asset and extracted bytes, even if old model file is present.
-        val expected = MODEL_SHA256
         if (!dest.exists() || sha256(dest) != expected) {
-            val temp = File(folder, "ara.traineddata.partial")
+            val temp = File(folder, "$code.traineddata.partial")
             try {
                 context.assets.open(asset).use { input -> temp.outputStream().use { input.copyTo(it) } }
                 check(sha256(temp) == expected) { "Packaged Arabic OCR model checksum mismatch" }

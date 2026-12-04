@@ -27,6 +27,17 @@ class ArabicOcrPassPlanTest {
         assertEquals(ArabicOcrPassPlan.layouts("AUTO"), ArabicOcrPassPlan.layouts("unknown"))
     }
 
+    @Test fun fallbackModelsAreBoundedAndPrioritizedByProfile() {
+        val arabic = ArabicOcrPassPlan.SupplementalModel.ARABIC_SCRIPT
+        val urdu = ArabicOcrPassPlan.SupplementalModel.URDU
+        assertEquals(listOf(urdu, arabic), ArabicOcrPassPlan.supplementalModels("INDO_PAK", 4500))
+        assertEquals(listOf(arabic, urdu), ArabicOcrPassPlan.supplementalModels("MADANI", 9100))
+        assertEquals(listOf(urdu), ArabicOcrPassPlan.supplementalModels("INDO_PAK", 0, automaticCamera = true))
+        assertEquals(listOf(arabic), ArabicOcrPassPlan.supplementalModels("AUTO", -1, automaticCamera = true))
+        assertEquals(emptyList<ArabicOcrPassPlan.SupplementalModel>(),
+            ArabicOcrPassPlan.supplementalModels("AUTO", 9200))
+    }
+
     @Test fun pageBandsKeepFullArabicLineWidthAndUseBoundedHorizontalStrips() {
         assertEquals(2, ArabicOcrPassPlan.pageBandCount(1500, 1000))
         assertEquals(3, ArabicOcrPassPlan.pageBandCount(1000, 1500))

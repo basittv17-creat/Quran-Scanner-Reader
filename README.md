@@ -1,5 +1,17 @@
 # Quran Scan Reader — Native Android development source
 
+## Supplemental Arabic-script OCR
+
+The Arabic baseline remains unchanged. Weak scans can additionally use the official
+Tesseract Arabic-script and Urdu models, with Urdu tried first in the Indo-Pak profile.
+Manual scans and gallery get at most two extra passes; automatic camera scanning gets
+at most one. Android builds pin and verify both upstream models, then bundle them for
+offline use (roughly 10.7 MB of uncompressed model assets). No scan is uploaded.
+The additional models can offer review candidates or flag conflicting full-ayah matches;
+they cannot trigger automatic recitation on their own. This broadens script coverage,
+not a claim of every font or real-page accuracy. Printed Indo-Pak and Madani phone tests
+remain separate acceptance gates.
+
 ## Default reciter update — 1 December 2026
 
 The default online and cached reciter is Abdul Basit Abdus Samad (Murattal, 192 kbps). Settings also offers his 64 kbps edition and Mishary Rashid Alafasy (128 kbps). Each edition has a separate cache identity; existing Alafasy files retain their filenames. Full-ayah playback uses the selected reciter, while an explicit local-pack button and matching imported timing functions remain available. Source: [Al Quran Cloud CDN](https://alquran.cloud/cdn), [actual edition list](https://cdn.islamic.network/quran/info/by-ayah/info.txt), [EveryAyah](https://everyayah.com/recitations_ayat.html). Only Al Quran Cloud is connected for streaming; other providers require independent rights and endpoint review. [Terms](https://alquran.cloud/terms-and-conditions) permit personal/educational streaming and downloading; commercial rights are not certified. Device playback and listening review remain pending. Earlier Alafasy-default descriptions below are historical.

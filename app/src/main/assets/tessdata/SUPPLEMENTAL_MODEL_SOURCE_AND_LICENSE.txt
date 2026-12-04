@@ -1,0 +1,10 @@
+Additional Arabic-script and Urdu OCR models
+Upstream: Tesseract OCR tessdata_fast, tag 4.1.0
+Pinned git commit: 65727574dfcd264acbb0c3e07860e4e9e9b22185
+Original paths: script/Arabic.traineddata; urd.traineddata
+Source: https://github.com/tesseract-ocr/tessdata_fast/tree/65727574dfcd264acbb0c3e07860e4e9e9b22185
+Copyright Google Inc. / Tesseract contributors; Apache License, Version 2.0.
+License: https://github.com/tesseract-ocr/tessdata_fast/blob/65727574dfcd264acbb0c3e07860e4e9e9b22185/LICENSE
+See DEBIAN_SOURCE_AND_LICENSE.txt and docs/APACHE-2.0.txt for the license.
+The build downloads unmodified model bytes and verifies the pinned length and
+SHA-256 before packaging. The installed app uses these assets fully offline.

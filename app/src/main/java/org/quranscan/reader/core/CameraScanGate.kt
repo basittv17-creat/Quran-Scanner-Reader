@@ -25,7 +25,7 @@ class CameraScanGate(private val intervalMs: Long = 4_500L) {
 /** Owns pending manual requests and frame claims for one foreground camera binding. */
 internal class CameraSessionGate(intervalMs: Long = 4_500L) {
     class Session
-    class Scan(val session: Session)
+    class Scan(val session: Session, val manual: Boolean)
 
     private val interval = CameraScanGate(intervalMs)
     private var session: Session? = null
@@ -57,14 +57,15 @@ internal class CameraSessionGate(intervalMs: Long = 4_500L) {
     @Synchronized fun claimStill(candidate: Session, nowMs: Long): Scan? {
         if (session !== candidate || busy != null || nextFrameRequested) return null
         interval.shouldScan(nowMs, manual = true)
-        return Scan(candidate).also { busy = it }
+        return Scan(candidate, manual = true).also { busy = it }
     }
 
     @Synchronized fun claimFrame(candidate: Session, nowMs: Long, paused: Boolean): Scan? {
         if (session !== candidate || busy != null || (paused && !nextFrameRequested)) return null
         if (!interval.shouldScan(nowMs, manual = nextFrameRequested)) return null
+        val manual = nextFrameRequested
         nextFrameRequested = false
-        return Scan(candidate).also { busy = it }
+        return Scan(candidate, manual).also { busy = it }
     }
 
     @Synchronized fun finish(scan: Scan) {

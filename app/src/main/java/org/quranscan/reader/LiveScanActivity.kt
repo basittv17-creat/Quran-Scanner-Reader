@@ -45,9 +45,7 @@ import org.quranscan.reader.core.ImageDecodeLimits
 import org.quranscan.reader.core.CameraSessionGate
 import org.quranscan.reader.core.OfflineCorpus
 import org.quranscan.reader.audio.WordHighlightText
-import org.quranscan.reader.core.VerseCandidates
-import org.quranscan.reader.core.QuranPageVerseMatcher
-import org.quranscan.reader.core.ConservativeVerseMatcher
+import org.quranscan.reader.core.ScanVerseReview
 import org.quranscan.reader.ocr.OfflineArabicOcr
 import java.util.concurrent.Executor
 import java.util.concurrent.RejectedExecutionException
@@ -585,25 +583,15 @@ class LiveScanActivity : ComponentActivity() {
             if (!isCurrentScan(claim, region)) return
             postStatus(getString(R.string.live_processing), claim.session, region)
             val scan = OfflineArabicOcr(applicationContext).read(
-                bitmap, profile, selectedRegion = true, tryRotations = true
+                bitmap, profile, selectedRegion = true, tryRotations = true, automaticCamera = !claim.manual
             )
             if (!isCurrentScan(claim, region)) return
             val corpus = OfflineCorpus(applicationContext)
             val complete = corpus.isComplete()
-            val exact = if (complete) ConservativeVerseMatcher(corpus.asMap())
-                .matchAlternatives(scan.rawUnverifiedText, scan.sparseText) else emptyList()
-            val page = if (complete)
-                QuranPageVerseMatcher.findAlternatives(scan.rawUnverifiedText, scan.sparseText, corpus.asMap()) else null
-            val fullMatches = (exact.map { VerseCandidates.Suggestion(it.id, it.canonicalArabic, 1f) } +
-                page?.matches.orEmpty()).distinctBy { it.id }
-            val candidates = when {
-                fullMatches.isNotEmpty() -> fullMatches
-                complete -> VerseCandidates.suggest(scan.rawUnverifiedText + "\n" + scan.sparseText, corpus.asMap())
-                    .ifEmpty { listOfNotNull(VerseCandidates.suggestNoisyLine(scan.lineAlternatives, corpus.asMap())) }
-                else -> emptyList()
-            }
-            val autoVerse = (exact.singleOrNull()?.id ?: page?.autoPlayable?.id)
-                ?.takeIf { fullMatches.size == 1 && fullMatches.single().id == it }
+            val review = ScanVerseReview.evaluate(scan.rawUnverifiedText, scan.sparseText,
+                scan.supplementalReadings, scan.lineAlternatives, corpus.asMap())
+            val candidates = review.candidates
+            val autoVerse = review.autoVerse
             runOnUiThread {
                 if (!isCurrentScan(claim, region) || isFinishing || isDestroyed) return@runOnUiThread
                 if (autoVerse != null && autoVerse != lastOpenedAyah && hasWindowFocus()) {
@@ -636,7 +624,7 @@ class LiveScanActivity : ComponentActivity() {
                                     putExtra(RecitationActivity.EXTRA_FIRST_WORD, candidate.firstWord)
                                     putExtra(RecitationActivity.EXTRA_WORD_COUNT, candidate.wordCount)
                                     putExtra(RecitationActivity.EXTRA_SCANNED_TEXT,
-                                        scan.rawUnverifiedText.ifBlank { scan.sparseText }
+                                        scan.previewText
                                             .take(RecitationActivity.MAX_COMPARISON_LENGTH))
                                 })
                             }
@@ -651,7 +639,7 @@ class LiveScanActivity : ComponentActivity() {
                         reviewContainer.addView(btn, LinearLayout.LayoutParams(-1, -2))
                     }
                 }
-                val result = scan.rawUnverifiedText.ifBlank { scan.sparseText }.trim()
+                val result = scan.previewText.trim()
                 rawOutput.text = result.take(1800)
                 rawOutput.visibility = if (result.isEmpty()) View.GONE else View.VISIBLE
                 resultGuidance.text = if (result.isEmpty()) getString(R.string.live_empty_result)

@@ -19,9 +19,7 @@ import org.quranscan.reader.core.GalleryImageState
 import org.quranscan.reader.core.OfflineCorpus
 import org.quranscan.reader.audio.WordHighlightText
 import org.quranscan.reader.audio.OnlineReciter
-import org.quranscan.reader.core.VerseCandidates
-import org.quranscan.reader.core.QuranPageVerseMatcher
-import org.quranscan.reader.core.ConservativeVerseMatcher
+import org.quranscan.reader.core.ScanVerseReview
 import org.quranscan.reader.core.VerseId
 import org.quranscan.reader.ocr.OfflineArabicOcr
 import java.util.concurrent.Executors
@@ -393,23 +391,9 @@ class MainActivity : Activity() {
                     if (token != scanToken) return@execute
                     val db = OfflineCorpus(applicationContext)
                     val complete = db.isComplete()
-                    val pageText = listOf(ocr.rawUnverifiedText, ocr.sparseText)
-                        .filter { it.isNotBlank() }.joinToString("\n")
-                    val exact = if (complete) ConservativeVerseMatcher(db.asMap())
-                        .matchAlternatives(ocr.rawUnverifiedText, ocr.sparseText) else emptyList()
-                    val page = if (complete)
-                        QuranPageVerseMatcher.findAlternatives(ocr.rawUnverifiedText, ocr.sparseText, db.asMap()) else null
-                    val fullMatches = (exact.map { VerseCandidates.Suggestion(it.id, it.canonicalArabic, 1f) } +
-                        page?.matches.orEmpty()).distinctBy { it.id }
-                    val candidates = when {
-                        fullMatches.isNotEmpty() -> fullMatches
-                        complete -> VerseCandidates.suggest(pageText, db.asMap())
-                            .ifEmpty { listOfNotNull(VerseCandidates.suggestNoisyLine(ocr.lineAlternatives, db.asMap())) }
-                        else -> emptyList()
-                    }
-                    val auto = (exact.singleOrNull()?.id ?: page?.autoPlayable?.id)
-                        ?.takeIf { fullMatches.size == 1 && fullMatches.single().id == it }
-                    Triple(ocr, candidates, auto to complete)
+                    val review = ScanVerseReview.evaluate(ocr.rawUnverifiedText, ocr.sparseText,
+                        ocr.supplementalReadings, ocr.lineAlternatives, db.asMap())
+                    Triple(ocr, review.candidates, review.autoVerse to complete)
                 }
             } finally {
                 if (input !== bitmap) input.recycle()
@@ -425,7 +409,7 @@ class MainActivity : Activity() {
                     if (autoVerse != null && hasWindowFocus()) {
                         recitation(autoVerse.surah, autoVerse.ayah, ocr.rawUnverifiedText, autoPlay = true)
                     }
-                    val scannedText = ocr.rawUnverifiedText.ifBlank { ocr.sparseText }
+                    val scannedText = ocr.previewText
                     if (scannedText.isBlank()) {
                         label(getString(R.string.gallery_no_arabic), 15)
                     } else {
