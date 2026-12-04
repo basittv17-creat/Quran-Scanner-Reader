@@ -1,5 +1,6 @@
 package org.quranscan.reader
 
+import android.app.Dialog
 import android.content.Intent
 import android.net.Uri
 import android.graphics.Color
@@ -11,6 +12,8 @@ import androidx.core.text.BidiFormatter
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.CheckBox
 import android.widget.Button
 import android.widget.EditText
@@ -72,6 +75,8 @@ class RecitationActivity : ComponentActivity() {
     private lateinit var status: TextView
     private lateinit var onlineStatus: TextView
     private lateinit var downloadStatus: TextView
+    private lateinit var saveAyahButton: Button
+    private lateinit var fullScreenButton: Button
     private lateinit var scannedPhraseButton: Button
     private lateinit var installedPackButton: Button
     private lateinit var verseView: TextView
@@ -88,6 +93,9 @@ class RecitationActivity : ComponentActivity() {
     private var slowPlayback = false
     private var selectionToken = 0
     private var onlineCheckToken = 0
+    private var downloadRequest = 0
+    private var clearingDownloads = false
+    private var fullScreenDialog: Dialog? = null
     private val playbackGate = RecitationPlaybackGate()
     private var recordingSelection: Pair<String, String>? = null
     private var activeKey = AudioVerseKey(1, 1)
@@ -209,6 +217,66 @@ class RecitationActivity : ComponentActivity() {
         heading(getString(R.string.recitation_title), 22f, gold)
         heading(getString(R.string.recitation_intro), 15f)
         heading(getString(R.string.settings_online_reciter, reciterLabel()), 14f, gold)
+        verseReference = heading("", 16f, gold)
+        verseView = heading("", 25f, gold, true).apply {
+            setBackgroundColor(Color.rgb(12, 83, 65))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        status = heading(getString(R.string.recitation_check_resources), 14f, gold).apply {
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        downloadStatus = heading("", 14f, gold).apply {
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            visibility = View.GONE
+        }
+        confirmation = CheckBox(this).apply {
+            text = getString(R.string.confirm_verse)
+            setTextColor(Color.WHITE)
+            minHeight = dp(48)
+            setOnCheckedChangeListener { _, checked ->
+                if (checked) playbackGate.confirm() else revokePlayback()
+            }
+        }
+        column.addView(confirmation)
+        button(getString(R.string.recitation_play_ayah)) {
+            if (confirmation.isEnabled && canonicalArabic != null) confirmation.isChecked = true
+            mode = RecitationMode.FULL_AYAH
+            playPreferred()
+        }
+        installedPackButton = button(getString(R.string.recitation_play_installed_pack)) {
+            mode = RecitationMode.FULL_AYAH
+            playFull()
+        }.apply { visibility = View.GONE }
+        saveAyahButton = button(getString(R.string.recitation_save_offline)) {
+            saveCurrentAyahOffline()
+        }.apply { isEnabled = false }
+        fullScreenButton = button(getString(R.string.recitation_read_fullscreen)) {
+            readFullScreen()
+        }.apply { isEnabled = false }
+        scannedPhraseButton = button(getString(R.string.recitation_play_scan_phrase)) {
+            mode = RecitationMode.FOLLOW_WORDS
+            playScannedPhrase()
+        }.apply { visibility = View.GONE }
+        button(getString(R.string.recitation_pause)) {
+            playbackGate.cancelRequest()
+            player.pause()
+            displayWord(-1)
+        }
+        button(getString(R.string.recitation_resume)) {
+            if (playbackGate.canPlay) player.resume()
+            else status.setText(R.string.confirm_before_play)
+        }
+        button(getString(R.string.recitation_stop)) { cancelPlayback() }
+        scanHeading = heading(getString(R.string.scan_comparison_unverified), 15f, gold)
+        scannedText = heading("", 18f, Color.WHITE, true)
+        onlineStatus = heading(getString(R.string.online_check_pending), 12f, gold).apply {
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        button(getString(R.string.recitation_open_quran_com)) {
+            val uri = Uri.parse("https://quran.com/${activeKey.surah}/${activeKey.ayah}")
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                .onFailure { onlineStatus.setText(R.string.online_open_failed) }
+        }
         fun numberInput(label: Int): EditText {
             val field = EditText(this).apply {
                 id = View.generateViewId()
@@ -230,61 +298,7 @@ class RecitationActivity : ComponentActivity() {
         button(getString(R.string.recitation_choose_ayah)) { loadSelection() }
         button(getString(R.string.recitation_previous_ayah)) { moveAyah(-1) }
         button(getString(R.string.recitation_next_ayah)) { moveAyah(1) }
-        scanHeading = heading(getString(R.string.scan_comparison_unverified), 15f, gold)
-        scannedText = heading("", 18f, Color.WHITE, true)
-        verseReference = heading("", 16f, gold)
-        verseView = heading("", 25f, gold, true).apply {
-            setBackgroundColor(Color.rgb(12, 83, 65))
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
-        status = heading(getString(R.string.recitation_check_resources), 14f, gold).apply {
-            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        }
-        downloadStatus = heading("", 14f, gold).apply {
-            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-            visibility = View.GONE
-        }
-        onlineStatus = heading(getString(R.string.online_check_pending), 12f, gold).apply {
-            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        }
         updateScanComparison(null)
-        confirmation = CheckBox(this).apply {
-            text = getString(R.string.confirm_verse)
-            setTextColor(Color.WHITE)
-            minHeight = dp(48)
-            setOnCheckedChangeListener { _, checked ->
-                if (checked) playbackGate.confirm() else revokePlayback()
-            }
-        }
-        column.addView(confirmation)
-        button(getString(R.string.recitation_play_ayah)) {
-            if (confirmation.isEnabled && canonicalArabic != null) confirmation.isChecked = true
-            mode = RecitationMode.FULL_AYAH
-            playPreferred()
-        }
-        installedPackButton = button(getString(R.string.recitation_play_installed_pack)) {
-            mode = RecitationMode.FULL_AYAH
-            playFull()
-        }.apply { visibility = View.GONE }
-        scannedPhraseButton = button(getString(R.string.recitation_play_scan_phrase)) {
-            mode = RecitationMode.FOLLOW_WORDS
-            playScannedPhrase()
-        }.apply { visibility = View.GONE }
-        button(getString(R.string.recitation_open_quran_com)) {
-            val uri = Uri.parse("https://quran.com/${activeKey.surah}/${activeKey.ayah}")
-            runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
-                .onFailure { onlineStatus.setText(R.string.online_open_failed) }
-        }
-        button(getString(R.string.recitation_pause)) {
-            playbackGate.cancelRequest()
-            player.pause()
-            displayWord(-1)
-        }
-        button(getString(R.string.recitation_resume)) {
-            if (playbackGate.canPlay) player.resume()
-            else status.setText(R.string.confirm_before_play)
-        }
-        button(getString(R.string.recitation_stop)) { cancelPlayback() }
         button(getString(R.string.recitation_clear_downloads)) { confirmClearDownloads() }
         button(getString(R.string.nav_home)) { finish() }
         surahInput.doAfterTextChanged { invalidateEditedReference() }
@@ -294,6 +308,8 @@ class RecitationActivity : ComponentActivity() {
     private fun invalidateEditedReference() {
         selectionToken++
         confirmation.isEnabled = false
+        fullScreenButton.isEnabled = false
+        saveAyahButton.isEnabled = false
         clearPlaybackConfirmation()
         canonicalArabic = null
         timing = null
@@ -400,6 +416,8 @@ class RecitationActivity : ComponentActivity() {
         scannedPhraseButton.visibility = View.GONE
         installedPackButton.visibility = View.GONE
         confirmation.isEnabled = false
+        fullScreenButton.isEnabled = false
+        saveAyahButton.isEnabled = false
         lastHighlighted = -2
         canonicalArabic = null
         timing = null
@@ -438,6 +456,8 @@ class RecitationActivity : ComponentActivity() {
                 loaded.onSuccess { (verse, reciter, selection, windows, savedAudio) ->
                     canonicalArabic = verse
                     confirmation.isEnabled = true
+                    fullScreenButton.isEnabled = true
+                    saveAyahButton.isEnabled = !savedAudio && !clearingDownloads
                     timing = windows
                     recordingSelection = selection
                     installedPackButton.visibility = if (selection != null) View.VISIBLE else View.GONE
@@ -525,10 +545,69 @@ class RecitationActivity : ComponentActivity() {
         }
     }
 
-    /** Stream on the first play while saving the same ayah for later offline use. */
+    private fun readFullScreen() {
+        val verse = canonicalArabic ?: return
+        val key = activeKey
+        val dialog = Dialog(this, android.R.style.Theme_Material_NoActionBar)
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            setBackgroundColor(dark)
+        }
+        column.addView(Button(this).apply {
+            setText(R.string.recitation_close_fullscreen)
+            isAllCaps = false
+            setOnClickListener { dialog.dismiss() }
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        column.addView(TextView(this).apply {
+            text = getString(R.string.canonical_ayah_reference, key.surah, key.ayah)
+            textSize = 18f
+            setTextColor(gold)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(12), 0, dp(12))
+        })
+        column.addView(ScrollView(this).apply {
+            isFillViewport = true
+            addView(TextView(this@RecitationActivity).apply {
+                text = verse
+                textSize = (preferences.getInt("arabic_size", 25).coerceIn(21, 37) + 8)
+                    .coerceAtLeast(30).toFloat()
+                textDirection = View.TEXT_DIRECTION_RTL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+                setPadding(dp(8), dp(16), dp(8), dp(16))
+            })
+        }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+        dialog.setContentView(column)
+        dialog.setOnDismissListener { fullScreenDialog = null }
+        fullScreenDialog = dialog
+        dialog.show()
+        dialog.window?.setLayout(MATCH_PARENT, MATCH_PARENT)
+        column.applyReaderInsets()
+    }
+
     private fun showDownloadStatus(message: Int) {
         downloadStatus.setText(message)
         downloadStatus.visibility = View.VISIBLE
+        saveAyahButton.isEnabled = !clearingDownloads && canonicalArabic != null &&
+            message != R.string.recitation_download_in_progress &&
+            message != R.string.recitation_saved_offline
+    }
+
+    private fun saveCurrentAyahOffline() {
+        if (canonicalArabic == null || clearingDownloads) return
+        val key = activeKey
+        val selectedToken = selectionToken
+        val request = ++downloadRequest
+        showDownloadStatus(R.string.recitation_download_in_progress)
+        ayahAudioCache.downloadIfNeeded(key) { saved ->
+            if (!isFinishing && !isDestroyed && activeKey == key &&
+                selectedToken == selectionToken && request == downloadRequest) {
+                showDownloadStatus(if (saved != null) R.string.recitation_saved_offline
+                    else R.string.recitation_offline_save_failed)
+            }
+        }
     }
 
     private fun playCachedAyah() {
@@ -555,15 +634,8 @@ class RecitationActivity : ComponentActivity() {
                     }
                 }
                 status.setText(R.string.recitation_streaming_saving)
-                showDownloadStatus(R.string.recitation_download_in_progress)
-                val selectedToken = selectionToken
                 player.playUrl(ayahAudioCache.audioUrl(key))
-                ayahAudioCache.downloadIfNeeded(key) { saved ->
-                    if (!isFinishing && !isDestroyed && activeKey == key && selectedToken == selectionToken) {
-                        showDownloadStatus(if (saved != null) R.string.recitation_saved_offline
-                            else R.string.recitation_cache_failed)
-                    }
-                }
+                saveCurrentAyahOffline()
             }
         }
     }
@@ -574,12 +646,17 @@ class RecitationActivity : ComponentActivity() {
             .setMessage(R.string.recitation_clear_downloads_confirm)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.recitation_clear_downloads) { _, _ ->
+                clearingDownloads = true
+                downloadRequest++
+                saveAyahButton.isEnabled = false
                 status.setText(R.string.recitation_clearing_downloads)
                 executor.execute {
                     val cleared = runCatching { ayahAudioCache.clearAll() }.getOrDefault(false)
                     runOnUiThread {
                         if (!isFinishing && !isDestroyed) {
+                            clearingDownloads = false
                             downloadStatus.visibility = View.GONE
+                            saveAyahButton.isEnabled = canonicalArabic != null
                             status.setText(if (cleared) R.string.recitation_downloads_cleared
                                 else R.string.recitation_cache_failed)
                         }
@@ -731,6 +808,7 @@ class RecitationActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        fullScreenDialog?.dismiss()
         selectionToken++
         timer.removeCallbacks(highlightLoop)
         onlineCheckToken++

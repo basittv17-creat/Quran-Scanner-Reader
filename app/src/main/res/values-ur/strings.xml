@@ -219,4 +219,8 @@
     <string name="recitation_play_installed_pack">درآمد شدہ مقامی آڈیو پیک سے سنیں</string>
     <string name="online_local_saved">محفوظ مقامی آیت استعمال ہو رہی ہے؛ آن لائن جانچ ضروری نہیں۔</string>
     <string name="recitation_download_in_progress">تلاوت آف لائن استعمال کے لیے محفوظ ہو رہی ہے…</string>
+    <string name="recitation_save_offline">یہ آیت آف لائن سننے کے لیے محفوظ کریں</string>
+    <string name="recitation_read_fullscreen">آیت پوری اسکرین پر پڑھیں</string>
+    <string name="recitation_close_fullscreen">پوری اسکرین بند کریں</string>
+    <string name="recitation_offline_save_failed">یہ آیت محفوظ نہیں ہو سکی۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔</string>
 </resources>

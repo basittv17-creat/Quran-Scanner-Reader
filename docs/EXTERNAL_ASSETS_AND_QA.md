@@ -20,6 +20,14 @@ Tanzil Uthmani v1.1 is bundled verbatim from the publisher. All 6236 entries and
 
 Generic Arabic tessdata_fast is not a validated Mushaf-specific model. Existing fixture is a smoke image, not a representative Quran OCR benchmark. Required: legally usable real photos of Pakistani 15-line and Madani pages, skew/rotation/blur/low light cases, manually reviewed verse references, and per-printing error measurements. Never generate expected Quran strings. Phone tests must cover permission denial, camera absence, rotation, foreground/background transitions, memory pressure, large gallery images and corrupt files. Only a unique full-ayah match may autoplay; ambiguous or partial OCR results require user selection.
 
+## Full-screen reader and per-ayah offline save acceptance
+
+- Scan a clear whole ayah; check that the reader puts the surah/ayah number and the unchanged canonical text first. On a partial or ambiguous scan, choose a candidate and confirm the app does not start recitation on its own.
+- Open full-screen reading. Confirm the canonical text and reference match the normal reader; check long ayat scroll on a small screen in both English and Urdu, and that Back and Close return to the same verse.
+- On Wi-Fi, choose a verse that is not cached and tap **Save ayah for offline listening** without tapping Play. Check that no sound starts, wait for the offline-ready message, then close and reopen the app in airplane mode and play the same verse with the same reciter.
+- Try an uncached verse in airplane mode. It must not show as saved; reconnect and retry. Change ayah before a download completes: the old download must not change the current ayah's status. Clear saved recitations during a download and verify the removed cache is not republished.
+- First online Play still attempts to save the same ayah. No bulk download or promise to finish while Android has stopped the app.
+
 ## Audio and word timing
 
 Recitation audio is streamed from Al Quran Cloud and cached one ayah at a time; no MP3s are bundled in the APK/source tree. The provider's terms permit streaming and downloading for personal/educational use, but recitations remain subject to reciter rights and commercial products may be asked to remove them. Obtain written permission before commercial distribution. The current feature plays full ayat, not individual word clips. Human listening review and qualified review of verse matching remain necessary. No word-timing package is included.

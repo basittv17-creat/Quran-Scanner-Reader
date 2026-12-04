@@ -217,4 +217,8 @@
     <string name="recitation_play_installed_pack">Play from installed local audio pack</string>
     <string name="online_local_saved">Using saved local ayah; online check not needed.</string>
     <string name="recitation_download_in_progress">Saving recitation for offline use…</string>
+    <string name="recitation_save_offline">Save ayah for offline listening</string>
+    <string name="recitation_read_fullscreen">Read ayah full screen</string>
+    <string name="recitation_close_fullscreen">Close full-screen reader</string>
+    <string name="recitation_offline_save_failed">Could not save this ayah. Check your internet connection and try again.</string>
 </resources>
