@@ -13,14 +13,14 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 
-// Compiled Tesseract Android/JNI runtime resolved at BUILD time. At runtime, fully offline.
+// Tesseract Android/JNI runtime and pinned OCR models are resolved at BUILD time. Runtime OCR and Quran matching stay on-device; optional HTTPS requests support ayah text verification and per-ayah recitation.
 dependencies {
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.drawerlayout:drawerlayout:1.2.0")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     testImplementation("junit:junit:4.13.2")
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
-    // CameraX 1.4.2: stable, tested API baseline; runtime has no network permission.
+    // CameraX 1.4.2: stable, tested API baseline. Camera frames and OCR remain on-device; the manifest INTERNET permission is used only by the app's documented HTTPS Quran text/audio features.
     implementation("androidx.camera:camera-core:1.4.2")
     implementation("androidx.camera:camera-camera2:1.4.2")
     implementation("androidx.camera:camera-lifecycle:1.4.2")

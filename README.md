@@ -1,5 +1,16 @@
 # Quran Scan Reader — Native Android development source
 
+## Network access and offline behavior — audited 8 December 2026
+
+The Android manifest already includes exactly one `android.permission.INTERNET` permission. No extra runtime permission prompt is needed for this normal Android permission. The app uses HTTPS for two in-app network features:
+
+- **Ayah text check:** the selected surah/ayah number is requested from Al Quran Cloud. The locally scanned image and OCR text are not sent; the remote ayah is compared in memory with the bundled Tanzil text.
+- **Recitation audio:** the selected ayah can be streamed/downloaded from the configured Al Quran Cloud CDN and saved in app-private storage for later offline playback. Quran.com is opened externally only when the user taps its link.
+
+Camera capture, gallery processing, OCR, and the bundled 6,236-ayah Quran corpus stay on the device. A failed or unavailable network check does not disable local Quran matching or previously saved audio. Cleartext HTTP traffic is disabled in the manifest; the online clients use HTTPS with bounded timeouts and response validation. A separate `ACCESS_NETWORK_STATE` permission is not required to make these requests.
+
+See [the full network-access audit](docs/NETWORK_ACCESS_AUDIT_2026-12-08.md). Physical-device checks with Wi-Fi/mobile data and airplane mode are still required; source validation alone cannot prove that a particular phone or network can reach the providers.
+
 ## Supplemental Arabic-script OCR
 
 The Arabic baseline remains unchanged. Weak scans can additionally use the official
