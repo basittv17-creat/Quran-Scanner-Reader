@@ -8,7 +8,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
     namespace = "com.awasigogera.quranscan.reader"
     compileSdk = 36
-    defaultConfig { applicationId = "com.awasigogera.quranscan.reader"; minSdk = 23; targetSdk = 36; versionCode = 12; versionName = "1.0.1" }
+    defaultConfig { applicationId = "com.awasigogera.quranscan.reader"; minSdk = 24; targetSdk = 36; versionCode = 13; versionName = "1.0.2" }
     // CI-only upload signing. Source validation never receives signing secrets.
     val uploadStore = System.getenv("ANDROID_UPLOAD_STORE")
     if (!uploadStore.isNullOrBlank()) {

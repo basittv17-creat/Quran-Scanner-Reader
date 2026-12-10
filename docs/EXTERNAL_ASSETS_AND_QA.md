@@ -47,7 +47,7 @@ Compilation, resource processing, JVM tests, Python validation and lint do not e
 
 Deferred until separate Android package/device-test authorization:
 
-- Background immediately while CameraX provider is initializing; foreground and confirm preview recovers. Repeat permission grant/denial, rotation and screen locking on API 23 and modern Android.
+- Background immediately while CameraX provider is initializing; foreground and confirm preview recovers. Repeat permission grant/denial, rotation and screen locking on API 24 and modern Android.
 - Start a slow OCR capture, background, then return. Old-session text must never replace new results; scanning must recover after the old worker completes.
 - Tap a page to focus/meter. Confirm darker/brighter steps stop at camera-supported limits and unsupported exposure reports a clear message.
 - Pause auto scan, restart the activity and verify pause persists; manual capture must still work. Rapid manual taps must not overlap the analyzer.

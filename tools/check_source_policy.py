@@ -71,6 +71,9 @@ def main():
     check_variant_manifests(source.parent)
     app_id = 'com.awasigogera.quranscan.reader'
     gradle = (root / 'app/build.gradle.kts').read_text()
+    for key, minimum in (('minSdk', 24), ('targetSdk', 36), ('compileSdk', 36)):
+        match = re.search(r'\b' + key + r'\s*=\s*(\d+)\b', gradle)
+        assert match and int(match.group(1)) >= minimum, f'{key} must be at least {minimum}'
     for key in ('namespace', 'applicationId'):
         assert re.search(r'\b' + key + r'\s*=\s*"' + re.escape(app_id) + r'"', gradle), key
     for src in ('main', 'test'):

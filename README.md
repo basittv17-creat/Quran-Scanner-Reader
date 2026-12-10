@@ -113,7 +113,7 @@ These are source and CI results, not device certification. Real-page OCR benchma
 
 ## Build / verification
 
-Android Studio recommended; JDK 17; Android SDK 35; minSdk 23 (Android 6+);
+Android Studio recommended; JDK 17; Android SDK 36; minSdk 24 (Android 7+);
 AGP 8.7.3; Kotlin 2.0.21; CameraX 1.4.2; Tesseract4Android 4.9.0.
 **No Gradle wrapper included**; GitHub Actions provisions Gradle 8.10.2. The current workflow is source-only and intentionally does not package APK/AAB.
 

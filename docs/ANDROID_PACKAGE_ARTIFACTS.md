@@ -14,3 +14,5 @@ Required repository Actions Secrets: STORE_FILE_BASE64, STORE_PASSWORD, KEY_ALIA
 Artifacts are separate ZIPs containing build metadata and SHA-256 file checksums, retained 30 days. The workflow does not publish to Google Play. Play acceptance requires matching the registered upload certificate and all other current release requirements. A previously debug-signed installation may require uninstalling before installing the release APK; uninstalling removes local app data and cached audio.
 
 Do not upload private keys or Base64 files to GitHub source or chat.
+
+Release preflight also validates actual APK/AAB package identity, version, min SDK 24 (Automatic Protection), target SDK 36, AAB structure/configuration with checksum-pinned bundletool, 16 KB alignment, privacy policy, required local OCR assets and merged-manifest permissions before ZIP upload.

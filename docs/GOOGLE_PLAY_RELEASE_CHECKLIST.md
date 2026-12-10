@@ -1,7 +1,9 @@
 # Google Play first release — 10 December 2026
 
-- App: Quran Scan Reader; package com.awasigogera.quranscan.reader; proposed version 1.0.1 (12).
-- Target API 36; AGP 8.10.1; Gradle 8.11.1. CI checks target, signed APK/AAB fingerprints, APK ZIP alignment and 64-bit ELF segments. Verify AAB alignment and actual 16 KB device/Play pre-launch report too.
+- App: Quran Scan Reader; package com.awasigogera.quranscan.reader; proposed version 1.0.2 (13).
+- Minimum API 24 (Android 7.0), required when Play Automatic Protection is enabled; target/compile API 36; AGP 8.10.1; Gradle 8.11.1. CI checks actual APK/AAB package and version, min/target SDK, signed fingerprints, non-debuggable/non-test-only manifest, sensitive permissions, embedded privacy policy, OCR assets, APK ZIP alignment, AAB bundletool validation and PAGE_ALIGNMENT_16K configuration, and 64-bit ELF segments. Real 16 KB device/Play pre-launch testing remains required.
+- Keep Play App Signing and Automatic Protection enabled for the intended Play release; verify Play-distributed protected APK behavior in internal testing. Automatic Protection requires API 24+ and AAB with Play App Signing; no code-transparency signing is configured.
+- Verify developer identity, device verification if required and Play package registration in the account (required from 30 September 2026). These are console/account tasks, not Gradle settings.
 - Publish privacy policy through Settings > Pages > Deploy from a branch > main > /docs. Expected URL: https://basittv17-creat.github.io/Quran-Scanner-Reader/privacy-policy.html. Confirm HTTP 200 without login, then enter in Play Console and verify app's Settings/About link.
 - Privacy contact currently uses public GitHub issues; replace or supplement with monitored private developer support email before production. Confirm store listing developer identity and contact email. Do not submit a nonworking policy URL.
 - Manifest declares CAMERA and INTERNET; system document picker avoids broad gallery permissions. No ads SDK, analytics SDK or accounts found in current source. Review merged manifest and actual SDK behavior. Current version has no ads.
@@ -12,3 +14,5 @@
 - Real-device scan, online fallback, saved audio in airplane mode, Android 16 layout/insets, 16 KB runtime and Play pre-launch report still require testing. No release published by this commit.
 
 References: https://support.google.com/googleplay/android-developer/answer/11926878 ; https://support.google.com/googleplay/android-developer/answer/10144311 ; https://support.google.com/googleplay/android-developer/answer/10787469 ; https://developer.android.com/guide/practices/page-sizes ; https://support.google.com/googleplay/android-developer/answer/14151465
+
+Additional official references: https://support.google.com/googleplay/android-developer/answer/10183279 ; https://support.google.com/googleplay/android-developer/answer/16984799 ; https://support.google.com/googleplay/android-developer/answer/17492799
