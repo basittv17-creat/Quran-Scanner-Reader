@@ -122,8 +122,8 @@ def main():
     for path in root.rglob('*.gradle.kts'):
         if 'build' in path.parts or '.gradle' in path.parts:
             continue
-        source = path.read_text()
-        for version in re.findall(r'(?:implementation|testImplementation)\("[^"\n]+:([^:"\n]+)"\)', source):
+        gradle_text = path.read_text()
+        for version in re.findall(r'(?:implementation|testImplementation)\("[^"\n]+:([^:"\n]+)"\)', gradle_text):
             assert not any(x in version.lower() for x in ('+', 'latest', 'snapshot', '[', '(')), (path,version)
     for path in (root/'.github/workflows').glob('*.y*ml'):
         text = path.read_text()
