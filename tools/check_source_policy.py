@@ -69,6 +69,8 @@ def main():
         ET.parse(source / 'res/xml/data_extraction_rules.xml').getroot(),
     )
     check_variant_manifests(source.parent)
+    assert (root / 'docs/privacy-policy.html').read_bytes() == (source / 'assets/privacy-policy.html').read_bytes(), 'Privacy policies diverged'
+    assert re.search(r'targetSdk\s*=\s*36\b', (root / 'app/build.gradle.kts').read_text()), 'Expected Play target API 36'
     for path in root.rglob('*.gradle.kts'):
         if 'build' in path.parts or '.gradle' in path.parts:
             continue

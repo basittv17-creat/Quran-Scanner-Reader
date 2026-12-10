@@ -58,7 +58,7 @@
     <string name="settings_enabled">Enabled</string>
     <string name="settings_recitation">Recitation and saved audio</string>
     <string name="settings_storage">Available internal storage is %1$d MiB. Recitation audio is saved in private app storage one ayah at a time. Use Clear saved recitations in the reader to free space.</string>
-    <string name="reader_privacy">Images and OCR are processed locally. Recitation audio is downloaded to private app storage. Cloud backup is disabled.</string>
+    <string name="reader_privacy">Photos stay local; optional online search sends short text to Al Quran Cloud. Recitation audio is saved in private app storage. Cloud backup is disabled.</string>
     <string name="settings_model">Bundled Arabic OCR model is tessdata_fast (ara.traineddata), licensed under Apache 2.0.</string>
     <string name="nav_back">Back</string>
     <string name="help_camera">Allow camera access, hold the page steady in good light, and tap to focus. Drag over the preview to select a scan area. Supported cameras offer exposure controls. You can scan a photo manually while automatic scanning is paused.</string>
@@ -239,4 +239,6 @@
     <string name="scan_stage_online_done">Online search finished without a reliable match.</string>
     <string name="scan_stage_local_found">Offline Quran candidates found.</string>
     <string name="scan_stage_local_empty">No reliable offline match. Try a clearer crop or manual search.</string>
+    <string name="privacy_policy_title">Privacy Policy</string>
+    <string name="privacy_policy_web">Open web policy</string>
 </resources>

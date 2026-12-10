@@ -60,7 +60,7 @@
     <string name="settings_enabled">فعال</string>
     <string name="settings_recitation">تلاوت اور محفوظ آڈیو</string>
     <string name="settings_storage">اندرونی ذخیرے میں %1$d میبی بائٹ خالی ہے۔ تلاوت کی آڈیو ہر آیت کے ساتھ ایپ کے نجی ذخیرے میں محفوظ ہوتی ہے۔ جگہ خالی کرنے کے لیے ریڈر میں محفوظ تلاوتیں حذف کریں۔</string>
-    <string name="reader_privacy">تصاویر اور او سی آر پر کارروائی فون پر ہوتی ہے۔ تلاوت کی آڈیو ایپ کے نجی ذخیرے میں ڈاؤن لوڈ ہوتی ہے۔ کلاؤڈ بیک اپ بند ہے۔</string>
+    <string name="reader_privacy">تصاویر فون پر رہتی ہیں؛ اختیاری آن لائن تلاش میں مختصر متن القرآن کلاؤڈ کو بھیجا جاتا ہے۔ آڈیو ایپ کے نجی ذخیرے میں محفوظ ہوتی ہے۔ کلاؤڈ بیک اپ بند ہے۔</string>
     <string name="settings_model">شامل عربی ماڈل tessdata_fast (ara.traineddata) ہے، جو Apache 2.0 لائسنس کے تحت ہے۔</string>
     <string name="nav_back">واپس</string>
     <string name="help_camera">کیمرے کی اجازت دیں، صفحہ اچھی روشنی میں ساکن رکھیں اور فوکس کے لیے چھوئیں۔ اسکین کا حصہ منتخب کرنے کے لیے پیش منظر پر انگلی کھینچیں۔ معاون کیمروں میں روشنی کی سطح بدل سکتے ہیں۔ خودکار اسکین رکنے پر بھی دستی اسکین کر سکتے ہیں۔</string>
@@ -241,4 +241,6 @@
     <string name="scan_stage_online_done">آن لائن تلاش مکمل؛ قابلِ اعتماد آیت نہیں ملی۔</string>
     <string name="scan_stage_local_found">آف لائن ممکنہ آیات مل گئیں۔</string>
     <string name="scan_stage_local_empty">قابلِ اعتماد آف لائن شناخت نہیں ہوئی۔ واضح تصویر یا دستی تلاش آزمائیں۔</string>
+    <string name="privacy_policy_title">رازداری کی پالیسی</string>
+    <string name="privacy_policy_web">ویب پالیسی کھولیں</string>
 </resources>

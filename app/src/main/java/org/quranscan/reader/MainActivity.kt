@@ -541,6 +541,7 @@ class MainActivity : Activity() {
         val availableMb = android.os.StatFs(filesDir.absolutePath).availableBytes / (1024 * 1024)
         label(getString(R.string.settings_storage, availableMb), 14)
         label(getString(R.string.reader_privacy), 14)
+        action(getString(R.string.privacy_policy_title)) { showPrivacyPolicy() }
         label(getString(R.string.settings_model), 14)
         action(getString(R.string.nav_back)) { menu() }
     }
@@ -558,8 +559,27 @@ class MainActivity : Activity() {
     private fun about() {
         screen(getString(R.string.nav_about), page = Destination.ABOUT)
         label(getString(R.string.about_sources), 14)
+        action(getString(R.string.privacy_policy_title)) { showPrivacyPolicy() }
         action(getString(R.string.nav_back)) { menu() }
     }
+    private fun showPrivacyPolicy() {
+        val content = assets.open("privacy-policy.html").bufferedReader().use { it.readText() }
+        val policyView = TextView(this).apply {
+            val body = content.substringAfter("<main>").substringBefore("</main>")
+            text = androidx.core.text.HtmlCompat.fromHtml(body, androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY)
+            setPadding(24, 16, 24, 16)
+            textSize = 15f
+        }
+        val scroll = ScrollView(this).apply { addView(policyView) }
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.privacy_policy_title)
+            .setView(scroll)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNeutralButton(R.string.privacy_policy_web) { _, _ ->
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://basittv17-creat.github.io/Quran-Scanner-Reader/privacy-policy.html"))) }
+            }.show()
+    }
+
     private fun preview() {
         destination = Destination.PREVIEW
         scanToken++
