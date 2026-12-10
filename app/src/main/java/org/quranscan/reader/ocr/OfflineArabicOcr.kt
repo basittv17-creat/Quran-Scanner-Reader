@@ -154,6 +154,22 @@ class OfflineArabicOcr(private val context: Context) {
                 }
             }
             tryOrientation(bitmap, thorough = !automaticCamera)
+            // Extra overlapping horizontal regions for old ruled Indo-Pak prints.
+            // Preserve the original OCR and never promote a crop alone to autoplay.
+            if (!automaticCamera && bestScore < 9200 && bitmap.width >= 480 && bitmap.height >= 200) {
+                val countBefore = lineAlternatives.size
+                val strips = ImagePreprocessor.ruledPageStrips(bitmap)
+                try {
+                    for (strip in strips) {
+                        checkCancellation()
+                        val clean = ImagePreprocessor.prepareLine(strip, invert = false)
+                        try {
+                            tryModes(clean, listOf(TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK), captureLines = true)
+                        } finally { clean.recycle() }
+                        if (lineAlternatives.size >= 12 && lineAlternatives.size > countBefore) break
+                    }
+                } finally { strips.forEach { if (it !== bitmap && !it.isRecycled) it.recycle() } }
+            }
             if (tryRotations && !automaticCamera && bestScore < 6500) {
                 for (angle in listOf(90f, 180f, 270f)) {
                     checkCancellation()

@@ -2,7 +2,8 @@ package org.quranscan.reader.core
 
 /** Keep OCR readings independent; the new models may suggest or veto, never authorize autoplay. */
 internal object ScanVerseReview {
-    data class Result(val candidates: List<VerseCandidates.Suggestion>, val autoVerse: VerseId?)
+    data class Result(val candidates: List<VerseCandidates.Suggestion>, val autoVerse: VerseId?,
+        val onlineAttempted: Boolean = false, val onlineFound: Boolean = false)
 
     fun evaluate(
         primary: String,

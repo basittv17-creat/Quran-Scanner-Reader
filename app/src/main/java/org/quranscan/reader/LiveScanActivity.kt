@@ -106,6 +106,7 @@ class LiveScanActivity : ComponentActivity() {
     private var dragY = 0f
     private lateinit var previewView: PreviewView
     private lateinit var status: TextView
+    private lateinit var scanProgress: ScanProgressView
     private lateinit var rawOutput: TextView
     private lateinit var resultGuidance: TextView
     private lateinit var togglePause: Button
@@ -227,6 +228,8 @@ class LiveScanActivity : ComponentActivity() {
             text = getString(R.string.live_preparing)
         }
         root.addView(status)
+        scanProgress = ScanProgressView(this).apply { visibility = View.GONE }
+        root.addView(scanProgress, LinearLayout.LayoutParams(-1, -2))
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         fun control(text: String, click: () -> Unit): Button = Button(this).apply {
             this.text = text
@@ -303,6 +306,7 @@ class LiveScanActivity : ComponentActivity() {
 
     private fun setScanRegion(region: LiveScanRegion) {
         scanRegion = region.copy()
+        scanProgress.hide()
         reticle.region = region
         reticle.invalidate()
         reviewContainer.removeAllViews()
@@ -584,11 +588,12 @@ class LiveScanActivity : ComponentActivity() {
     private fun recognizeOffline(bitmap: Bitmap, claim: CameraSessionGate.Scan, region: LiveScanRegion) {
         try {
             if (!isCurrentScan(claim, region)) return
-            postStatus(getString(R.string.live_processing), claim.session, region)
+            postStage(R.string.scan_stage_ocr, claim.session, region)
             val scan = OfflineArabicOcr(applicationContext).read(
                 bitmap, profile, selectedRegion = true, tryRotations = true, automaticCamera = !claim.manual
             )
             if (!isCurrentScan(claim, region)) return
+            postStage(R.string.scan_stage_local, claim.session, region)
             val corpus = OfflineCorpus(applicationContext)
             val complete = corpus.isComplete()
             val readings = listOf(scan.rawUnverifiedText, scan.sparseText) + scan.supplementalReadings + scan.lineAlternatives
@@ -596,7 +601,8 @@ class LiveScanActivity : ComponentActivity() {
                 scan.supplementalReadings, scan.lineAlternatives, corpus.asMap())
             val onlineEnabled = getSharedPreferences("quran_reader_settings", MODE_PRIVATE)
                 .getBoolean(AutomaticQuranLookup.PREFERENCE, false)
-            val review = AutomaticQuranLookup.resolve(local, readings, corpus.asMap(), onlineEnabled) { isCurrentScan(claim, region) }
+            val review = AutomaticQuranLookup.resolve(local, readings, corpus.asMap(), onlineEnabled,
+                onOnlineStart = { postStage(R.string.scan_stage_online, claim.session, region) }) { isCurrentScan(claim, region) }
             val candidates = review.candidates
             val autoVerse = review.autoVerse
             runOnUiThread {
@@ -614,6 +620,7 @@ class LiveScanActivity : ComponentActivity() {
                             scan.rawUnverifiedText.take(RecitationActivity.MAX_COMPARISON_LENGTH))
                     })
                 }
+                scanProgress.hide()
                 reviewContainer.removeAllViews()
                 if (complete && candidates.isNotEmpty()) {
                     candidates.take(8).forEach { candidate ->
@@ -665,13 +672,29 @@ class LiveScanActivity : ComponentActivity() {
                 ).joinToString("\n")
                 val summary = resources.getQuantityString(R.plurals.scan_processing_summary, scan.variantsChecked,
                     scan.variantsChecked, scan.elapsedMs)
-                showStatus(listOfNotNull(summary, scan.quality.guidance(this)).joinToString("\n"))
+                val outcome = getString(when {
+                    review.onlineFound -> R.string.scan_stage_online_found
+                    review.onlineAttempted -> R.string.scan_stage_online_done
+                    candidates.isNotEmpty() -> R.string.scan_stage_local_found
+                    else -> R.string.scan_stage_local_empty
+                })
+                showStatus(listOfNotNull(outcome, summary, scan.quality.guidance(this)).joinToString("\n"))
             }
         } catch (e: Exception) {
+            runOnUiThread { if (isCurrentScan(claim, region)) scanProgress.hide() }
             postStatus(getString(R.string.live_ocr_failed), claim.session, region)
         } finally {
             bitmap.recycle()
             gate.finish(claim)
+        }
+    }
+
+    private fun postStage(message: Int, session: CameraSessionGate.Session, region: LiveScanRegion) = runOnUiThread {
+        if (gate.isCurrent(session) && scanRegion === region && !isFinishing && !isDestroyed && hasCameraPermission()) {
+            scanProgress.show(message)
+            status.setText(message)
+            rawOutput.visibility = View.GONE
+            reviewContainer.removeAllViews()
         }
     }
 
@@ -685,6 +708,7 @@ class LiveScanActivity : ComponentActivity() {
 
     private fun releaseCamera() {
         gate.invalidate()
+        if (::scanProgress.isInitialized) scanProgress.hide()
         openingSession = null
         boundSession = null
         targetRotation = null

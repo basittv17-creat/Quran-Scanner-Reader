@@ -76,7 +76,8 @@ jobs:
           test -s "$apk" && test -s "$aab"
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
           "$apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/quran-apk-cert.txt"
-          actual_apk="$(awk -F ': ' '/certificate SHA-256 digest:/{print $2; exit}' "$RUNNER_TEMP/quran-apk-cert.txt" | tr -d ':[:space:]' | tr 'A-F' 'a-f')"
+          LC_ALL=C keytool -J-Duser.language=en -printcert -jarfile "$apk" > "$RUNNER_TEMP/quran-apk-jar-cert.txt"
+          actual_apk="$(awk '/SHA256:/{print $2; exit}' "$RUNNER_TEMP/quran-apk-jar-cert.txt" | tr -d ":" | tr "A-F" "a-f")"
           echo "APK signing certificate SHA-256: $actual_apk"
           if [[ "$actual_apk" != "$expected" ]]; then echo "::error::APK signer certificate does not match the approved upload certificate"; exit 1; fi
           LC_ALL=C jarsigner -J-Duser.language=en -verify "$aab" > "$RUNNER_TEMP/quran-aab-verify.txt"

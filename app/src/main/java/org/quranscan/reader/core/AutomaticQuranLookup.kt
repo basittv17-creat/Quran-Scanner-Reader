@@ -26,13 +26,16 @@ internal object AutomaticQuranLookup {
     }
 
     fun resolve(local: ScanVerseReview.Result, readings: List<String>, corpus: Map<VerseId, String>,
-                enabled: Boolean, current: () -> Boolean): ScanVerseReview.Result {
+                enabled: Boolean, onOnlineStart: () -> Unit = {}, current: () -> Boolean): ScanVerseReview.Result {
         if (!enabled || !current() || local.autoVerse != null ||
             local.candidates.any { it.tokenCoverage >= 1f || it.wordCount >= 3 }) return local
         val phrase = query(readings) ?: return local
-        if (!reserve()) return local
+        if (!reserve() || !current()) return local
+        onOnlineStart()
         val remote = runCatching { QuranOnlineSearch.find(phrase, corpus) }.getOrDefault(emptyList())
-        if (remote.isEmpty() || !current()) return local
-        return ScanVerseReview.Result((remote + local.candidates).distinctBy { it.id }.take(8), null)
+        if (!current()) return local
+        if (remote.isEmpty()) return local.copy(onlineAttempted = true)
+        return ScanVerseReview.Result((remote + local.candidates).distinctBy { it.id }.take(8), null,
+            onlineAttempted = true, onlineFound = true)
     }
 }

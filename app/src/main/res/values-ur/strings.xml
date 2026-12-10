@@ -234,4 +234,11 @@
     <string name="scan_lookup_website">قرآن ڈاٹ کام کھولیں</string>
     <string name="settings_online_fallback">خودکار آن لائن متن کی تلاش: %1$s</string>
     <string name="settings_online_fallback_notice">آف لائن شناخت غیر یقینی ہو تو مختصر او سی آر متن القرآن کلاؤڈ کو بھیجنے کی اجازت دیں۔ تصاویر اپ لوڈ نہیں ہوتیں۔ صرف مقامی اسکیننگ کے لیے اسے بند رکھیں۔</string>
+    <string name="scan_stage_ocr">تصویر حاصل ہوگئی — آف لائن عربی پڑھ رہے ہیں…</string>
+    <string name="scan_stage_local">آف لائن قرآن کریم میں آیت تلاش ہو رہی ہے…</string>
+    <string name="scan_stage_online">آف لائن شناخت غیر یقینی — آن لائن تلاش جاری ہے…</string>
+    <string name="scan_stage_online_found">آن لائن ممکنہ آیات مل گئیں؛ درست آیت منتخب کریں۔</string>
+    <string name="scan_stage_online_done">آن لائن تلاش مکمل؛ قابلِ اعتماد آیت نہیں ملی۔</string>
+    <string name="scan_stage_local_found">آف لائن ممکنہ آیات مل گئیں۔</string>
+    <string name="scan_stage_local_empty">قابلِ اعتماد آف لائن شناخت نہیں ہوئی۔ واضح تصویر یا دستی تلاش آزمائیں۔</string>
 </resources>

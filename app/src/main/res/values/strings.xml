@@ -232,4 +232,11 @@
     <string name="scan_lookup_website">Open Quran.com</string>
     <string name="settings_online_fallback">Automatic online text search: %1$s</string>
     <string name="settings_online_fallback_notice">When offline recognition is uncertain, allow short OCR text queries to Al Quran Cloud. Photos are never uploaded. Turn this off for fully local scanning.</string>
+    <string name="scan_stage_ocr">Image captured — reading Arabic offline…</string>
+    <string name="scan_stage_local">Searching the offline Quran database…</string>
+    <string name="scan_stage_online">Offline match uncertain — searching online…</string>
+    <string name="scan_stage_online_found">Online candidates found; confirm the correct ayah.</string>
+    <string name="scan_stage_online_done">Online search finished without a reliable match.</string>
+    <string name="scan_stage_local_found">Offline Quran candidates found.</string>
+    <string name="scan_stage_local_empty">No reliable offline match. Try a clearer crop or manual search.</string>
 </resources>

@@ -131,6 +131,19 @@ object ImagePreprocessor {
         }
     }
 
+    /** Bounded overlapping crops retaining most of the page width; helps with gutters and rules. */
+    fun ruledPageStrips(source: Bitmap): List<Bitmap> {
+        if (source.width < 480 || source.height < 200) return emptyList()
+        val count = if (source.height >= source.width) 4 else 3
+        val margin = (source.width * 0.07f).toInt()
+        val overlap = (source.height / count * 0.20f).toInt().coerceAtLeast(8)
+        return (0 until count).map { index ->
+            val top = (index * source.height / count - overlap).coerceAtLeast(0)
+            val bottom = ((index + 1) * source.height / count + overlap).coerceAtMost(source.height)
+            Bitmap.createBitmap(source, margin, top, source.width - 2 * margin, bottom - top)
+        }
+    }
+
     fun normalize(source: Bitmap, maxEdge: Int = 1600): Bitmap {
         require(maxEdge in 256..4096)
         val scale = minOf(1f, maxEdge.toFloat() / maxOf(source.width, source.height))

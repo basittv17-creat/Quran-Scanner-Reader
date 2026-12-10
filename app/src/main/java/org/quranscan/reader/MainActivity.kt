@@ -375,7 +375,7 @@ class MainActivity : Activity() {
         val scanProfile = profile
         val scanning = label(getString(R.string.gallery_ocr_in_progress), 17, gold)
         label(getString(R.string.gallery_local_profile, getString(profileLabel(scanProfile))), 13)
-        val progress = ProgressBar(this)
+        val progress = ScanProgressView(this).apply { show(R.string.scan_stage_ocr) }
         root.addView(progress)
         action(getString(R.string.nav_home)) { home() }
         galleryWorker.execute {
@@ -390,14 +390,17 @@ class MainActivity : Activity() {
                     if (token != scanToken) return@execute
                     val ocr = OfflineArabicOcr(applicationContext).read(input, scanProfile, selectedRegion = cropToSelection, tryRotations = true)
                     if (token != scanToken) return@execute
+                    runOnUiThread { if (token == scanToken) { progress.show(R.string.scan_stage_local); scanning.setText(R.string.scan_stage_local) } }
                     val db = OfflineCorpus(applicationContext)
                     val complete = db.isComplete()
                     val readings = listOf(ocr.rawUnverifiedText, ocr.sparseText) + ocr.supplementalReadings + ocr.lineAlternatives
                     val local = ScanVerseReview.evaluate(ocr.rawUnverifiedText, ocr.sparseText,
                         ocr.supplementalReadings, ocr.lineAlternatives, db.asMap())
                     val review = AutomaticQuranLookup.resolve(local, readings, db.asMap(),
-                        preferences.getBoolean(AutomaticQuranLookup.PREFERENCE, false)) { token == scanToken }
-                    Triple(ocr, review.candidates, review.autoVerse to complete)
+                        preferences.getBoolean(AutomaticQuranLookup.PREFERENCE, false), onOnlineStart = {
+                            runOnUiThread { if (token == scanToken) { progress.show(R.string.scan_stage_online); scanning.setText(R.string.scan_stage_online) } }
+                        }) { token == scanToken }
+                    Triple(ocr, review, complete)
                 }
             } finally {
                 if (input !== bitmap) input.recycle()
@@ -406,10 +409,18 @@ class MainActivity : Activity() {
             runOnUiThread {
                 if (token != scanToken || isFinishing || isDestroyed) return@runOnUiThread
                 galleryBusy = false
+                progress.hide()
                 root.removeView(progress)
                 root.removeView(scanning)
-                response.onSuccess { (ocr, candidates, recognition) ->
-                    val (autoVerse, complete) = recognition
+                response.onSuccess { (ocr, review, complete) ->
+                    val candidates = review.candidates
+                    val autoVerse = review.autoVerse
+                    label(getString(when {
+                        review.onlineFound -> R.string.scan_stage_online_found
+                        review.onlineAttempted -> R.string.scan_stage_online_done
+                        candidates.isNotEmpty() -> R.string.scan_stage_local_found
+                        else -> R.string.scan_stage_local_empty
+                    }), 15, gold)
                     if (autoVerse != null && hasWindowFocus()) {
                         recitation(autoVerse.surah, autoVerse.ayah, ocr.rawUnverifiedText, autoPlay = true)
                     }
