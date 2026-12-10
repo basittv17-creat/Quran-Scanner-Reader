@@ -44,7 +44,7 @@
     <string name="home_corpus_available">قرآنی متن کی %1$d از 6,236 آیات دستیاب ہیں۔ علمی جائزہ باقی ہے۔</string>
     <string name="home_corpus_incomplete">قرآنی متن نامکمل ہے۔ آیت کی شناخت بند ہے۔</string>
     <string name="home_corpus_invalid">قرآنی متن کی سالمیت کی جانچ ناکام ہوئی۔ آیت کی شناخت بند ہے۔</string>
-    <string name="home_privacy">تصاویر اور او سی آر اسی فون پر رہتے ہیں۔ تلاوت کی آڈیو ضرورت کے وقت ڈاؤن لوڈ ہو کر آف لائن سننے کے لیے محفوظ ہوتی ہے۔</string>
+    <string name="home_privacy">تصاویر فون پر رہتی ہیں۔ او سی آر مقامی ہے؛ اختیاری آن لائن تلاش میں مختصر متن بھیجا جاتا ہے۔ آڈیو ضرورت کے وقت ڈاؤن لوڈ ہوتی ہے۔</string>
     <string name="reader_title">قرآن اسکین ریڈر</string>
     <string name="settings_ocr_info">اسکینر ایک عمومی عربی ماڈل کو کئی طریقوں سے آزماتا ہے: تصویر کا کنٹراسٹ بہتر کرنا، Otsu بائنری تصویر، صفحے کی اوورلیپ والی پٹیاں اور مختلف لے آؤٹ۔ انڈو پاک اور مدنی پروفائل صرف ترتیب بدلتے ہیں؛ یہ الگ تربیت یافتہ فونٹ ماڈل نہیں۔ ہر عربی فونٹ کی شناخت کی ضمانت نہیں، حقیقی قرآنی صفحات پر جانچ جاری ہے۔</string>
     <string name="settings_profile">متن پہچاننے کا طریقہ بدلیں (%1$s)</string>
@@ -232,4 +232,6 @@
     <string name="scan_lookup_empty">نتیجہ دستیاب نہیں۔ مزید عربی الفاظ یا آن لائن تلاش آزمائیں۔</string>
     <string name="scan_lookup_choose">درست آیت منتخب کریں اور سنیں</string>
     <string name="scan_lookup_website">قرآن ڈاٹ کام کھولیں</string>
+    <string name="settings_online_fallback">خودکار آن لائن متن کی تلاش: %1$s</string>
+    <string name="settings_online_fallback_notice">آف لائن شناخت غیر یقینی ہو تو مختصر او سی آر متن القرآن کلاؤڈ کو بھیجنے کی اجازت دیں۔ تصاویر اپ لوڈ نہیں ہوتیں۔ صرف مقامی اسکیننگ کے لیے اسے بند رکھیں۔</string>
 </resources>

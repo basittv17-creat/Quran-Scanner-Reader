@@ -42,7 +42,7 @@
     <string name="home_corpus_available">Quran text %1$d of 6,236 ayat. Scholarly review pending.</string>
     <string name="home_corpus_incomplete">Quran text is incomplete. Matching is disabled.</string>
     <string name="home_corpus_invalid">The Quran text failed its integrity check. Matching is disabled.</string>
-    <string name="home_privacy">Images and OCR stay on this device. Recitation audio is downloaded only when needed and saved for offline playback.</string>
+    <string name="home_privacy">Images stay on this device. OCR is local; optional online fallback sends short text queries only. Audio is downloaded only when needed.</string>
     <string name="reader_title">Quran Scan Reader</string>
     <string name="settings_ocr_info">The scanner uses one general Arabic model with multiple attempts: contrast normalization, Otsu thresholding, overlapping page strips and alternate layouts. Indo-Pak/Madani profiles change layout order only; they are not separately trained font models. Accuracy for every Arabic font is not guaranteed; real Mushaf testing is ongoing.</string>
     <string name="settings_profile">Change OCR profile (%1$s)</string>
@@ -230,4 +230,6 @@
     <string name="scan_lookup_empty">No result available. Try more Arabic words or online search.</string>
     <string name="scan_lookup_choose">Choose the correct ayah to play</string>
     <string name="scan_lookup_website">Open Quran.com</string>
+    <string name="settings_online_fallback">Automatic online text search: %1$s</string>
+    <string name="settings_online_fallback_notice">When offline recognition is uncertain, allow short OCR text queries to Al Quran Cloud. Photos are never uploaded. Turn this off for fully local scanning.</string>
 </resources>

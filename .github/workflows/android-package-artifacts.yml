@@ -60,6 +60,10 @@ jobs:
           printf "%s" "$STORE_FILE_BASE64" | base64 --decode > "$ANDROID_UPLOAD_STORE"
           unset STORE_FILE_BASE64
           test -s "$ANDROID_UPLOAD_STORE"
+          expected="f8151d6305f29467b2ebd4f76fdf7fb22e2292d3dba67c1f8adeb5dd7dc76629"
+          actual="$(keytool -exportcert -storetype PKCS12 -keystore "$ANDROID_UPLOAD_STORE" -storepass:env STORE_PASSWORD -alias "$KEY_ALIAS" | sha256sum | cut -d ' ' -f 1)"
+          echo "Upload certificate SHA-256: $actual"
+          if [[ "$actual" != "$expected" ]]; then echo "::error::Stored keystore certificate differs from the approved certificate"; exit 1; fi
           gradle --no-daemon :app:assembleRelease :app:bundleRelease
 
       - name: Verify APK and AAB signatures against approved upload certificate
@@ -72,12 +76,15 @@ jobs:
           test -s "$apk" && test -s "$aab"
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
           "$apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/quran-apk-cert.txt"
-          grep -Fi "Signer #1 certificate SHA-256 digest: $expected" "$RUNNER_TEMP/quran-apk-cert.txt"
+          actual_apk="$(awk -F ': ' '/certificate SHA-256 digest:/{print $2; exit}' "$RUNNER_TEMP/quran-apk-cert.txt" | tr -d ':[:space:]' | tr 'A-F' 'a-f')"
+          echo "APK signing certificate SHA-256: $actual_apk"
+          if [[ "$actual_apk" != "$expected" ]]; then echo "::error::APK signer certificate does not match the approved upload certificate"; exit 1; fi
           LC_ALL=C jarsigner -J-Duser.language=en -verify "$aab" > "$RUNNER_TEMP/quran-aab-verify.txt"
-          grep -Fx "jar verified." "$RUNNER_TEMP/quran-aab-verify.txt"
+          grep -F "jar verified." "$RUNNER_TEMP/quran-aab-verify.txt" || { echo "::error::AAB signature verification failed"; exit 1; }
           LC_ALL=C keytool -J-Duser.language=en -printcert -jarfile "$aab" > "$RUNNER_TEMP/quran-aab-cert.txt"
           actual="$(awk '/SHA256:/{print $2; exit}' "$RUNNER_TEMP/quran-aab-cert.txt" | tr -d ":" | tr "A-F" "a-f")"
-          test "$actual" = "$expected"
+          echo "AAB signing certificate SHA-256: $actual"
+          if [[ "$actual" != "$expected" ]]; then echo "::error::AAB signer certificate does not match the approved upload certificate"; exit 1; fi
           echo "SIGNED_APK_AND_AAB_VERIFIED"
 
       - name: Remove temporary upload keystore

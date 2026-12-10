@@ -20,6 +20,7 @@ import org.quranscan.reader.core.OfflineCorpus
 import org.quranscan.reader.audio.WordHighlightText
 import org.quranscan.reader.audio.OnlineReciter
 import org.quranscan.reader.core.ScanVerseReview
+import org.quranscan.reader.core.AutomaticQuranLookup
 import org.quranscan.reader.core.VerseId
 import org.quranscan.reader.ocr.OfflineArabicOcr
 import java.util.concurrent.Executors
@@ -391,8 +392,11 @@ class MainActivity : Activity() {
                     if (token != scanToken) return@execute
                     val db = OfflineCorpus(applicationContext)
                     val complete = db.isComplete()
-                    val review = ScanVerseReview.evaluate(ocr.rawUnverifiedText, ocr.sparseText,
+                    val readings = listOf(ocr.rawUnverifiedText, ocr.sparseText) + ocr.supplementalReadings + ocr.lineAlternatives
+                    val local = ScanVerseReview.evaluate(ocr.rawUnverifiedText, ocr.sparseText,
                         ocr.supplementalReadings, ocr.lineAlternatives, db.asMap())
+                    val review = AutomaticQuranLookup.resolve(local, readings, db.asMap(),
+                        preferences.getBoolean(AutomaticQuranLookup.PREFERENCE, false)) { token == scanToken }
                     Triple(ocr, review.candidates, review.autoVerse to complete)
                 }
             } finally {
@@ -490,6 +494,21 @@ class MainActivity : Activity() {
             preferences.edit().putBoolean("auto_scan_paused", !autoPaused).apply()
             settings()
         }
+        val onlineFallback = preferences.getBoolean(AutomaticQuranLookup.PREFERENCE, false)
+        action(getString(R.string.settings_online_fallback, getString(if (onlineFallback) R.string.settings_on else R.string.settings_off))) {
+            if (onlineFallback) {
+                preferences.edit().putBoolean(AutomaticQuranLookup.PREFERENCE, false).apply()
+                settings()
+            } else {
+                android.app.AlertDialog.Builder(this)
+                    .setMessage(R.string.settings_online_fallback_notice)
+                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                        preferences.edit().putBoolean(AutomaticQuranLookup.PREFERENCE, true).apply()
+                        settings()
+                    }.setNegativeButton(android.R.string.cancel, null).show()
+            }
+        }
+        label(getString(R.string.settings_online_fallback_notice), 13)
         val reciters = OnlineReciter.entries
         val currentReciter = OnlineReciter.fromPreference(preferences.getString(OnlineReciter.PREFERENCE_KEY, null))
         val reciterLabels = reciters.map { getString(when (it) {

@@ -46,6 +46,7 @@ import org.quranscan.reader.core.CameraSessionGate
 import org.quranscan.reader.core.OfflineCorpus
 import org.quranscan.reader.audio.WordHighlightText
 import org.quranscan.reader.core.ScanVerseReview
+import org.quranscan.reader.core.AutomaticQuranLookup
 import org.quranscan.reader.ocr.OfflineArabicOcr
 import java.util.concurrent.Executor
 import java.util.concurrent.RejectedExecutionException
@@ -590,8 +591,12 @@ class LiveScanActivity : ComponentActivity() {
             if (!isCurrentScan(claim, region)) return
             val corpus = OfflineCorpus(applicationContext)
             val complete = corpus.isComplete()
-            val review = ScanVerseReview.evaluate(scan.rawUnverifiedText, scan.sparseText,
+            val readings = listOf(scan.rawUnverifiedText, scan.sparseText) + scan.supplementalReadings + scan.lineAlternatives
+            val local = ScanVerseReview.evaluate(scan.rawUnverifiedText, scan.sparseText,
                 scan.supplementalReadings, scan.lineAlternatives, corpus.asMap())
+            val onlineEnabled = getSharedPreferences("quran_reader_settings", MODE_PRIVATE)
+                .getBoolean(AutomaticQuranLookup.PREFERENCE, false)
+            val review = AutomaticQuranLookup.resolve(local, readings, corpus.asMap(), onlineEnabled) { isCurrentScan(claim, region) }
             val candidates = review.candidates
             val autoVerse = review.autoVerse
             runOnUiThread {
