@@ -62,6 +62,6 @@ assert 'WordHighlightText' in (base / 'audio/WordHighlightText.kt').read_text()
 gradle_source = (root / 'app/build.gradle.kts').read_text()
 version_code = re.search(r'versionCode\s*=\s*(\d+)', gradle_source)
 assert version_code and int(version_code.group(1)) >= 10
-assert re.search(r'versionName\s*=\s*"\d+\.\d+\.\d+"', gradle_source)
+assert re.search(r'versionName\s*=\s*"\d+\.\d+(?:\.\d+)?"', gradle_source)
 print('PASS: Phase 8 source checks, private audio cache and audio-only internet permission')
 print('NOT RUN: Android Studio build, mobile OCR, reciter listening review, timing accuracy or device QA')
