@@ -38,6 +38,17 @@ class ScanVerseReviewTest {
         assertNull(result.autoVerse)
     }
 
+    @Test fun partialOlderPrintTextReturnsCompleteCanonicalAyahForReview() {
+        val id = VerseId(9, 79)
+        val actual = "الَّذِينَ يَلْمِزُونَ الْمُطَّوِّعِينَ مِنَ الْمُؤْمِنِينَ فِي الصَّدَقَاتِ وَالَّذِينَ لَا يَجِدُونَ إِلَّا جُهْدَهُمْ فَيَسْخَرُونَ مِنْهُمْ سَخِرَ اللَّهُ مِنْهُمْ وَلَهُمْ عَذَابٌ أَلِيمٌ"
+        val data = corpus + (id to actual)
+        val result = ScanVerseReview.evaluate("337 589", "", emptyList(),
+            listOf("المطوعين من المؤمنين في الصدقات"), data)
+        assertEquals(id, result.candidates.first().id)
+        assertEquals(actual, result.candidates.first().canonicalArabic)
+        assertNull(result.autoVerse)
+    }
+
     @Test fun supplementaryExactCanBeReviewedButCannotAutoplay() {
         val result = ScanVerseReview.evaluate("", "", listOf(textA), emptyList(), corpus)
         assertEquals(first, result.candidates.single().id)

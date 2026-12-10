@@ -63,25 +63,27 @@ class OfflineArabicOcr(private val context: Context) {
             var count = 0
             var sparseText = ""
             val lineAlternatives = linkedSetOf<String>()
+            val ruledReadings = linkedSetOf<String>()
 
             fun checkCancellation() {
                 if (Thread.currentThread().isInterrupted) throw InterruptedException("OCR cancelled")
             }
 
-            fun tryModes(input: Bitmap, pageModes: List<Int> = modes, captureLines: Boolean = false): Boolean {
+            fun tryModes(input: Bitmap, pageModes: List<Int> = modes, captureLines: Boolean = false, reviewOnly: Boolean = false): Boolean {
                 for (mode in pageModes) {
                     checkCancellation()
                     engine.setPageSegMode(mode)
                     engine.setImage(input)
                     val result = engine.getUTF8Text().orEmpty().trim()
-                    if (result.isNotBlank() && lineAlternatives.size < 12) {
-                        lineAlternatives.add(result.take(if (captureLines) 600 else 2000))
+                    if (result.isNotBlank()) {
+                        if (reviewOnly) { if (ruledReadings.size < 4) ruledReadings.add(result.take(600)) }
+                        else if (lineAlternatives.size < 12) lineAlternatives.add(result.take(if (captureLines) 600 else 2000))
                     }
                     val confidence = engine.meanConfidence().coerceIn(0, 100)
                     // Confidence is only OCR confidence, NOT Quran verification.
                     val arabicCount = result.count { it in '\u0621'..'\u064A' }
                     val score = if (arabicCount > 0) confidence * 100 + minOf(arabicCount, 100) else -1
-                    if (score > bestScore) {
+                    if (!reviewOnly && score > bestScore) {
                         bestScore = score
                         bestText = result
                     }
@@ -157,16 +159,14 @@ class OfflineArabicOcr(private val context: Context) {
             // Extra overlapping horizontal regions for old ruled Indo-Pak prints.
             // Preserve the original OCR and never promote a crop alone to autoplay.
             if (!automaticCamera && bestScore < 9200 && bitmap.width >= 480 && bitmap.height >= 200) {
-                val countBefore = lineAlternatives.size
                 val strips = ImagePreprocessor.ruledPageStrips(bitmap)
                 try {
                     for (strip in strips) {
                         checkCancellation()
                         val clean = ImagePreprocessor.prepareLine(strip, invert = false)
                         try {
-                            tryModes(clean, listOf(TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK), captureLines = true)
+                            tryModes(clean, listOf(TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK), captureLines = true, reviewOnly = true)
                         } finally { clean.recycle() }
-                        if (lineAlternatives.size >= 12 && lineAlternatives.size > countBefore) break
                     }
                 } finally { strips.forEach { if (it !== bitmap && !it.isRecycled) it.recycle() } }
             }
@@ -194,7 +194,7 @@ class OfflineArabicOcr(private val context: Context) {
             }
             Scan(
                 bestText.take(10000), profile, count,
-                SystemClock.elapsedRealtime() - startedAt, quality, sparseText, lineAlternatives.toList()
+                SystemClock.elapsedRealtime() - startedAt, quality, sparseText, (ruledReadings + lineAlternatives).take(12)
             ) to bestScore
         } finally {
             engine.recycle()
