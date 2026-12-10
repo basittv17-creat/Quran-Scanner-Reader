@@ -614,7 +614,7 @@ class LiveScanActivity : ComponentActivity() {
                     candidates.take(8).forEach { candidate ->
                         val btn = Button(this).apply {
                             val reference = candidateReference(candidate)
-                            text = getString(R.string.scan_review_candidate, reference)
+                            text = getString(R.string.scan_confirm_play, reference)
                             isAllCaps = false
                             minHeight = dp(48)
                             setOnClickListener {
@@ -622,7 +622,7 @@ class LiveScanActivity : ComponentActivity() {
                                 startActivity(Intent(this@LiveScanActivity, RecitationActivity::class.java).apply {
                                     putExtra(RecitationActivity.EXTRA_SURAH, candidate.id.surah)
                                     putExtra(RecitationActivity.EXTRA_AYAH, candidate.id.ayah)
-                                    putExtra(RecitationActivity.EXTRA_AUTO_PLAY, false)
+                                    putExtra(RecitationActivity.EXTRA_AUTO_PLAY, true)
                                     putExtra(RecitationActivity.EXTRA_FIRST_WORD, candidate.firstWord)
                                     putExtra(RecitationActivity.EXTRA_WORD_COUNT, candidate.wordCount)
                                     putExtra(RecitationActivity.EXTRA_SCANNED_TEXT,
@@ -641,9 +641,13 @@ class LiveScanActivity : ComponentActivity() {
                         reviewContainer.addView(btn, LinearLayout.LayoutParams(-1, -2))
                     }
                 }
+                reviewContainer.addView(Button(this).apply {
+                    setText(R.string.scan_manual_lookup)
+                    setOnClickListener { ManualAyahLookup.show(this@LiveScanActivity) }
+                }, LinearLayout.LayoutParams(-1, -2))
                 val result = scan.previewText.trim()
                 rawOutput.text = result.take(1800)
-                rawOutput.visibility = if (result.isEmpty()) View.GONE else View.VISIBLE
+                rawOutput.visibility = if (result.isEmpty() || candidates.isNotEmpty()) View.GONE else View.VISIBLE
                 resultGuidance.text = if (result.isEmpty()) getString(R.string.live_empty_result)
                 else listOfNotNull(
                     getString(R.string.gallery_ocr_unverified),

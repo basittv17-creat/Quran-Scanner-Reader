@@ -33,6 +33,8 @@ internal object ScanVerseReview {
         }
         val readings = (listOf(primary, sparse) + extra + noisyLines.take(12)).distinct()
         val references = PrintedVerseReference.find(readings, corpus)
+        val lineFull = noisyLines.take(12).flatMap { QuranPageVerseMatcher.find(it, corpus).matches }
+        val near = VerseCandidates.suggestNoisyLine(readings, corpus)
         val reviews = readings
             .filter { it.isNotBlank() }
             .flatMap { VerseCandidates.suggest(it, corpus) }
@@ -40,7 +42,7 @@ internal object ScanVerseReview {
                 .thenByDescending { it.tokenCoverage }.thenBy { it.id.surah }.thenBy { it.id.ayah })
             .distinctBy { it.id }
             .take(8)
-        return Result((references + reviews.ifEmpty { listOfNotNull(VerseCandidates.suggestNoisyLine(noisyLines, corpus)) })
+        return Result((lineFull + references + listOfNotNull(near) + reviews)
             .distinctBy { it.id }.take(8), null)
     }
 }

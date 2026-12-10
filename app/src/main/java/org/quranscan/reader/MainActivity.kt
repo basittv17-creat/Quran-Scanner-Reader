@@ -410,9 +410,9 @@ class MainActivity : Activity() {
                         recitation(autoVerse.surah, autoVerse.ayah, ocr.rawUnverifiedText, autoPlay = true)
                     }
                     val scannedText = ocr.previewText
-                    if (scannedText.isBlank()) {
+                    if (scannedText.isBlank() && candidates.isEmpty()) {
                         label(getString(R.string.gallery_no_arabic), 15)
-                    } else {
+                    } else if (candidates.isEmpty()) {
                         label(getString(R.string.gallery_ocr_unverified), 15, gold)
                         val raw = TextView(this).apply {
                             text = scannedText.take(2000)
@@ -440,12 +440,13 @@ class MainActivity : Activity() {
                             label(c.canonicalArabic, 17, gold, true).apply {
                                 text = WordHighlightText.decorate(c.canonicalArabic, c.firstWord, c.wordCount)
                             }
-                            action(getString(R.string.scan_review_candidate, reference)) {
-                                recitation(c.id.surah, c.id.ayah, scannedText, autoPlay = false,
+                            action(getString(R.string.scan_confirm_play, reference)) {
+                                recitation(c.id.surah, c.id.ayah, scannedText, autoPlay = true,
                                     firstWord = c.firstWord, wordCount = c.wordCount)
                             }
                         }
                     }
+                    action(getString(R.string.scan_manual_lookup)) { ManualAyahLookup.show(this) }
                     label(resources.getQuantityString(R.plurals.scan_processing_summary, ocr.variantsChecked,
                         ocr.variantsChecked, ocr.elapsedMs), 12)
                     ocr.quality.guidance(this)?.let { label(it, 13) }

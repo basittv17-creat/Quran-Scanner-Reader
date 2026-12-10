@@ -221,4 +221,12 @@
     <string name="recitation_read_fullscreen">Read ayah full screen</string>
     <string name="recitation_close_fullscreen">Close full-screen reader</string>
     <string name="recitation_offline_save_failed">Could not save this ayah. Check your internet connection and try again.</string>
+    <string name="scan_confirm_play">Confirm %1$s and play full ayah</string>
+    <string name="scan_manual_lookup">Manual ayah search</string>
+    <string name="scan_lookup_hint">Arabic words or 15:42</string>
+    <string name="scan_lookup_help">Enter Arabic words or a surah:ayah reference. Offline search stays on this phone. Online opens Quran.com and shares only the text you enter.</string>
+    <string name="scan_lookup_local">Search offline</string>
+    <string name="scan_lookup_online">Search online</string>
+    <string name="scan_lookup_empty">No result available. Try more Arabic words or online search.</string>
+    <string name="scan_lookup_choose">Choose the correct ayah to play</string>
 </resources>

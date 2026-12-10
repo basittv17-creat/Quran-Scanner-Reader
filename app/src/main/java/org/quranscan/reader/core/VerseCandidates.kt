@@ -13,7 +13,7 @@ object VerseCandidates {
     )
 
     private val marks = Regex("[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]")
-    private val nonArabic = Regex("[^\\p{IsArabic} \\t]")
+    private val nonArabic = Regex("[^\\p{IsArabic} \\t]|[ٹڈڑںھہۂےگپچژڤ]")
     private val whitespace = Regex("\\s+")
     private val arabicWord = Regex("[\\p{IsArabic}&&\\p{L}]+")
 

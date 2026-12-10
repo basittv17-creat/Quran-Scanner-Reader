@@ -75,7 +75,7 @@ class OfflineArabicOcr(private val context: Context) {
                     engine.setImage(input)
                     val result = engine.getUTF8Text().orEmpty().trim()
                     if (result.isNotBlank() && lineAlternatives.size < 12) {
-                        lineAlternatives.add(result.take(600))
+                        lineAlternatives.add(result.take(if (captureLines) 600 else 2000))
                     }
                     val confidence = engine.meanConfidence().coerceIn(0, 100)
                     // Confidence is only OCR confidence, NOT Quran verification.
