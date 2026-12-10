@@ -121,7 +121,7 @@ class FullRecitationService : Service() {
                         FileInputStream(file).use { player.play(it.fd, startMs = position) }
                         if (active && request == token) {
                             publish(PlaybackState.STATE_PLAYING)
-                            notifications.notify(NOTIFICATION, notification(true))
+                            updateMediaNotification(true)
                         }
                     } catch (_: Exception) {
                         fail(R.string.audio_playback_failed)
@@ -146,7 +146,7 @@ class FullRecitationService : Service() {
             stopForeground(STOP_FOREGROUND_DETACH)
             foreground = false
         }
-        notifications.notify(NOTIFICATION, notification(false))
+        updateMediaNotification(false)
     }
 
     private fun next(surah: Boolean) {
@@ -190,6 +190,14 @@ class FullRecitationService : Service() {
                 PlaybackState.ACTION_STOP or PlaybackState.ACTION_SKIP_TO_NEXT)
             .setState(state, position.toLong(), if (state == PlaybackState.STATE_PLAYING) 1f else 0f)
             .build())
+    }
+
+    // Android 13+ explicitly exempts MediaSession notifications from POST_NOTIFICATIONS.
+    // This is only used for the MediaStyle notification with this active session's token.
+    // https://developer.android.com/develop/ui/views/notifications/notification-permission
+    @android.annotation.SuppressLint("NotificationPermission")
+    private fun updateMediaNotification(playing: Boolean) {
+        notifications.notify(NOTIFICATION, notification(playing))
     }
 
     private fun notification(playing: Boolean): Notification {
