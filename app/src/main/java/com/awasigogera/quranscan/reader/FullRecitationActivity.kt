@@ -28,6 +28,8 @@ class FullRecitationActivity : Activity() {
     private lateinit var surahs: Spinner
     private lateinit var ayahs: Spinner
     private lateinit var status: TextView
+    private lateinit var playPause: Button
+    private lateinit var stopPlayback: Button
     private var lastKey: AudioVerseKey? = null
     private var prompted = false
     private val tick = object : Runnable {
@@ -91,18 +93,17 @@ class FullRecitationActivity : Activity() {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, index: Int, id: Long) {
                 if (ayahSurah != index + 1) {
                     ayahSurah = index + 1
-                    val current = FullRecitationService.snapshot.key
+                    val current = FullRecitationService.current(this@FullRecitationActivity).key
                     setAyahs(ayahSurah, if (lastKey == current && current.surah == ayahSurah) current.ayah else 1)
                 }
             }
         }
         status = label("")
         controls.addView(status)
-        button(controls, R.string.full_play) { playSelection() }
-        button(controls, R.string.full_pause) { FullRecitationService.command(this, FullRecitationService.PAUSE) }
+        playPause = button(controls, R.string.full_play) { playSelection() }
         button(controls, R.string.full_next_ayah) { next(false) }
         button(controls, R.string.full_next_surah) { next(true) }
-        button(controls, R.string.full_stop) { FullRecitationService.command(this, FullRecitationService.STOP) }
+        stopPlayback = button(controls, R.string.full_stop) { FullRecitationService.command(this, FullRecitationService.STOP) }
         button(root, R.string.full_existing_player) { startActivity(Intent(this, RecitationActivity::class.java)) }
         button(root, R.string.nav_back) { finish() }
         refresh()
@@ -146,14 +147,11 @@ class FullRecitationActivity : Activity() {
 
     private fun playSelection() {
         if (!FullRecitationDownload.ready(this)) return
-        val key = selected()
-        val snapshot = FullRecitationService.snapshot
-        if (snapshot.playing && snapshot.key == key) return
-        FullRecitationService.command(this, FullRecitationService.PLAY, key)
+        FullRecitationService.toggle(this, selected())
     }
 
     private fun next(surah: Boolean) {
-        val snapshot = FullRecitationService.snapshot
+        val snapshot = FullRecitationService.current(this@FullRecitationActivity)
         val base = if (snapshot.playing || snapshot.state == PlaybackState.STATE_PAUSED) snapshot.key else selected()
         val key = if (surah) FullRecitationSequence.nextSurah(base) else FullRecitationSequence.nextAyah(base)
         if (key == null) {
@@ -181,8 +179,17 @@ class FullRecitationActivity : Activity() {
         }
         downloadStatus.text = getString(phase) + "\n" + getString(R.string.full_progress, count, FullRecitationDownload.TOTAL,
             FullRecitationDownload.bytes(this) / 1_000_000L, count * 100 / FullRecitationDownload.TOTAL)
-        val snapshot = FullRecitationService.snapshot
+        val snapshot = FullRecitationService.current(this@FullRecitationActivity)
         if (ready) {
+            playPause.setText(when {
+                snapshot.playing -> R.string.full_pause
+                snapshot.state == PlaybackState.STATE_PAUSED -> R.string.full_resume
+                else -> R.string.full_play
+            })
+            stopPlayback.isEnabled = snapshot.playing || snapshot.state == PlaybackState.STATE_PAUSED
+            // Pause/Resume always refers to the current ayah; Stop unlocks a new selection.
+            surahs.isEnabled = !snapshot.playing && snapshot.state != PlaybackState.STATE_PAUSED
+            ayahs.isEnabled = surahs.isEnabled
             val current = if (snapshot.state == PlaybackState.STATE_NONE) FullRecitationService.savedKey(this) else snapshot.key
             if (snapshot.state != PlaybackState.STATE_NONE && current != lastKey) {
                 lastKey = current

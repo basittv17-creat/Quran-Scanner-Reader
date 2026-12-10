@@ -20,6 +20,10 @@ import com.awasigogera.quranscan.reader.core.OfflineCorpus
 import com.awasigogera.quranscan.reader.audio.WordHighlightText
 import com.awasigogera.quranscan.reader.audio.OnlineReciter
 import com.awasigogera.quranscan.reader.audio.FullRecitationDownload
+import com.awasigogera.quranscan.reader.audio.FullRecitationService
+import android.media.session.PlaybackState
+import android.os.Handler
+import android.os.Looper
 import com.awasigogera.quranscan.reader.core.ScanVerseReview
 import com.awasigogera.quranscan.reader.core.AutomaticQuranLookup
 import com.awasigogera.quranscan.reader.core.VerseId
@@ -53,6 +57,17 @@ class MainActivity : Activity() {
     private var gallerySelection: CropBounds? = null
     private var designPreview: android.webkit.WebView? = null
     private var profile = OfflineArabicOcr.Profile.AUTO
+    private val playbackHandler = Handler(Looper.getMainLooper())
+    private var homePlayback: LinearLayout? = null
+    private var homePlaybackLabel: TextView? = null
+    private var homePlaybackToggle: Button? = null
+    private var homePlaybackStop: Button? = null
+    private val playbackTick = object : Runnable {
+        override fun run() {
+            refreshHomePlayback()
+            playbackHandler.postDelayed(this, 500)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -90,6 +105,8 @@ class MainActivity : Activity() {
     override fun onStart() {
         super.onStart()
         FullRecitationDownload.attach(this, this)
+        playbackHandler.removeCallbacks(playbackTick)
+        playbackHandler.post(playbackTick)
         galleryStarted = true
         if (reopenGalleryOnStart) {
             galleryUri?.let { openGalleryImage(it, gallerySelection, autoProcess = gallerySelection == null) }
@@ -98,6 +115,7 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         FullRecitationDownload.detach(this)
+        playbackHandler.removeCallbacks(playbackTick)
         galleryStarted = false
         if (galleryBusy) {
             scanToken++
@@ -117,6 +135,10 @@ class MainActivity : Activity() {
 
     private fun screen(title: String, page: Destination = Destination.HOME, keepGallery: Boolean = false) {
         destination = page
+        homePlayback = null
+        homePlaybackLabel = null
+        homePlaybackToggle = null
+        homePlaybackStop = null
         scanToken++ // Navigation invalidates pending gallery results.
         releaseDesignPreview()
         releaseGalleryPreview()
@@ -239,9 +261,60 @@ class MainActivity : Activity() {
         action(getString(R.string.nav_camera)) { camera() }
         action(getString(R.string.nav_gallery)) { gallery() }
         action(getString(R.string.nav_recitation)) { openFullRecitation() }
+        addHomePlayback()
         action(getString(R.string.nav_settings)) { settings() }
         action(getString(R.string.nav_help)) { help() }
         label(getString(R.string.home_privacy), 12)
+    }
+
+    private fun addHomePlayback() {
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(8, 8, 8, 8)
+        }
+        val label = TextView(this).apply {
+            setTextColor(gold)
+            gravity = Gravity.CENTER
+            textSize = 15f
+        }
+        container.addView(label)
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val toggle = Button(this).apply {
+            isAllCaps = false
+            setText(R.string.full_play)
+            setOnClickListener { FullRecitationService.toggle(this@MainActivity) }
+        }
+        val stop = Button(this).apply {
+            isAllCaps = false
+            setText(R.string.full_stop)
+            setOnClickListener { FullRecitationService.command(this@MainActivity, FullRecitationService.STOP) }
+        }
+        row.addView(toggle, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(stop, LinearLayout.LayoutParams(0, -2, 1f))
+        container.addView(row)
+        root.addView(container, LinearLayout.LayoutParams(-1, -2))
+        homePlayback = container
+        homePlaybackLabel = label
+        homePlaybackToggle = toggle
+        homePlaybackStop = stop
+        refreshHomePlayback()
+    }
+
+    private fun refreshHomePlayback() {
+        val container = homePlayback ?: return
+        val state = FullRecitationService.current(this)
+        val paused = state.state == PlaybackState.STATE_PAUSED
+        val available = FullRecitationDownload.ready(this)
+        container.visibility = if (available || state.playing || paused) View.VISIBLE else View.GONE
+        homePlaybackToggle?.isEnabled = available
+        homePlaybackToggle?.setText(when {
+            state.playing -> R.string.full_pause
+            paused -> R.string.full_resume
+            else -> R.string.full_play
+        })
+        homePlaybackStop?.isEnabled = state.playing || paused
+        val key = if (state.state == PlaybackState.STATE_NONE) FullRecitationService.savedKey(this) else state.key
+        homePlaybackLabel?.text = getString(R.string.full_verse_reference, key.surah, key.ayah)
     }
 
     private fun openFullRecitation() {

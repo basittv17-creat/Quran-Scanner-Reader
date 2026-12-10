@@ -267,4 +267,5 @@
     <string name="full_playing">Playing offline</string>
     <string name="full_paused">Paused</string>
     <string name="full_end">End of the Quran.</string>
+    <string name="full_resume">Resume</string>
 </resources>

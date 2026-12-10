@@ -45,7 +45,7 @@ class FullRecitationService : Service() {
         session = MediaSession(this, "QuranOfflineRecitation").apply {
             setSessionActivity(openPlayer(this@FullRecitationService))
             setCallback(object : MediaSession.Callback() {
-                override fun onPlay() { play(key, position) }
+                override fun onPlay() { if (!active) play(key, position) }
                 override fun onPause() { pause() }
                 override fun onStop() { finishPlayback() }
                 override fun onSkipToNext() { next(false) }
@@ -58,7 +58,13 @@ class FullRecitationService : Service() {
             },
             onError = { fail(it) },
             onInterrupted = { pause() },
-            keepAwake = true)
+            keepAwake = true,
+            onStarted = {
+                if (active && !destroyed) {
+                    publish(PlaybackState.STATE_PLAYING)
+                    updateMediaNotification(true)
+                }
+            })
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -70,7 +76,10 @@ class FullRecitationService : Service() {
                 val a = intent.getIntExtra("ayah", key.ayah)
                 if (!QuranVerseCounts.valid(s, a)) { finishPlayback(); return START_NOT_STICKY }
                 val selected = AudioVerseKey(s, a)
-                play(selected, if (selected == key && !intent.getBooleanExtra("restart", false)) position else 0)
+                val restart = intent.getBooleanExtra("restart", false)
+                if (!active || selected != key || restart) {
+                    play(selected, if (selected == key && !restart) position else 0)
+                }
             }
             PAUSE -> pause()
             STOP -> finishPlayback()
@@ -81,15 +90,16 @@ class FullRecitationService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun persist() {
+    private fun persist(paused: Boolean = false) {
         prefs(this).edit().putInt("surah", key.surah).putInt("ayah", key.ayah)
-            .putInt("position", position).apply()
+            .putInt("position", position).putBoolean("paused", paused).apply()
     }
 
     private fun play(selected: AudioVerseKey, start: Int) {
         token++
         val request = token
-        player.stop()
+        val resumePrepared = !active && selected == key && start == position && player.canResume()
+        if (!resumePrepared) player.stop()
         key = selected
         position = start.coerceAtLeast(0)
         active = true
@@ -107,6 +117,10 @@ class FullRecitationService : Service() {
             fail(R.string.full_pack_incomplete)
             return
         }
+        if (resumePrepared) {
+            player.resume()
+            return
+        }
         worker.execute {
             val file = runCatching {
                 AyahAudioCache(applicationContext, OnlineReciter.ABDUL_BASIT_64).cachedFile(selected)
@@ -119,10 +133,6 @@ class FullRecitationService : Service() {
                 } else {
                     try {
                         FileInputStream(file).use { player.play(it.fd, startMs = position) }
-                        if (active && request == token) {
-                            publish(PlaybackState.STATE_PLAYING)
-                            updateMediaNotification(true)
-                        }
                     } catch (_: Exception) {
                         fail(R.string.audio_playback_failed)
                     }
@@ -139,8 +149,9 @@ class FullRecitationService : Service() {
         token++
         position = player.currentPositionMs() ?: position
         active = false
-        player.stop()
-        persist()
+        player.pause()
+        if (snapshot.error != 0 || destroyed) return
+        persist(paused = true)
         publish(PlaybackState.STATE_PAUSED)
         if (foreground) {
             stopForeground(STOP_FOREGROUND_DETACH)
@@ -173,6 +184,7 @@ class FullRecitationService : Service() {
         if (::player.isInitialized) player.stop()
         persist()
         publish(PlaybackState.STATE_STOPPED, error)
+        session.isActive = false
         if (foreground) stopForeground(STOP_FOREGROUND_REMOVE)
         foreground = false
         notifications.cancel(NOTIFICATION)
@@ -181,6 +193,7 @@ class FullRecitationService : Service() {
 
     private fun publish(state: Int, error: Int = 0) {
         snapshot = Snapshot(key, active, state, error)
+        if (state == PlaybackState.STATE_BUFFERING) session.isActive = true
         session.setMetadata(MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_TITLE, getString(R.string.full_verse_reference, key.surah, key.ayah))
             .putString(MediaMetadata.METADATA_KEY_ARTIST, getString(R.string.full_reciter))
@@ -211,7 +224,7 @@ class FullRecitationService : Service() {
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setCategory(Notification.CATEGORY_TRANSPORT)
             .addAction(Notification.Action.Builder(if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
-                getString(if (playing) R.string.full_pause else R.string.full_play),
+                getString(if (playing) R.string.full_pause else R.string.full_resume),
                 actionIntent(if (playing) PAUSE else PLAY, 1)).build())
             .addAction(Notification.Action.Builder(android.R.drawable.ic_media_next, getString(R.string.full_next_ayah), actionIntent(NEXT, 2)).build())
             .addAction(Notification.Action.Builder(android.R.drawable.ic_media_ff, getString(R.string.full_next_surah), actionIntent(NEXT_SURAH, 4)).build())
@@ -236,7 +249,9 @@ class FullRecitationService : Service() {
         if (::session.isInitialized) { session.isActive = false; session.release() }
         worker.shutdownNow()
         notifications.cancel(NOTIFICATION)
-        snapshot = snapshot.copy(playing = false, state = PlaybackState.STATE_STOPPED)
+        snapshot = if (prefs(this).getBoolean("paused", false))
+            Snapshot(key, false, PlaybackState.STATE_PAUSED)
+        else snapshot.copy(playing = false, state = PlaybackState.STATE_STOPPED)
         super.onDestroy()
     }
 
@@ -251,6 +266,18 @@ class FullRecitationService : Service() {
         const val NEXT_SURAH = "com.awasigogera.quranscan.reader.full.NEXT_SURAH"
         var snapshot = Snapshot(AudioVerseKey(1, 1), false, PlaybackState.STATE_NONE)
             private set
+        fun current(context: Context): Snapshot {
+            if (snapshot.state == PlaybackState.STATE_NONE && prefs(context).getBoolean("paused", false)) {
+                return Snapshot(savedKey(context), false, PlaybackState.STATE_PAUSED)
+            }
+            return snapshot
+        }
+        fun toggle(context: Context, selection: AudioVerseKey? = null) {
+            val current = current(context)
+            if (current.playing) command(context, PAUSE)
+            else if (current.state == PlaybackState.STATE_PAUSED) command(context, PLAY, current.key)
+            else command(context, PLAY, selection ?: savedKey(context), restart = true)
+        }
         private fun prefs(context: Context) = context.getSharedPreferences("full_recitation_player", Context.MODE_PRIVATE)
         fun savedKey(context: Context): AudioVerseKey {
             val s = prefs(context).getInt("surah", 1)

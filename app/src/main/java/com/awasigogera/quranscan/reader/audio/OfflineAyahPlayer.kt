@@ -25,7 +25,8 @@ class OfflineAyahPlayer(
     private val onFinished: () -> Unit,
     private val onError: (Int) -> Unit,
     private val onInterrupted: () -> Unit,
-    private val keepAwake: Boolean = false
+    private val keepAwake: Boolean = false,
+    private val onStarted: () -> Unit = {}
 ) {
     private val app = context.applicationContext
     private val audioManager = app.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -157,6 +158,7 @@ class OfflineAyahPlayer(
             }
             handler.removeCallbacks(checkpoint)
             if (range.isSegment) handler.post(checkpoint)
+            onStarted()
         } catch (e: Exception) { fail(playbackErrorMessage) }
     }
 
@@ -201,6 +203,7 @@ class OfflineAyahPlayer(
 
     private fun fail(message: Int) { stop(); onError(message) }
     fun currentPositionMs(): Int? = if (prepared && !seeking) runCatching { player?.currentPosition }.getOrNull() else null
+    fun canResume(): Boolean = !released && prepared && !seeking && player != null
     fun isPlaying(): Boolean = prepared && !seeking && runCatching { player?.isPlaying == true }.getOrDefault(false)
     fun pause() {
         if (!prepared || seeking) {
