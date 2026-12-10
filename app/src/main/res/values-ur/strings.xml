@@ -46,7 +46,7 @@
     <string name="home_corpus_invalid">قرآنی متن کی سالمیت کی جانچ ناکام ہوئی۔ آیت کی شناخت بند ہے۔</string>
     <string name="home_privacy">تصاویر فون پر رہتی ہیں۔ او سی آر مقامی ہے؛ اختیاری آن لائن تلاش میں مختصر متن بھیجا جاتا ہے۔ آڈیو ضرورت کے وقت ڈاؤن لوڈ ہوتی ہے۔</string>
     <string name="reader_title">قرآن اسکین ریڈر</string>
-    <string name="settings_ocr_info">اسکینر ایک عمومی عربی ماڈل کو کئی طریقوں سے آزماتا ہے: تصویر کا کنٹراسٹ بہتر کرنا، Otsu بائنری تصویر، صفحے کی اوورلیپ والی پٹیاں اور مختلف لے آؤٹ۔ انڈو پاک اور مدنی پروفائل صرف ترتیب بدلتے ہیں؛ یہ الگ تربیت یافتہ فونٹ ماڈل نہیں۔ ہر عربی فونٹ کی شناخت کی ضمانت نہیں، حقیقی قرآنی صفحات پر جانچ جاری ہے۔</string>
+    <string name="settings_ocr_info">اسکینر عربی، عربی رسم الخط اور اردو کے شامل ماڈل، مختلف تصویری لے آؤٹ اور محدود اضافی کوشش استعمال کرتا ہے۔ اجازت سے اعلیٰ معیار کے ماڈل ڈاؤن لوڈ ہو سکتے ہیں۔ رسم الخط کا اندازہ عین فونٹ کی شناخت نہیں، ہر قرآنی فونٹ کی پہچان کی ضمانت نہیں۔</string>
     <string name="settings_profile">متن پہچاننے کا طریقہ بدلیں (%1$s)</string>
     <string name="profile_auto">خودکار</string>
     <string name="profile_indo_pak">ہند و پاک</string>
@@ -270,4 +270,14 @@
     <string name="full_paused">تلاوت رکی ہوئی ہے</string>
     <string name="full_end">قرآن پاک مکمل ہوا۔</string>
     <string name="full_resume">دوبارہ جاری کریں</string>
+    <string name="settings_advanced_ocr">جدید او سی آر ماڈل خودکار ڈاؤن لوڈ: %1$s</string>
+    <string name="settings_advanced_ocr_notice">فعال کرنے پر غیر یقینی اسکین کے لیے GitHub سے عربی یا اردو کے سرکاری Tesseract ماڈل (تقریباً 12.6 یا 8 ایم بی، مجموعی طور پر 21 ایم بی تک) ڈاؤن لوڈ ہو سکتے ہیں۔ صرف ماڈل فائل طلب ہوگی، تصویر یا او سی آر متن اپ لوڈ نہیں ہوگا۔ محفوظ ماڈل آف لائن بھی دستیاب رہیں گے۔ اسکین سے عین فونٹ کا نام یقینی طور پر معلوم نہیں کیا جا سکتا۔</string>
+    <string name="scan_stage_font_recovery">متن غیر یقینی ہے — مختلف لے آؤٹ اور او سی آر ماڈل آزمائے جا رہے ہیں…</string>
+    <string name="scan_script_arabic">ممکنہ رسم الخط: عربی۔ عین فونٹ معلوم نہیں۔</string>
+    <string name="scan_script_urdu">ممکنہ رسم الخط: اردو سے متاثر عربی۔ عین فونٹ معلوم نہیں۔</string>
+    <string name="scan_script_unknown">رسم الخط یا فونٹ واضح نہیں۔ قریب سے صاف تصویر لیں۔</string>
+    <string name="scan_advanced_used">اضافی اعلیٰ معیار کا او سی آر ماڈل آزمایا گیا۔ نتیجہ چیک کریں۔</string>
+    <string name="scan_advanced_pending">اختیاری سرکاری او سی آر ماڈل ڈاؤن لوڈ ہو رہا ہے۔ محفوظ ہونے کے بعد دوبارہ اسکین کریں۔</string>
+    <string name="scan_advanced_retry">جدید ماڈل ابھی دستیاب نہیں۔ بعد میں غیر یقینی اسکین پر دوبارہ کوشش ہوگی۔</string>
+    <string name="scan_advanced_ready">جدید او سی آر ماڈل آئندہ اسکین کے لیے محفوظ ہے۔</string>
 </resources>

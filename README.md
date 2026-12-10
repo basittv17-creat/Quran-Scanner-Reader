@@ -2,9 +2,10 @@
 
 ## Network access and offline behavior — audited 8 December 2026
 
-The Android manifest already includes exactly one `android.permission.INTERNET` permission. No extra runtime permission prompt is needed for this normal Android permission. The app uses HTTPS for two in-app network features:
+The Android manifest already includes exactly one `android.permission.INTERNET` permission. No extra runtime permission prompt is needed for this normal Android permission. The app uses HTTPS for the following in-app network features:
 
 - **Ayah text check:** the selected surah/ayah number is requested from Al Quran Cloud. The locally scanned image and OCR text are not sent; the remote ayah is compared in memory with the bundled Tanzil text.
+- **Optional advanced OCR models (2.0):** after explicit Settings consent, a weak local match may download an official pinned Arabic or Urdu tessdata_best model. Only the model URL and normal connection metadata reach GitHub; the scan stays local. Saved models are usable offline. Exact font identity is not established by OCR script hints.
 - **Recitation audio:** the selected ayah can be streamed/downloaded from the configured Al Quran Cloud CDN and saved in app-private storage for later offline playback. Quran.com is opened externally only when the user taps its link.
 
 Camera capture, gallery processing, OCR, and the bundled 6,236-ayah Quran corpus stay on the device. A failed or unavailable network check does not disable local Quran matching or previously saved audio. Cleartext HTTP traffic is disabled in the manifest; the online clients use HTTPS with bounded timeouts and response validation. A separate `ACCESS_NETWORK_STATE` permission is not required to make these requests.
@@ -96,7 +97,7 @@ These are source and CI results, not device certification. Real-page OCR benchma
   verse text/audio SHA binding, strict timing validation, highlight current word
   without modifying Arabic text, previous/next word and play a selected word
   segment of the ayah recording. See `docs/PHASE8_WORD_TIMING_FORMAT.md`.
-- No cloud OCR or image upload. The runtime uses HTTPS only for the fixed Al Quran Cloud ayah-audio CDN. Gradle also needs developer-computer network access during build sync.
+- No cloud OCR or image upload. Runtime HTTPS is used for documented text/verification, audio and optional pinned OCR model downloads. Gradle also needs developer-computer network access during build sync.
 
 ## Hard blockers before a useful / reliable Quran scanner can be released
 
@@ -179,3 +180,7 @@ Camera focus/metering, bounded exposure controls, persisted auto-pause, foregrou
 Gallery now offers drag-to-crop before offline OCR, with a full-image fallback. Crop geometry is covered by a ninth JVM safety test; run 44482560224 passed. Final constructor/model-extraction/still-resolution refinements have a separate following CI run. Detailed remaining implementation tasks and external QA gates are tracked in docs/DEVELOPMENT_HANDOFF_2026-11-19.md. No APK/AAB has been produced.
 
 Latest observed application-source validation: commit `5e5506695b8876e4c76ae13d6eb9c26e22d0015a`, [Actions 44482901626](https://github.com/basittv17-creat/Quran-Scanner-Reader/actions/runs/44482901626), completed/success: nine JVM tests, zero failures/errors/skips, lint zero errors / 39 warnings, all Python/Kotlin/resources/source gates passed, no APK/AAB. The following report-only checkpoint changes no application source. This remains a partial development delivery with explicit implementation and external QA gates in docs/DEVELOPMENT_HANDOFF_2026-11-19.md.
+
+## Release version 2.0
+
+Version name 2.0 and integer code 20 are fixed for ordinary CI rebuilds. Check Play Console before a distinct upload. Weak OCR receives a bounded additional retry window and optional consent-based high-accuracy model downloads. Real Mushaf and physical-device accuracy tests remain required.

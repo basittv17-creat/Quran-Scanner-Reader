@@ -28,6 +28,7 @@ import com.awasigogera.quranscan.reader.core.ScanVerseReview
 import com.awasigogera.quranscan.reader.core.AutomaticQuranLookup
 import com.awasigogera.quranscan.reader.core.VerseId
 import com.awasigogera.quranscan.reader.ocr.OfflineArabicOcr
+import com.awasigogera.quranscan.reader.ocr.AdvancedOcrModels
 import java.util.concurrent.Executors
 
 /** Phase 6 Android-native development app. CameraX live scanner is in LiveScanActivity.
@@ -468,7 +469,9 @@ class MainActivity : Activity() {
                             selection.width, selection.height)
                     }
                     if (token != scanToken) return@execute
-                    val ocr = OfflineArabicOcr(applicationContext).read(input, scanProfile, selectedRegion = cropToSelection, tryRotations = true)
+                    val ocr = OfflineArabicOcr(applicationContext).read(input, scanProfile, selectedRegion = cropToSelection, tryRotations = true, onRecovery = {
+                        runOnUiThread { if (token == scanToken) { progress.show(R.string.scan_stage_font_recovery); scanning.setText(R.string.scan_stage_font_recovery) } }
+                    })
                     if (token != scanToken) return@execute
                     runOnUiThread { if (token == scanToken) { progress.show(R.string.scan_stage_local); scanning.setText(R.string.scan_stage_local) } }
                     val db = OfflineCorpus(applicationContext)
@@ -476,11 +479,12 @@ class MainActivity : Activity() {
                     val readings = listOf(ocr.rawUnverifiedText, ocr.sparseText) + ocr.supplementalReadings + ocr.lineAlternatives
                     val local = ScanVerseReview.evaluate(ocr.rawUnverifiedText, ocr.sparseText,
                         ocr.supplementalReadings, ocr.lineAlternatives, db.asMap())
+                    val advancedRequest = if (token == scanToken && complete) OcrScanFeedback.requestIfUncertain(applicationContext, ocr, local) else null
                     val review = AutomaticQuranLookup.resolve(local, readings, db.asMap(),
                         preferences.getBoolean(AutomaticQuranLookup.PREFERENCE, false), onOnlineStart = {
                             runOnUiThread { if (token == scanToken) { progress.show(R.string.scan_stage_online); scanning.setText(R.string.scan_stage_online) } }
                         }) { token == scanToken }
-                    Triple(ocr, review, complete)
+                    Triple(ocr, review, complete to advancedRequest)
                 }
             } finally {
                 if (input !== bitmap) input.recycle()
@@ -492,7 +496,8 @@ class MainActivity : Activity() {
                 progress.hide()
                 root.removeView(progress)
                 root.removeView(scanning)
-                response.onSuccess { (ocr, review, complete) ->
+                response.onSuccess { (ocr, review, completion) ->
+                    val (complete, advancedRequest) = completion
                     val candidates = review.candidates
                     val autoVerse = review.autoVerse
                     label(getString(when {
@@ -544,6 +549,7 @@ class MainActivity : Activity() {
                     action(getString(R.string.scan_manual_lookup)) { ManualAyahLookup.show(this, scannedText) }
                     label(resources.getQuantityString(R.plurals.scan_processing_summary, ocr.variantsChecked,
                         ocr.variantsChecked, ocr.elapsedMs), 12)
+                    OcrScanFeedback.messages(this, ocr, advancedRequest).forEach { label(it, 13) }
                     ocr.quality.guidance(this)?.let { label(it, 13) }
                 }.onFailure {
                     label(getString(R.string.gallery_scan_error), 14, gold)
@@ -585,6 +591,20 @@ class MainActivity : Activity() {
             preferences.edit().putBoolean("auto_scan_paused", !autoPaused).apply()
             settings()
         }
+        val advanced = AdvancedOcrModels.enabled(this)
+        action(getString(R.string.settings_advanced_ocr, getString(if (advanced) R.string.settings_on else R.string.settings_off))) {
+            if (advanced) {
+                preferences.edit().putBoolean(AdvancedOcrModels.PREFERENCE, false).apply()
+                settings()
+            } else {
+                android.app.AlertDialog.Builder(this).setMessage(R.string.settings_advanced_ocr_notice)
+                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                        preferences.edit().putBoolean(AdvancedOcrModels.PREFERENCE, true).apply()
+                        settings()
+                    }.setNegativeButton(android.R.string.cancel, null).show()
+            }
+        }
+        label(getString(R.string.settings_advanced_ocr_notice), 13)
         val onlineFallback = preferences.getBoolean(AutomaticQuranLookup.PREFERENCE, false)
         action(getString(R.string.settings_online_fallback, getString(if (onlineFallback) R.string.settings_on else R.string.settings_off))) {
             if (onlineFallback) {

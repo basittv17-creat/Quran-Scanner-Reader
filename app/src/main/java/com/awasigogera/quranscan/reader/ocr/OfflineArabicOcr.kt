@@ -11,7 +11,7 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * Offline Arabic OCR baseline. No network, never downloads runtime models.
+ * Offline Arabic OCR. This recognizer never accesses the network; optional models are fetched separately with consent.
  * IMPORTANT: This is generic printed-Arabic recognition, NOT a trained and
  * independently benchmarked Quranic OCR system, and NOT a diacritic verifier.
  * Must be invoked from a background thread. No instance may be shared concurrently.
@@ -27,7 +27,9 @@ class OfflineArabicOcr(private val context: Context) {
         val quality: ScanImageQuality?,
         val sparseText: String,
         val lineAlternatives: List<String>,
-        val supplementalReadings: List<String> = emptyList()
+        val supplementalReadings: List<String> = emptyList(),
+        val scriptHint: ScriptHint = ScriptHint.UNKNOWN,
+        val advancedModelUsed: Boolean = false
     ) {
         val previewText: String
             get() = rawUnverifiedText.ifBlank { sparseText }.ifBlank { supplementalReadings.firstOrNull().orEmpty() }
@@ -38,9 +40,11 @@ class OfflineArabicOcr(private val context: Context) {
         profile: Profile,
         selectedRegion: Boolean = false,
         tryRotations: Boolean = false,
-        automaticCamera: Boolean = false
+        automaticCamera: Boolean = false,
+        onRecovery: () -> Unit = {}
     ): Scan {
         val startedAt = SystemClock.elapsedRealtime()
+        val recovery = OcrRecoveryPolicy(SystemClock::elapsedRealtime)
         val quality = if (bitmap.width > 1 && bitmap.height > 1) {
             ScanImageQuality.measure(bitmap.width, bitmap.height, bitmap::getPixel)
         } else null
@@ -72,6 +76,7 @@ class OfflineArabicOcr(private val context: Context) {
             fun tryModes(input: Bitmap, pageModes: List<Int> = modes, captureLines: Boolean = false, reviewOnly: Boolean = false): Boolean {
                 for (mode in pageModes) {
                     checkCancellation()
+                    if (!recovery.baselineAllowed()) return true
                     engine.setPageSegMode(mode)
                     engine.setImage(input)
                     val result = engine.getUTF8Text().orEmpty().trim()
@@ -89,6 +94,10 @@ class OfflineArabicOcr(private val context: Context) {
                     }
                     count++
                     engine.clear()
+                    if (count == 1) {
+                        recovery.markFirstPass()
+                        if (score < 9200) onRecovery()
+                    }
                     // Stop early only for a very strong, substantial OCR result.
                     // Confidence remains model confidence, not Quran-text verification.
                     if (confidence >= 92 && arabicCount >= 60) return true
@@ -98,12 +107,12 @@ class OfflineArabicOcr(private val context: Context) {
 
             fun tryOrientation(input: Bitmap, thorough: Boolean = true) {
                 val attemptModes = if (thorough) modes else modes.take(2)
-                if (tryModes(input, attemptModes)) return
+                if (tryModes(input, attemptModes) || !recovery.baselineAllowed()) return
                 checkCancellation()
                 val prepared = ImagePreprocessor.normalize(input)
                 try {
-                    if (tryModes(prepared, attemptModes)) return
-                    if (thorough) {
+                    if (tryModes(prepared, attemptModes) || !recovery.baselineAllowed()) return
+                    if (thorough && recovery.baselineAllowed()) {
                         checkCancellation()
                         val thresholded = ImagePreprocessor.otsu(prepared)
                         try {
@@ -115,6 +124,7 @@ class OfflineArabicOcr(private val context: Context) {
                             thresholded.recycle()
                         }
 
+                        if (!recovery.baselineAllowed()) return
                         checkCancellation()
                         val bands = ImagePreprocessor.pageBands(prepared)
                         try {
@@ -134,7 +144,7 @@ class OfflineArabicOcr(private val context: Context) {
                 } finally {
                     prepared.recycle()
                 }
-                if (thorough && selectedRegion && input.width.toLong() >= 3L * input.height) {
+                if (thorough && recovery.baselineAllowed() && selectedRegion && input.width.toLong() >= 3L * input.height) {
                     checkCancellation()
                     val invert = quality?.lowLight == true
                     val padded = ImagePreprocessor.prepareLine(input, invert)
@@ -158,11 +168,12 @@ class OfflineArabicOcr(private val context: Context) {
             tryOrientation(bitmap, thorough = !automaticCamera)
             // Extra overlapping horizontal regions for old ruled Indo-Pak prints.
             // Preserve the original OCR and never promote a crop alone to autoplay.
-            if (!automaticCamera && bestScore < 9200 && bitmap.width >= 480 && bitmap.height >= 200) {
+            if (!automaticCamera && recovery.baselineAllowed() && bestScore < 9200 && bitmap.width >= 480 && bitmap.height >= 200) {
                 val strips = ImagePreprocessor.ruledPageStrips(bitmap)
                 try {
                     for (strip in strips) {
                         checkCancellation()
+                        if (!recovery.baselineAllowed()) break
                         val clean = ImagePreprocessor.prepareLine(strip, invert = false)
                         try {
                             tryModes(clean, listOf(TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK), captureLines = true, reviewOnly = true)
@@ -173,6 +184,7 @@ class OfflineArabicOcr(private val context: Context) {
             if (tryRotations && !automaticCamera && bestScore < 6500) {
                 for (angle in listOf(90f, 180f, 270f)) {
                     checkCancellation()
+                    if (!recovery.baselineAllowed()) break
                     val rotation = Matrix().apply { postRotate(angle) }
                     val rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, rotation, false)
                     try {
@@ -184,7 +196,7 @@ class OfflineArabicOcr(private val context: Context) {
                     if (bestScore >= 6500) break
                 }
             }
-            if (selectedRegion || bestScore < 9200) {
+            if (recovery.baselineAllowed() && (selectedRegion || bestScore < 9200)) {
                 checkCancellation()
                 engine.setPageSegMode(TessBaseAPI.PageSegMode.PSM_SPARSE_TEXT)
                 engine.setImage(bitmap)
@@ -200,15 +212,36 @@ class OfflineArabicOcr(private val context: Context) {
             engine.recycle()
         }
         val models = ArabicOcrPassPlan.supplementalModels(profile.name, if (automaticCamera) baselineScore else minOf(baselineScore, 9199), automaticCamera)
-        if (models.isEmpty()) return baseline
+        val initialHint = ScriptHint.fromReadings(listOf(baseline.rawUnverifiedText, baseline.sparseText) + baseline.lineAlternatives)
+        val hintedBaseline = baseline.copy(scriptHint = initialHint)
+        if (models.isEmpty() || !recovery.additionalAllowed()) return hintedBaseline
         if (Thread.currentThread().isInterrupted) throw InterruptedException("OCR cancelled")
         val wideCrop = selectedRegion && bitmap.width.toLong() >= 3L * bitmap.height
         val input = if (wideCrop) ImagePreprocessor.prepareLine(bitmap, invert = quality?.lowLight == true)
             else ImagePreprocessor.normalize(bitmap)
         val readings = linkedSetOf<String>()
         var attempted = 0
+        var advancedUsed = false
         try {
+            val advanced = AdvancedOcrModels.modelFor(initialHint, profile.name)
+            val bestRoot = if (recovery.additionalAllowed()) AdvancedOcrModels.available(context, advanced) else null
+            if (bestRoot != null && recovery.additionalAllowed()) {
+                val alternate = TessBaseAPI()
+                try {
+                    if (alternate.init(bestRoot.absolutePath, advanced.code)) {
+                        alternate.setPageSegMode(if (wideCrop) TessBaseAPI.PageSegMode.PSM_SINGLE_LINE else TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK)
+                        alternate.setImage(input)
+                        attempted++
+                        advancedUsed = true
+                        val text = alternate.getUTF8Text().orEmpty().trim().take(10000)
+                        if (text.any { it.isLetter() && it in '\u0600'..'\u06FF' }) readings.add(text)
+                    }
+                } catch (error: Exception) {
+                    if (error is InterruptedException) throw error
+                } finally { alternate.recycle() }
+            }
             for (model in models) {
+                if (!recovery.additionalAllowed() || readings.size >= 2) break
                 if (Thread.currentThread().isInterrupted) throw InterruptedException("OCR cancelled")
                 // Only one native engine and one prepared image at a time.
                 val text = try {
@@ -234,8 +267,10 @@ class OfflineArabicOcr(private val context: Context) {
         } finally {
             if (input !== bitmap) input.recycle()
         }
-        return baseline.copy(variantsChecked = baseline.variantsChecked + attempted,
-            elapsedMs = SystemClock.elapsedRealtime() - startedAt, supplementalReadings = readings.toList())
+        return hintedBaseline.copy(variantsChecked = baseline.variantsChecked + attempted,
+            elapsedMs = SystemClock.elapsedRealtime() - startedAt, supplementalReadings = readings.toList(),
+            scriptHint = ScriptHint.fromReadings(listOf(baseline.rawUnverifiedText, baseline.sparseText) + readings),
+            advancedModelUsed = advancedUsed)
     }
 
     private fun prepareModel(code: String, expected: String): File = synchronized(modelLock) {

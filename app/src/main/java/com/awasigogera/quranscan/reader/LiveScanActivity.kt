@@ -601,7 +601,8 @@ class LiveScanActivity : ComponentActivity() {
             if (!isCurrentScan(claim, region)) return
             postStage(R.string.scan_stage_ocr, claim.session, region)
             val scan = OfflineArabicOcr(applicationContext).read(
-                bitmap, profile, selectedRegion = true, tryRotations = true, automaticCamera = !claim.manual
+                bitmap, profile, selectedRegion = true, tryRotations = true, automaticCamera = !claim.manual,
+                onRecovery = { postStage(R.string.scan_stage_font_recovery, claim.session, region) }
             )
             if (!isCurrentScan(claim, region)) return
             postStage(R.string.scan_stage_local, claim.session, region)
@@ -610,6 +611,7 @@ class LiveScanActivity : ComponentActivity() {
             val readings = listOf(scan.rawUnverifiedText, scan.sparseText) + scan.supplementalReadings + scan.lineAlternatives
             val local = ScanVerseReview.evaluate(scan.rawUnverifiedText, scan.sparseText,
                 scan.supplementalReadings, scan.lineAlternatives, corpus.asMap())
+            val advancedRequest = if (isCurrentScan(claim, region) && complete) OcrScanFeedback.requestIfUncertain(applicationContext, scan, local) else null
             val onlineEnabled = getSharedPreferences("quran_reader_settings", MODE_PRIVATE)
                 .getBoolean(AutomaticQuranLookup.PREFERENCE, false)
             val review = AutomaticQuranLookup.resolve(local, readings, corpus.asMap(), onlineEnabled,
@@ -689,7 +691,7 @@ class LiveScanActivity : ComponentActivity() {
                     candidates.isNotEmpty() -> R.string.scan_stage_local_found
                     else -> R.string.scan_stage_local_empty
                 })
-                showStatus(listOfNotNull(outcome, summary, scan.quality.guidance(this)).joinToString("\n"))
+                showStatus((listOfNotNull(outcome, summary, scan.quality.guidance(this)) + OcrScanFeedback.messages(this, scan, advancedRequest)).joinToString("\n"))
             }
         } catch (_: OutOfMemoryError) {
             runOnUiThread { if (isCurrentScan(claim, region)) scanProgress.hide() }

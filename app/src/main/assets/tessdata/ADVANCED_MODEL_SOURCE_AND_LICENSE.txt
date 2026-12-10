@@ -1,0 +1,7 @@
+Optional Tesseract tessdata_best model data, Apache License 2.0.
+Source: https://github.com/tesseract-ocr/tessdata_best
+Pinned revision: e12c65a915945e4c28e237a9b52bc4a8f39a0cec
+ara.traineddata: 12603724 bytes; upstream Git blob 4b687c7d54c86cf6219aebe781b47284fd5d41f0
+urd.traineddata: 7994323 bytes; upstream Git blob 3815f0640b06255391f69e5b184052c442ee3d34
+License: https://github.com/tesseract-ocr/tessdata_best/blob/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/LICENSE
+These files are downloaded only after user consent and an uncertain local match, not bundled. They are general OCR models, not independently verified Quran font classifiers. The existing Apache 2.0 license applies; refer to the project docs/APACHE-2.0.txt and model attribution notices.

@@ -44,7 +44,7 @@
     <string name="home_corpus_invalid">The Quran text failed its integrity check. Matching is disabled.</string>
     <string name="home_privacy">Images stay on this device. OCR is local; optional online fallback sends short text queries only. Audio is downloaded only when needed.</string>
     <string name="reader_title">Quran Scan Reader</string>
-    <string name="settings_ocr_info">The scanner uses one general Arabic model with multiple attempts: contrast normalization, Otsu thresholding, overlapping page strips and alternate layouts. Indo-Pak/Madani profiles change layout order only; they are not separately trained font models. Accuracy for every Arabic font is not guaranteed; real Mushaf testing is ongoing.</string>
+    <string name="settings_ocr_info">The scanner uses bundled Arabic, Arabic-script and Urdu OCR models, alternate image layouts and a bounded recovery window. Optional higher-accuracy models can be downloaded with consent. Script hints are not exact font identification, and recognition of every Quran font is not guaranteed.</string>
     <string name="settings_profile">Change OCR profile (%1$s)</string>
     <string name="profile_auto">Automatic</string>
     <string name="profile_indo_pak">Indo-Pak</string>
@@ -268,4 +268,14 @@
     <string name="full_paused">Paused</string>
     <string name="full_end">End of the Quran.</string>
     <string name="full_resume">Resume</string>
+    <string name="settings_advanced_ocr">Automatic advanced OCR model downloads: %1$s</string>
+    <string name="settings_advanced_ocr_notice">If enabled, uncertain scans may download official Arabic or Urdu Tesseract models from GitHub (about 12.6 MB or 8 MB, up to 21 MB total). Only the model file is requested; no photos or OCR text are uploaded. Saved models remain available offline. Exact font names cannot be identified reliably from a scan.</string>
+    <string name="scan_stage_font_recovery">Uncertain text — trying alternate layouts and OCR models…</string>
+    <string name="scan_script_arabic">Script hint: Arabic. Exact font not identified.</string>
+    <string name="scan_script_urdu">Script hint: possible Urdu-influenced Arabic. Exact font not identified.</string>
+    <string name="scan_script_unknown">Script or font unclear. Try a sharper, closer image.</string>
+    <string name="scan_advanced_used">An additional high-accuracy OCR model was tried. Review the result.</string>
+    <string name="scan_advanced_pending">An optional official OCR model is downloading. Scan again after it is saved.</string>
+    <string name="scan_advanced_retry">Advanced model not available yet. A later uncertain scan can retry.</string>
+    <string name="scan_advanced_ready">Advanced OCR model is saved for subsequent scans.</string>
 </resources>
