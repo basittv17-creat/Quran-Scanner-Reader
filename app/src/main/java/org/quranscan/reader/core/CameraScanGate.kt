@@ -49,7 +49,7 @@ internal class CameraSessionGate(intervalMs: Long = 4_500L) {
     @Synchronized fun resetInterval() = interval.reset()
 
     @Synchronized fun requestNextFrame(candidate: Session): Boolean {
-        if (session !== candidate || busy != null || nextFrameRequested) return false
+        if (session !== candidate || busy?.manual == true || nextFrameRequested) return false
         nextFrameRequested = true
         return true
     }

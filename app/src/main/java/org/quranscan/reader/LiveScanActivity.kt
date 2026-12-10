@@ -482,7 +482,9 @@ class LiveScanActivity : ComponentActivity() {
         }
         val scan = gate.claimStill(session, SystemClock.elapsedRealtime())
         if (scan == null) {
-            status.setText(R.string.live_previous_scan_running)
+            val queued = gate.requestNextFrame(session)
+            if (queued) lastOpenedAyah = null
+            status.setText(if (queued) R.string.live_frame_fallback else R.string.live_previous_scan_running)
             return
         }
         lastOpenedAyah = null

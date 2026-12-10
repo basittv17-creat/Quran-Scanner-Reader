@@ -22,6 +22,16 @@ class ScanVerseReviewTest {
         put(second, textB)
     }
 
+    @Test fun printedReferenceFromMixedPageIsReviewOnly() {
+        val id = VerseId(15, 42)
+        val actual = "إِنَّ عِبَادِي لَيْسَ لَكَ عَلَيْهِمْ سُلْطَانٌ إِلَّا مَنِ اتَّبَعَكَ مِنَ الْغَاوِينَ"
+        val data = corpus + (id to actual)
+        val result = ScanVerseReview.evaluate("مثال\nاردو عبارت\n١٥:٤٢", "", emptyList(), emptyList(), data)
+        assertEquals(id, result.candidates.first().id)
+        assertEquals(actual, result.candidates.first().canonicalArabic)
+        assertNull(result.autoVerse)
+    }
+
     @Test fun supplementaryExactCanBeReviewedButCannotAutoplay() {
         val result = ScanVerseReview.evaluate("", "", listOf(textA), emptyList(), corpus)
         assertEquals(first, result.candidates.single().id)

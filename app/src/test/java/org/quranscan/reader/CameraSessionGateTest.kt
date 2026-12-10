@@ -22,6 +22,16 @@ class CameraSessionGateTest {
         assertNotNull(gate.claimFrame(session, 101, paused = false))
     }
 
+    @Test fun manualTapDuringAutomaticScanIsQueued() {
+        val gate = CameraSessionGate()
+        val session = gate.open()
+        val automatic = checkNotNull(gate.claimFrame(session, 0, paused = false))
+        assertTrue(gate.requestNextFrame(session))
+        assertFalse(gate.requestNextFrame(session))
+        gate.finish(automatic)
+        assertTrue(checkNotNull(gate.claimFrame(session, 1, paused = true)).manual)
+    }
+
     @Test fun stillClaimExcludesAnalyzerAndRepeatedTaps() {
         val gate = CameraSessionGate()
         val session = gate.open()

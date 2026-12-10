@@ -74,7 +74,7 @@ class OfflineArabicOcr(private val context: Context) {
                     engine.setPageSegMode(mode)
                     engine.setImage(input)
                     val result = engine.getUTF8Text().orEmpty().trim()
-                    if (captureLines && result.isNotBlank() && lineAlternatives.size < 12) {
+                    if (result.isNotBlank() && lineAlternatives.size < 12) {
                         lineAlternatives.add(result.take(600))
                     }
                     val confidence = engine.meanConfidence().coerceIn(0, 100)
@@ -153,8 +153,8 @@ class OfflineArabicOcr(private val context: Context) {
                     }
                 }
             }
-            tryOrientation(bitmap, thorough = true)
-            if (tryRotations && bestScore < 6500) {
+            tryOrientation(bitmap, thorough = !automaticCamera)
+            if (tryRotations && !automaticCamera && bestScore < 6500) {
                 for (angle in listOf(90f, 180f, 270f)) {
                     checkCancellation()
                     val rotation = Matrix().apply { postRotate(angle) }
@@ -183,7 +183,7 @@ class OfflineArabicOcr(private val context: Context) {
         } finally {
             engine.recycle()
         }
-        val models = ArabicOcrPassPlan.supplementalModels(profile.name, baselineScore, automaticCamera)
+        val models = ArabicOcrPassPlan.supplementalModels(profile.name, if (automaticCamera) baselineScore else minOf(baselineScore, 9199), automaticCamera)
         if (models.isEmpty()) return baseline
         if (Thread.currentThread().isInterrupted) throw InterruptedException("OCR cancelled")
         val wideCrop = selectedRegion && bitmap.width.toLong() >= 3L * bitmap.height
