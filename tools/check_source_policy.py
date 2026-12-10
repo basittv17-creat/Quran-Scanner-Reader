@@ -92,6 +92,17 @@ def main():
         assert qualified.startswith(app_id + '.'), qualified
         relative = qualified.replace('.', '/') + '.kt'
         assert (source / 'java' / relative).is_file(), qualified
+    service = manifest.find('./application/service')
+    assert service is not None, 'Missing offline media playback service'
+    assert service.get(ANDROID + 'name') == '.audio.FullRecitationService'
+    assert service.get(ANDROID + 'exported') == 'false'
+    assert service.get(ANDROID + 'foregroundServiceType') == 'mediaPlayback'
+    assert service.get(ANDROID + 'stopWithTask') == 'false'
+    assert (source / 'java' / app_id.replace('.', '/') / 'audio/FullRecitationService.kt').is_file()
+    permissions = {p.get(ANDROID + 'name') for p in manifest if p.tag.startswith('uses-permission')}
+    assert permissions == {'android.permission.CAMERA', 'android.permission.INTERNET',
+        'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
+        'android.permission.WAKE_LOCK'}, permissions
     # Check the entire tracked tree, including documentation, assets and helper scripts.
     old_id = '.'.join(('org', 'quranscan', 'reader'))
     old_path = old_id.replace('.', '/')

@@ -19,6 +19,7 @@ import com.awasigogera.quranscan.reader.core.GalleryImageState
 import com.awasigogera.quranscan.reader.core.OfflineCorpus
 import com.awasigogera.quranscan.reader.audio.WordHighlightText
 import com.awasigogera.quranscan.reader.audio.OnlineReciter
+import com.awasigogera.quranscan.reader.audio.FullRecitationDownload
 import com.awasigogera.quranscan.reader.core.ScanVerseReview
 import com.awasigogera.quranscan.reader.core.AutomaticQuranLookup
 import com.awasigogera.quranscan.reader.core.VerseId
@@ -88,6 +89,7 @@ class MainActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        FullRecitationDownload.attach(this, this)
         galleryStarted = true
         if (reopenGalleryOnStart) {
             galleryUri?.let { openGalleryImage(it, gallerySelection, autoProcess = gallerySelection == null) }
@@ -95,6 +97,7 @@ class MainActivity : Activity() {
     }
 
     override fun onStop() {
+        FullRecitationDownload.detach(this)
         galleryStarted = false
         if (galleryBusy) {
             scanToken++
@@ -148,7 +151,7 @@ class MainActivity : Activity() {
         item(getString(R.string.nav_home)) { home() }
         item(getString(R.string.nav_camera)) { camera() }
         item(getString(R.string.nav_gallery)) { gallery() }
-        item(getString(R.string.nav_recitation)) { recitation() }
+        item(getString(R.string.nav_recitation)) { openFullRecitation() }
         item(getString(R.string.nav_settings)) { settings() }
         item(getString(R.string.nav_help)) { help() }
         item(getString(R.string.nav_about)) { about() }
@@ -235,10 +238,14 @@ class MainActivity : Activity() {
         }
         action(getString(R.string.nav_camera)) { camera() }
         action(getString(R.string.nav_gallery)) { gallery() }
-        action(getString(R.string.nav_recitation)) { recitation() }
+        action(getString(R.string.nav_recitation)) { openFullRecitation() }
         action(getString(R.string.nav_settings)) { settings() }
         action(getString(R.string.nav_help)) { help() }
         label(getString(R.string.home_privacy), 12)
+    }
+
+    private fun openFullRecitation() {
+        startActivity(Intent(this, FullRecitationActivity::class.java))
     }
 
     private fun recitation(surah: Int = 1, ayah: Int = 1, scannedText: String? = null, autoPlay: Boolean = false, firstWord: Int = -1, wordCount: Int = 0) {

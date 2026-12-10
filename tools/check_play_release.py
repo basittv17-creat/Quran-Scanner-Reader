@@ -36,7 +36,14 @@ def main():
                  'android.permission.READ_MEDIA_VIDEO', 'com.google.android.gms.permission.AD_ID',
                  'android.permission.REQUEST_INSTALL_PACKAGES', 'android.permission.QUERY_ALL_PACKAGES'}
     assert not permissions & forbidden, f'Unexpected sensitive permissions: {permissions & forbidden}'
-    assert {'android.permission.CAMERA', 'android.permission.INTERNET'} <= permissions
+    assert {'android.permission.CAMERA', 'android.permission.INTERNET',
+            'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
+            'android.permission.WAKE_LOCK'} <= permissions
+    service = next((x for x in app.findall('service')
+                    if x.get(ANDROID + 'name', '').endswith('.audio.FullRecitationService')), None)
+    assert service is not None, 'Missing background media service'
+    assert service.get(ANDROID + 'exported') == 'false'
+    assert service.get(ANDROID + 'foregroundServiceType') in ('mediaPlayback', '0x00000002', '2')
     badging = badging_path.read_text()
     assert f"package: name='{APP_ID}' versionCode='{version_code}' versionName='{version_name}'" in badging
     assert "sdkVersion:'24'" in badging.splitlines()

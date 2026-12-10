@@ -92,12 +92,12 @@ jobs:
           aab=app/build/outputs/bundle/release/app-release.aab
           test -s "$apk" && test -s "$aab"
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
-          # API 24+ APKs may use only APK Signature Scheme v2/v3, without JAR/v1 signing.
-          # Verify the APK cryptographically and read the actual APK signer, not the JAR signer.
-          LC_ALL=C "$apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/quran-apk-cert.txt"
-          actual_apk="$(python3 tools/read_apk_signer.py "$RUNNER_TEMP/quran-apk-cert.txt")"
-          echo "APK signing certificate SHA-256: $actual_apk"
-          if [[ "$actual_apk" != "$expected" ]]; then echo "::error::APK signer certificate does not match the approved upload certificate"; exit 1; fi
+          # Verify Android APK signatures directly with the SDK apksig library.
+          # v2/v3-only APKs have no JAR signer; never parse localized CLI output.
+          apksig="$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar"
+          test -s "$apksig"
+          javac -cp "$apksig" -d "$RUNNER_TEMP" tools/VerifyApkSigner.java
+          java -cp "$apksig:$RUNNER_TEMP" VerifyApkSigner "$apk" "$expected"
           LC_ALL=C jarsigner -J-Duser.language=en -verify "$aab" > "$RUNNER_TEMP/quran-aab-verify.txt"
           grep -F "jar verified." "$RUNNER_TEMP/quran-aab-verify.txt" || { echo "::error::AAB signature verification failed"; exit 1; }
           LC_ALL=C keytool -J-Duser.language=en -printcert -jarfile "$aab" > "$RUNNER_TEMP/quran-aab-cert.txt"

@@ -19,7 +19,8 @@ import javax.net.ssl.HttpsURLConnection
  * in private app storage for subsequent offline playback.
  */
 class AyahAudioCache(context: Context, private val reciter: OnlineReciter = OnlineReciter.DEFAULT) {
-    private val root = File(context.applicationContext.filesDir, "quran_recitation_cache")
+    private val app = context.applicationContext
+    private val root = File(app.filesDir, "quran_recitation_cache")
 
     fun audioUrl(key: AudioVerseKey): String = AyahAudioAddress.url(key, reciter)
 
@@ -62,6 +63,7 @@ class AyahAudioCache(context: Context, private val reciter: OnlineReciter = Onli
 
     fun clearAll(): Boolean = synchronized(ioLock) {
         cacheGeneration++
+        FullRecitationDownload.cacheCleared(app)
         if (!root.exists()) return@synchronized true
         val children = root.listFiles() ?: return@synchronized false
         var success = true

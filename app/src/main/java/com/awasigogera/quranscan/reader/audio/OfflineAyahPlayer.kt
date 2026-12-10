@@ -24,7 +24,8 @@ class OfflineAyahPlayer(
     context: Context,
     private val onFinished: () -> Unit,
     private val onError: (Int) -> Unit,
-    private val onInterrupted: () -> Unit
+    private val onInterrupted: () -> Unit,
+    private val keepAwake: Boolean = false
 ) {
     private val app = context.applicationContext
     private val audioManager = app.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -107,6 +108,7 @@ class OfflineAyahPlayer(
             speed = if (slowPlayback) 0.75f else 1f
             playWhenReady = true
             mp.setAudioAttributes(attributes)
+            if (keepAwake) mp.setWakeMode(app, android.os.PowerManager.PARTIAL_WAKE_LOCK)
             setDataSource(mp)
             mp.setOnCompletionListener {
                 if (player === mp) { stop(); onFinished() }

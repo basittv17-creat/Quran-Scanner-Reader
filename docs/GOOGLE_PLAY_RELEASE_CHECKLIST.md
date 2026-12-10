@@ -1,6 +1,6 @@
 # Google Play first release — 10 December 2026
 
-- App: Quran Scan Reader; package com.awasigogera.quranscan.reader; proposed version 1.0.2 (13).
+- App: Quran Scan Reader; package com.awasigogera.quranscan.reader; proposed version 1.0.3 (14).
 - Minimum API 24 (Android 7.0), required when Play Automatic Protection is enabled; target/compile API 36; AGP 8.10.1; Gradle 8.11.1. CI checks actual APK/AAB package and version, min/target SDK, signed fingerprints, non-debuggable/non-test-only manifest, sensitive permissions, embedded privacy policy, OCR assets, APK ZIP alignment, AAB bundletool validation and PAGE_ALIGNMENT_16K configuration, and 64-bit ELF segments. Real 16 KB device/Play pre-launch testing remains required.
 - Keep Play App Signing and Automatic Protection enabled for the intended Play release; verify Play-distributed protected APK behavior in internal testing. Automatic Protection requires API 24+ and AAB with Play App Signing; no code-transparency signing is configured.
 - Verify developer identity, device verification if required and Play package registration in the account (required from 30 September 2026). These are console/account tasks, not Gradle settings.
@@ -26,3 +26,12 @@ Additional official references: https://support.google.com/googleplay/android-de
 - APK signing must use apksigner (v2/v3 valid for API 24+); AAB signature uses jarsigner/keytool. Never lower signature verification or replace the owner key to resolve a parser error.
 
 Official sources: https://support.google.com/googleplay/android-developer/answer/19029379 ; https://support.google.com/googleplay/android-developer/answer/18100766 ; https://support.google.com/googleplay/android-developer/table/12921780 ; https://support.google.com/googleplay/android-developer/answer/17492799 ; https://support.google.com/googleplay/android-developer/answer/10183279
+
+## Full offline recitation — release gate
+
+- First-use consent for the estimated 906 MB Abdul Basit Murattal 64 kbps download; all 6,236 per-ayah files use the existing allow-listed CDN and private, integrity-checked cache. Progress persists; only incomplete downloads are resumed on app foreground entry; cancellation retains completed ayat. No automatic playback or background download service. The currently foreground app screens drive downloads, which may suspend if the app is hidden; reopening resumes. No paid infrastructure or bundled audio assets.
+- Native private media playback foreground service, MediaSession notification and user Play/Pause/Stop, next ayah and next surah. Declare **mediaPlayback** foreground service use in Play Console App content, with video showing user starts audio, minimizes app, uses media notification and stops it. WAKE_LOCK is held by MediaPlayer only while needed. No notification runtime permission is requested for the media-session notification. Force stop, OS process termination and user stopping the service must be respected.
+- Data Safety and policy must cover full-pack CDN requests and local download progress. Audio provider terms permit personal/educational download and non-commercial redistribution at published bitrates; verify recording rights before commercial use and contact provider before high-throughput or full-corpus mirroring. No real-device full-download or media playback verification is claimed until tested.
+- Test loss of connection, restart, cancellation, cache clearing, low storage, missing/corrupt MP3, 114-surah boundaries, full Quran completion, notification actions, audio focus/calls/headphones, screen lock, switching apps, and explicit Android force-stop. Confirm no change to camera/gallery OCR and original player.
+
+References: https://alquran.cloud/terms-and-conditions ; https://developer.android.com/develop/background-work/services/fgs/service-types ; https://support.google.com/googleplay/android-developer/answer/13392821
