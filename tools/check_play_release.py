@@ -55,6 +55,11 @@ def main():
             assert 'arm64-v8a' in libs, f'{path}: missing ARM64'
             assert 'armeabi-v7a' not in libs or 'arm64-v8a' in libs
             assert 'x86' not in libs or 'x86_64' in libs
+            dex_bytes = sum(z.getinfo(n).file_size for n in names if re.search(r'(?:^|/)classes(?:\d+)?\.dex$', n))
+            assert dex_bytes > 0, f'{path}: missing DEX'
+            print(f'{path}: uncompressed DEX bytes = {dex_bytes}')
+            if dex_bytes > 10_000_000:
+                print('::warning::DEX exceeds 10 MB; review February 2027 DEX optimization requirements in Play Console')
             print(f'PASS {path}: privacy policy, OCR assets and 64-bit ABI pairing')
     print('PLAY_RELEASE_METADATA_VERIFIED: package, version, min SDK 24, target SDK 36, non-debuggable, permissions and AAB 16 KB alignment')
 

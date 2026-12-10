@@ -444,6 +444,10 @@ class LiveScanActivity : ComponentActivity() {
             if (!gate.isCurrent(session) || !hasCameraPermission()) return
             scan = gate.claimFrame(session, SystemClock.elapsedRealtime(), paused.get()) ?: return
             toUprightBitmap(image, region)
+        } catch (_: OutOfMemoryError) {
+            scan?.let { gate.finish(it) }
+            postStatus(getString(R.string.live_frame_failed), session, region)
+            return
         } catch (e: Exception) {
             scan?.let { gate.finish(it) }
             postStatus(getString(R.string.live_frame_failed), session, region)
@@ -503,6 +507,10 @@ class LiveScanActivity : ComponentActivity() {
                             return
                         }
                         toUprightBitmap(image, region)
+                    } catch (_: OutOfMemoryError) {
+                        gate.finish(scan)
+                        postStatus(getString(R.string.live_capture_failed), session, region)
+                        return
                     } catch (e: Exception) {
                         gate.finish(scan)
                         postStatus(getString(R.string.live_capture_failed), session, region)
@@ -563,6 +571,9 @@ class LiveScanActivity : ComponentActivity() {
                 original, bounds.left, bounds.top, bounds.width, bounds.height,
                 Matrix().apply { postRotate(angle.toFloat()) }, true
             )
+        } catch (error: OutOfMemoryError) {
+            original.recycle()
+            throw error
         } catch (error: Exception) {
             original.recycle()
             throw error
@@ -680,6 +691,9 @@ class LiveScanActivity : ComponentActivity() {
                 })
                 showStatus(listOfNotNull(outcome, summary, scan.quality.guidance(this)).joinToString("\n"))
             }
+        } catch (_: OutOfMemoryError) {
+            runOnUiThread { if (isCurrentScan(claim, region)) scanProgress.hide() }
+            postStatus(getString(R.string.live_ocr_failed), claim.session, region)
         } catch (e: Exception) {
             runOnUiThread { if (isCurrentScan(claim, region)) scanProgress.hide() }
             postStatus(getString(R.string.live_ocr_failed), claim.session, region)

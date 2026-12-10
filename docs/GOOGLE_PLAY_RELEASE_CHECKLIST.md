@@ -16,3 +16,13 @@
 References: https://support.google.com/googleplay/android-developer/answer/11926878 ; https://support.google.com/googleplay/android-developer/answer/10144311 ; https://support.google.com/googleplay/android-developer/answer/10787469 ; https://developer.android.com/guide/practices/page-sizes ; https://support.google.com/googleplay/android-developer/answer/14151465
 
 Additional official references: https://support.google.com/googleplay/android-developer/answer/10183279 ; https://support.google.com/googleplay/android-developer/answer/16984799 ; https://support.google.com/googleplay/android-developer/answer/17492799
+
+## Policy recheck — 10 December 2026
+
+- Developer Program announcements of 29 October and 9 December 2026 reviewed: declare trader status in Play Console where requested (from November 2026); do not infer the owner's status. Package registration is required as of September 30, 2026. New personal accounts also need device verification where applicable.
+- February 15, 2027: memory/bitmap P90 thresholds and DEX optimization for apps over 10 MB of DEX. CI now reports uncompressed DEX size as an early indicator; confirm the actual Play Console metrics. Camera/OCR uses bounded bitmap sampling, recycling and recoverable memory-error paths. Real-device memory profiling, ANR/crash rates and Android vitals are not proven by static checks. Do not enable R8 blindly if the DEX threshold does not apply; regression test JNI/OCR if optimization is needed.
+- April 2027 Zero-Tap Sign-In restoration does not apply while the app has no user accounts or sign-in. Contacts, local-network, SMS, location, broad media/storage and billing permissions are not required for the current functionality. Reassess if features change.
+- Review target audience and Families rules before selecting child age groups; the privacy policy does not establish eligibility. Keep store claims factual and do not imply official affiliation. Check pre-launch report after protected Play installation, including rotation, denied camera permission, large images, OCR, offline audio and network failures.
+- APK signing must use apksigner (v2/v3 valid for API 24+); AAB signature uses jarsigner/keytool. Never lower signature verification or replace the owner key to resolve a parser error.
+
+Official sources: https://support.google.com/googleplay/android-developer/answer/19029379 ; https://support.google.com/googleplay/android-developer/answer/18100766 ; https://support.google.com/googleplay/android-developer/table/12921780 ; https://support.google.com/googleplay/android-developer/answer/17492799 ; https://support.google.com/googleplay/android-developer/answer/10183279
