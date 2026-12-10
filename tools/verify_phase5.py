@@ -15,7 +15,7 @@ manifest=(root/'app/src/main/AndroidManifest.xml').read_text()
 assert 'android.permission.INTERNET' not in manifest
 assert 'usesCleartextTraffic="false"' in manifest
 subprocess.run(['python3', str(root/'tools/verify_corpus_provenance.py')], check=True)
-source=(root/'app/src/main/java/org/quranscan/reader/ocr/OfflineArabicOcr.kt').read_text()
+source=(root/'app/src/main/java/com/awasigogera/quranscan/reader/ocr/OfflineArabicOcr.kt').read_text()
 assert 'engine.getUTF8Text()' in source
 assert 'needsUserConfirmation' not in source or True
 assert 'MODEL_SHA256' in source

@@ -128,8 +128,8 @@ Arabic OCR, word timing, or a successful Android build.
 
 ## Project files
 
-- Native UI: `app/src/main/java/org/quranscan/reader/*.kt`
-- Offline OCR: `app/src/main/java/org/quranscan/reader/ocr/`
+- Native UI: `app/src/main/java/com/awasigogera/quranscan/reader/*.kt`
+- Offline OCR: `app/src/main/java/com/awasigogera/quranscan/reader/ocr/`
 - Canonical Quran structure and matching: `.../core/`
 - Offline audio and timing: `.../audio/`
 - Offline design preview: `app/src/main/assets/preview.html` (WebView displays

@@ -1,4 +1,4 @@
-package org.quranscan.reader.audio
+package com.awasigogera.quranscan.reader.audio
 
 fun verifyAyahAudioAddress() {
     check(AyahAudioAddress.globalAyah(AudioVerseKey(1, 1)) == 1)

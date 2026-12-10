@@ -1,6 +1,6 @@
 # Google Play first release — 10 December 2026
 
-- App: Quran Scan Reader; package org.quranscan.reader; proposed version 1.0.0 (11).
+- App: Quran Scan Reader; package com.awasigogera.quranscan.reader; proposed version 1.0.1 (12).
 - Target API 36; AGP 8.10.1; Gradle 8.11.1. CI checks target, signed APK/AAB fingerprints, APK ZIP alignment and 64-bit ELF segments. Verify AAB alignment and actual 16 KB device/Play pre-launch report too.
 - Publish privacy policy through Settings > Pages > Deploy from a branch > main > /docs. Expected URL: https://basittv17-creat.github.io/Quran-Scanner-Reader/privacy-policy.html. Confirm HTTP 200 without login, then enter in Play Console and verify app's Settings/About link.
 - Privacy contact currently uses public GitHub issues; replace or supplement with monitored private developer support email before production. Confirm store listing developer identity and contact email. Do not submit a nonworking policy URL.

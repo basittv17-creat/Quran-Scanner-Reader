@@ -107,7 +107,9 @@ jobs:
           set -euo pipefail
           apk=app/build/outputs/apk/release/app-release.apk
           aab=app/build/outputs/bundle/release/app-release.aab
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | grep -Fx "targetSdkVersion:'36'"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > "$RUNNER_TEMP/quran-badging.txt"
+          grep -F "package: name='com.awasigogera.quranscan.reader'" "$RUNNER_TEMP/quran-badging.txt"
+          grep -Fx "targetSdkVersion:'36'" "$RUNNER_TEMP/quran-badging.txt"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
           python3 tools/check_play_native_alignment.py "$apk" "$aab"
 
@@ -142,6 +144,7 @@ jobs:
 
           build_info = (
               f"Application: Quran Scanner Reader\n"
+              f"Package: com.awasigogera.quranscan.reader\n"
               f"Version: {version_name.group(1)} (code {version_code.group(1)})\n"
               f"Commit: {os.environ['BUILD_COMMIT']}\n"
               f"GitHub Actions run: {os.environ['BUILD_RUN_NUMBER']}\n"

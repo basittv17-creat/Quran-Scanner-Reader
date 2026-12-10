@@ -7,7 +7,7 @@ import re
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / 'app/src/main/assets/quran'
-CORE = ROOT / 'app/src/main/java/org/quranscan/reader/core'
+CORE = ROOT / 'app/src/main/java/com/awasigogera/quranscan/reader/core'
 SOURCE_SHA256 = '18c719bb3ba26d32ef457f40dad77cd28c4c5a34156833e26a8e5fcfdd246fb1'
 CORPUS_SHA256 = 'fa338471ce7cf0f08e57244458e143ceab555d1905d55e012d49da37cf541270'
 NOTICE_MARKER = b'# PLEASE DO NOT REMOVE'

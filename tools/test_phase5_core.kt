@@ -1,6 +1,6 @@
 // JVM-only check of actual VerseCandidates.kt in a non-Android environment.
 // Only syntactically synthetic tokens are used; no fabricated Quran text.
-package org.quranscan.reader.core
+package com.awasigogera.quranscan.reader.core
 
 data class VerseId(val surah: Int, val ayah: Int)
 

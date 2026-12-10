@@ -7,7 +7,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parent.parent
-base = root / 'app/src/main/java/org/quranscan/reader'
+base = root / 'app/src/main/java/com/awasigogera/quranscan/reader'
 
 def run(*args):
     subprocess.run(list(args), check=True, timeout=120)

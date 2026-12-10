@@ -1,6 +1,6 @@
 # Workstream 03 — Camera lifecycle and permission safety
 
-19 November 2026 · Android package `org.quranscan.reader` · branch `main`
+19 November 2026 · Android package `com.awasigogera.quranscan.reader` · branch `main`
 
 ## Audit
 

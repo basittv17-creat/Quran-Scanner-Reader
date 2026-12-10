@@ -7,8 +7,8 @@
 **مرحلہ 4 نامکمل ہے:** مکمل 6,236 آیات کی مستند فائل ابھی اس پیکیج میں نہیں؛ محفوظ امپورٹر موجود ہے لیکن دیتابیس خالی ہے۔ لہٰذا آیت کی تصدیق اور تلاوت ابھی بند ہیں۔
 
 **فائلیں:**
-- `app/src/main/java/org/quranscan/reader/ocr/OfflineArabicOcr.kt`: مکمل آف لائن انجن رابطہ، چار تک شناختی کوششیں، اعلیٰ OCR اعتماد پر جلد واپسی، ماڈل کی SHA-256 جانچ۔
-- `app/src/main/java/org/quranscan/reader/core/VerseCandidates.kt`: محتاط چار-لفظی match candidate، کم از کم 75% مسلسل لفظی مطابقت؛ خودکار تلاوت نہیں۔
+- `app/src/main/java/com/awasigogera/quranscan/reader/ocr/OfflineArabicOcr.kt`: مکمل آف لائن انجن رابطہ، چار تک شناختی کوششیں، اعلیٰ OCR اعتماد پر جلد واپسی، ماڈل کی SHA-256 جانچ۔
+- `app/src/main/java/com/awasigogera/quranscan/reader/core/VerseCandidates.kt`: محتاط چار-لفظی match candidate، کم از کم 75% مسلسل لفظی مطابقت؛ خودکار تلاوت نہیں۔
 - `app/src/main/assets/tessdata/ara.traineddata`: عربی ماڈل (تصدیق شدہ SHA-256)۔
 - `tools/test_phase5_core.kt`: Kotlin کے خالص matching logic کے 5 test checks۔
 - `tools/verify_phase5.py`: مقامی model/offline integrity checks۔

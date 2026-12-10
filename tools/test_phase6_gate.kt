@@ -1,4 +1,4 @@
-import org.quranscan.reader.core.CameraScanGate
+import com.awasigogera.quranscan.reader.core.CameraScanGate
 
 fun main() {
     val g = CameraScanGate(4_500)

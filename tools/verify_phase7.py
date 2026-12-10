@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parent.parent
 subprocess.run(['python3',str(root/'tools/verify_phase6.py')],check=True)
 subprocess.run(['python3',str(root/'tools/test_phase7_packaging.py')],check=True)
-base=root/'app/src/main/java/org/quranscan/reader'
+base=root/'app/src/main/java/com/awasigogera/quranscan/reader'
 jar=root/'tools/.phase7-audio-check.jar'
 try:
     r=subprocess.run(['kotlinc',str(base/'core/QuranVerseCounts.kt'),

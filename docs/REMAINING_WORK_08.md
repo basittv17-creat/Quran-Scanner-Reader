@@ -1,6 +1,6 @@
 # Remaining Work 08 — Recitation rights and word timing
 
-19 November 2026 · `main` · `org.quranscan.reader`
+19 November 2026 · `main` · `com.awasigogera.quranscan.reader`
 
 **Asset inclusion is BLOCKED.** Verified for redistribution and intake: 0 of 6,236 ayah MP3s and 0 of 6,236 matching human-reviewed timing files. No recording or timing payload was acquired or included. These counts describe accepted assets, independent of catalog coverage.
 

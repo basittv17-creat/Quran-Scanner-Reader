@@ -1,5 +1,5 @@
-import org.quranscan.reader.audio.*
-import org.quranscan.reader.core.QuranVerseCounts
+import com.awasigogera.quranscan.reader.audio.*
+import com.awasigogera.quranscan.reader.core.QuranVerseCounts
 
 fun expectReject(name: String, block: () -> Unit) {
     var rejected = false

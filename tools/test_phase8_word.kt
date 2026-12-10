@@ -1,4 +1,4 @@
-import org.quranscan.reader.audio.*
+import com.awasigogera.quranscan.reader.audio.*
 
 fun reject(name: String, block: () -> Unit) {
     val rejected = runCatching { block() }.isFailure

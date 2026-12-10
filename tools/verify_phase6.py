@@ -6,7 +6,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parent.parent
-src = root / 'app/src/main/java/org/quranscan/reader'
+src = root / 'app/src/main/java/com/awasigogera/quranscan/reader'
 manifest = root / 'app/src/main/AndroidManifest.xml'
 xml = ET.parse(manifest).getroot()
 permissions = [node.attrib.get('{http://schemas.android.com/apk/res/android}name', '')

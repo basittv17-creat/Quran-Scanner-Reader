@@ -1,6 +1,6 @@
 # Remaining Work 07 — Pakistani and Madani OCR benchmark readiness
 
-19 November 2026 · `main` · Android package `org.quranscan.reader`
+19 November 2026 · `main` · Android package `com.awasigogera.quranscan.reader`
 
 **Acquisition, real-image accuracy and confidence calibration are BLOCKED.**
 Intake accepted zero real images and zero independently reviewed labels. No real OCR score was run.

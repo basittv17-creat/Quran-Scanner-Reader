@@ -6,9 +6,9 @@ Audited main at `c4321b17f76676d9027818d4fe6efac90eb151af`, six commits ahead of
 
 | File | Change |
 | --- | --- |
-| `app/src/main/java/org/quranscan/reader/LiveScanActivity.kt` | Both in-memory capture and analyzer frame conversion call the same crop-or-full-image routine before rotation and resizing. |
-| `app/src/main/java/org/quranscan/reader/core/LiveScanRegion.kt` | Reject malformed direct selections and explicitly reject invalid viewport edge ordering. Resolve missing or unusable mapping to the full decoded bitmap. |
-| `app/src/test/java/org/quranscan/reader/LiveScanRegionTest.kt` | Test all quarter turns with wide analyzer and tall sampled JPEG inputs, offset viewports, uneven decode sizes, outward rounding, malformed bounds, and full-image fallback. Reversed user drags still produce ordered bounds. |
+| `app/src/main/java/com/awasigogera/quranscan/reader/LiveScanActivity.kt` | Both in-memory capture and analyzer frame conversion call the same crop-or-full-image routine before rotation and resizing. |
+| `app/src/main/java/com/awasigogera/quranscan/reader/core/LiveScanRegion.kt` | Reject malformed direct selections and explicitly reject invalid viewport edge ordering. Resolve missing or unusable mapping to the full decoded bitmap. |
+| `app/src/test/java/com/awasigogera/quranscan/reader/LiveScanRegionTest.kt` | Test all quarter turns with wide analyzer and tall sampled JPEG inputs, offset viewports, uneven decode sizes, outward rounding, malformed bounds, and full-image fallback. Reversed user drags still produce ordered bounds. |
 
 The opt-in full-image action uses the full decoded buffer. A selection spanning the preview uses the CameraX crop rectangle. The rear preview, analyzer, and optional still capture share one CameraX ViewPort within a UseCaseGroup. Each proxy provides its own source dimensions, crop rectangle, and rotation. The selection is inverse-rotated into that proxy's raw viewport and scaled to decoded bitmap dimensions with outward integer rounding. Preview plus analysis remains the fallback when the three-stream combination is unsupported. See [CameraX ViewPort](https://developer.android.com/reference/androidx/camera/core/ViewPort) and [CameraX configuration](https://developer.android.com/media/camera/camerax/configuration).
 

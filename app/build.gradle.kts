@@ -6,9 +6,9 @@ import java.security.MessageDigest
 
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
-    namespace = "org.quranscan.reader"
+    namespace = "com.awasigogera.quranscan.reader"
     compileSdk = 36
-    defaultConfig { applicationId = "org.quranscan.reader"; minSdk = 23; targetSdk = 36; versionCode = 11; versionName = "1.0.0" }
+    defaultConfig { applicationId = "com.awasigogera.quranscan.reader"; minSdk = 23; targetSdk = 36; versionCode = 12; versionName = "1.0.1" }
     // CI-only upload signing. Source validation never receives signing secrets.
     val uploadStore = System.getenv("ANDROID_UPLOAD_STORE")
     if (!uploadStore.isNullOrBlank()) {
