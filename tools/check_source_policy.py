@@ -75,52 +75,34 @@ def main():
         assert re.search(r'\b' + key + r'\s*=\s*"' + re.escape(app_id) + r'"', gradle), key
     for src in ('main', 'test'):
         java = root / 'app/src' / src / 'java'
-        for path in java.rglob('*.kt'):
+        files = list(java.rglob('*.kt'))
+        assert files, f'No Kotlin files in {java}'
+        for path in files:
             expected = '.'.join(path.parent.relative_to(java).parts)
             assert expected == app_id or expected.startswith(app_id + '.'), path
-            assert re.search(r'^package\s+' + re.escape(expected) + r'\s*    assert (root / 'docs/privacy-policy.html').read_bytes() == (source / 'assets/privacy-policy.html').read_bytes(), 'Privacy policies diverged'
-    assert re.search(r'targetSdk\s*=\s*36\b', (root / 'app/build.gradle.kts').read_text()), 'Expected Play target API 36'
-    for path in root.rglob('*.gradle.kts'):
-        if 'build' in path.parts or '.gradle' in path.parts:
-            continue
-        source = path.read_text()
-        for version in re.findall(r'(?:implementation|testImplementation)\("[^"\n]+:([^:"\n]+)"\)', source):
-            assert not any(x in version.lower() for x in ('+', 'latest', 'snapshot', '[', '(')), (path,version)
-    for path in (root/'.github/workflows').glob('*.y*ml'):
-        text = path.read_text()
-        for action in re.findall(r'^\s*(?:-\s*)?uses:\s*([^\s#]+)', text, re.MULTILINE):
-            assert re.fullmatch(r'[\w./-]+@[0-9a-f]{40}', action), (path, action)
-        package_tasks = re.findall(
-            r'\b(?:assemble\w*|bundle(?:Debug|Release)|package(?:Debug|Release))\b', text
-        )
-        if path.name == 'source-validation.yml':
-            assert not package_tasks, f'Source validation must never package APK/AAB: {path}'
-            assert ':app:compileDebugKotlin' in text, path
-            assert ':app:processDebugResources' in text, path
-            assert ':app:testDebugUnitTest' in text, path
-            assert ':app:lintDebug' in text, path
-            assert 'No APK/AAB artifacts found.' in text, path
-        elif path.name == 'android-package-artifacts.yml':
-            assert set(package_tasks) == {'assembleRelease', 'bundleRelease'}, (path, package_tasks)
-            assert 'Quran-Scanner-Reader-APK.zip' in text, path
-            assert 'Quran-Scanner-Reader-AAB.zip' in text, path
-            assert 'actions/upload-artifact@' in text, path
-            assert 'workflow_dispatch:' in text, path
-            assert 'SIGNED_APK_AND_AAB_VERIFIED' in text, path
-            assert "github.ref == 'refs/heads/main'" in text, path
-        else:
-            assert not package_tasks, f'Packaging is not allowed in this workflow: {path}'
-    tracked_packages = subprocess.check_output(
-        ['git', 'ls-files', '-z', '--', '*.apk', '*.aab'], cwd=root
-    )
-    assert not tracked_packages, 'No Android packages may be tracked'
-    print('PASS: offline manifest, backup exclusions, pinned dependencies and Actions, and source-only CI (NO APK/AAB)')
-
-
-if __name__ == '__main__':
-    main()
-, path.read_text(), re.M), path
+            assert re.search(r'^package\s+' + re.escape(expected) + r'\s*$', path.read_text(), re.M), path
     assert app_id in (root / 'docs/privacy-policy.html').read_text(), 'Privacy policy app ID mismatch'
+    manifest = ET.parse(source / 'AndroidManifest.xml').getroot()
+    for activity in manifest.findall('./application/activity'):
+        name = activity.get(ANDROID + 'name', '')
+        qualified = app_id + name if name.startswith('.') else name
+        assert qualified.startswith(app_id + '.'), qualified
+        relative = qualified.replace('.', '/') + '.kt'
+        assert (source / 'java' / relative).is_file(), qualified
+    # Check the entire tracked tree, including documentation, assets and helper scripts.
+    old_id = '.'.join(('org', 'quranscan', 'reader'))
+    old_path = old_id.replace('.', '/')
+    forbidden = (old_id.encode(), old_path.encode())
+    tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=root)
+    for raw in tracked.split(b'\0'):
+        if not raw:
+            continue
+        path = root / raw.decode('utf-8')
+        assert not any(marker in raw for marker in forbidden), f'Legacy package path: {path}'
+        if path.is_file():
+            content = path.read_bytes()
+            assert not any(marker in content for marker in forbidden), f'Legacy package reference: {path}'
+    print('PASS: package ID, Kotlin paths, manifest activities, privacy policy and full tracked-tree legacy package audit')
     assert (root / 'docs/privacy-policy.html').read_bytes() == (source / 'assets/privacy-policy.html').read_bytes(), 'Privacy policies diverged'
     assert re.search(r'targetSdk\s*=\s*36\b', (root / 'app/build.gradle.kts').read_text()), 'Expected Play target API 36'
     for path in root.rglob('*.gradle.kts'):

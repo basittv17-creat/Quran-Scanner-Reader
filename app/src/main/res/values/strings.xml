@@ -224,7 +224,7 @@
     <string name="scan_confirm_play">Confirm %1$s and play full ayah</string>
     <string name="scan_manual_lookup">Manual ayah search</string>
     <string name="scan_lookup_hint">Arabic words or 15:42</string>
-    <string name="scan_lookup_help">Enter Arabic words or a surah:ayah reference. Offline search stays on this phone. Online search sends only your typed text to Al Quran Cloud; Quran.com is an optional fallback.</string>
+    <string name="scan_lookup_help">Enter Arabic words or a surah:ayah reference. Offline search stays on this phone. Online search sends the text you choose to submit (including any prefilled OCR text) to Al Quran Cloud; Quran.com is an optional fallback.</string>
     <string name="scan_lookup_local">Search offline</string>
     <string name="scan_lookup_online">Search online</string>
     <string name="scan_lookup_empty">No result available. Try more Arabic words or online search.</string>
@@ -241,4 +241,5 @@
     <string name="scan_stage_local_empty">No reliable offline match. Try a clearer crop or manual search.</string>
     <string name="privacy_policy_title">Privacy Policy</string>
     <string name="privacy_policy_web">Open web policy</string>
+    <string name="privacy_policy_unavailable">Privacy policy could not be opened. You can read it on the project website.</string>
 </resources>

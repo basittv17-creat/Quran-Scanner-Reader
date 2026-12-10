@@ -563,7 +563,17 @@ class MainActivity : Activity() {
         action(getString(R.string.nav_back)) { menu() }
     }
     private fun showPrivacyPolicy() {
-        val content = assets.open("privacy-policy.html").bufferedReader().use { it.readText() }
+        val content = runCatching {
+            assets.open("privacy-policy.html").bufferedReader().use { it.readText() }
+        }.getOrNull()
+        if (content == null) {
+            android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.privacy_policy_title)
+                .setMessage(R.string.privacy_policy_unavailable)
+                .setPositiveButton(R.string.privacy_policy_web) { _, _ -> openPrivacyPolicyWeb() }
+                .setNegativeButton(android.R.string.cancel, null).show()
+            return
+        }
         val policyView = TextView(this).apply {
             val body = content.substringAfter("<main>").substringBefore("</main>")
             text = androidx.core.text.HtmlCompat.fromHtml(body, androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY)
@@ -576,8 +586,16 @@ class MainActivity : Activity() {
             .setView(scroll)
             .setPositiveButton(android.R.string.ok, null)
             .setNeutralButton(R.string.privacy_policy_web) { _, _ ->
-                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://basittv17-creat.github.io/Quran-Scanner-Reader/privacy-policy.html"))) }
+                openPrivacyPolicyWeb()
             }.show()
+    }
+
+    private fun openPrivacyPolicyWeb() {
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://basittv17-creat.github.io/Quran-Scanner-Reader/privacy-policy.html")))
+        }.onFailure {
+            android.widget.Toast.makeText(this, R.string.privacy_policy_unavailable, android.widget.Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun preview() {

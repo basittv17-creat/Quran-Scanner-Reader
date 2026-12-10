@@ -226,7 +226,7 @@
     <string name="scan_confirm_play">%1$s کی تصدیق کریں اور مکمل آیت سنیں</string>
     <string name="scan_manual_lookup">دستی آیت تلاش</string>
     <string name="scan_lookup_hint">عربی الفاظ یا 15:42</string>
-    <string name="scan_lookup_help">عربی الفاظ یا سورت:آیت لکھیں۔ آف لائن تلاش موبائل پر رہے گی۔ آن لائن تلاش صرف درج کردہ متن القرآن کلاؤڈ کو بھیجے گی۔ قرآن ڈاٹ کام متبادل ہے۔</string>
+    <string name="scan_lookup_help">عربی الفاظ یا سورت:آیت لکھیں۔ آف لائن تلاش موبائل پر رہے گی۔ آن لائن تلاش آپ کا منتخب کردہ متن (بشمول پہلے سے درج او سی آر متن) القرآن کلاؤڈ کو بھیجے گی۔ قرآن ڈاٹ کام متبادل ہے۔</string>
     <string name="scan_lookup_local">آف لائن تلاش</string>
     <string name="scan_lookup_online">آن لائن تلاش</string>
     <string name="scan_lookup_empty">نتیجہ دستیاب نہیں۔ مزید عربی الفاظ یا آن لائن تلاش آزمائیں۔</string>
@@ -243,4 +243,5 @@
     <string name="scan_stage_local_empty">قابلِ اعتماد آف لائن شناخت نہیں ہوئی۔ واضح تصویر یا دستی تلاش آزمائیں۔</string>
     <string name="privacy_policy_title">رازداری کی پالیسی</string>
     <string name="privacy_policy_web">ویب پالیسی کھولیں</string>
+    <string name="privacy_policy_unavailable">رازداری کی پالیسی نہیں کھل سکی۔ اسے پروجیکٹ کی ویب سائٹ پر پڑھ سکتے ہیں۔</string>
 </resources>
