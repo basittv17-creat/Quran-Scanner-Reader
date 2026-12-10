@@ -56,15 +56,6 @@ object FullRecitationDownload {
         handler.removeCallbacks(pump)
         phase = Phase.IDLE
     }
-    // Called when the existing cache is explicitly cleared, including from its worker.
-    fun cacheCleared(context: Context) {
-        prefs(context).edit().clear().apply()
-        handler.post {
-            generation++
-            handler.removeCallbacks(pump)
-            phase = Phase.IDLE
-        }
-    }
     fun repair(context: Context) {
         prefs(context).edit().putInt("next", 1).putLong("bytes", 0).apply()
         begin(context)

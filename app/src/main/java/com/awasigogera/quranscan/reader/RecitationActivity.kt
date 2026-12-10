@@ -94,7 +94,6 @@ class RecitationActivity : ComponentActivity() {
     private var selectionToken = 0
     private var onlineCheckToken = 0
     private var downloadRequest = 0
-    private var clearingDownloads = false
     private var fullScreenDialog: Dialog? = null
     private val playbackGate = RecitationPlaybackGate()
     private var recordingSelection: Pair<String, String>? = null
@@ -299,7 +298,6 @@ class RecitationActivity : ComponentActivity() {
         button(getString(R.string.recitation_previous_ayah)) { moveAyah(-1) }
         button(getString(R.string.recitation_next_ayah)) { moveAyah(1) }
         updateScanComparison(null)
-        button(getString(R.string.recitation_clear_downloads)) { confirmClearDownloads() }
         button(getString(R.string.nav_home)) { finish() }
         surahInput.doAfterTextChanged { invalidateEditedReference() }
         ayahInput.doAfterTextChanged { invalidateEditedReference() }
@@ -323,7 +321,7 @@ class RecitationActivity : ComponentActivity() {
         updateScanComparison(null)
     }
 
-    private fun managePacks(remove: Boolean) {
+    private fun managePacks() {
         clearPlaybackConfirmation()
         importBusy = true
         executor.execute {
@@ -332,7 +330,7 @@ class RecitationActivity : ComponentActivity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 importBusy = false
                 result.onSuccess { (all, selected) ->
-                    val options = if (remove) all.filter { it.id != selected } else all.filter { it.manifest != null }
+                    val options = all.filter { it.manifest != null }
                     if (options.isEmpty()) { status.setText(R.string.no_selectable_pack); return@onSuccess }
                     val labels = options.map { pack ->
                         val data = pack.manifest
@@ -342,20 +340,11 @@ class RecitationActivity : ComponentActivity() {
                             bidi.unicodeWrap(data.source))
                     }.toTypedArray()
                     val dialog = android.app.AlertDialog.Builder(this)
-                        .setTitle(if (remove) R.string.remove_audio_pack else R.string.choose_audio_pack)
+                        .setTitle(R.string.choose_audio_pack)
                         .setNegativeButton(android.R.string.cancel, null)
-                    if (remove) {
-                        dialog.setItems(labels) { _, index ->
-                            android.app.AlertDialog.Builder(this)
-                                .setMessage(getString(R.string.confirm_remove_pack, labels[index]))
-                                .setNegativeButton(android.R.string.cancel, null)
-                                .setPositiveButton(R.string.remove_pack) { _, _ -> changePack(options[index].id, true) }.show()
-                        }
-                    } else {
-                        dialog.setSingleChoiceItems(labels, options.indexOfFirst { it.id == selected }) { choice, index ->
-                            choice.dismiss()
-                            changePack(options[index].id, false)
-                        }
+                    dialog.setSingleChoiceItems(labels, options.indexOfFirst { it.id == selected }) { choice, index ->
+                        choice.dismiss()
+                        changePack(options[index].id)
                     }
                     dialog.show()
                 }.onFailure { status.setText(R.string.audio_pack_list_failed) }
@@ -363,19 +352,19 @@ class RecitationActivity : ComponentActivity() {
         }
     }
 
-    private fun changePack(id: String, remove: Boolean) {
+    private fun changePack(id: String) {
         clearPlaybackConfirmation()
         selectionToken++
         importBusy = true
         executor.execute {
             val result = runCatching {
-                if (remove) audioStore.removeInactivePack(id) else audioStore.selectPack(id)
+                audioStore.selectPack(id)
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 importBusy = false
                 result.onSuccess {
-                    loadSelection(notice = getString(if (remove) R.string.audio_pack_removed else R.string.audio_pack_selected))
+                    loadSelection(notice = getString(R.string.audio_pack_selected))
                 }.onFailure { status.setText(R.string.audio_pack_change_failed) }
             }
         }
@@ -457,7 +446,7 @@ class RecitationActivity : ComponentActivity() {
                     canonicalArabic = verse
                     confirmation.isEnabled = true
                     fullScreenButton.isEnabled = true
-                    saveAyahButton.isEnabled = !savedAudio && !clearingDownloads
+                    saveAyahButton.isEnabled = !savedAudio
                     timing = windows
                     recordingSelection = selection
                     installedPackButton.visibility = if (selection != null) View.VISIBLE else View.GONE
@@ -590,13 +579,13 @@ class RecitationActivity : ComponentActivity() {
     private fun showDownloadStatus(message: Int) {
         downloadStatus.setText(message)
         downloadStatus.visibility = View.VISIBLE
-        saveAyahButton.isEnabled = !clearingDownloads && canonicalArabic != null &&
+        saveAyahButton.isEnabled = canonicalArabic != null &&
             message != R.string.recitation_download_in_progress &&
             message != R.string.recitation_saved_offline
     }
 
     private fun saveCurrentAyahOffline() {
-        if (canonicalArabic == null || clearingDownloads) return
+        if (canonicalArabic == null) return
         val key = activeKey
         val selectedToken = selectionToken
         val request = ++downloadRequest
@@ -635,7 +624,6 @@ class RecitationActivity : ComponentActivity() {
                 }
                 // Fetch the complete ayah once, verify and persist it, then play the same file.
                 // A repeated tap joins the in-flight cache request instead of starting another stream.
-                if (clearingDownloads) return@runOnUiThread
                 val selectedToken = selectionToken
                 val download = ++downloadRequest
                 status.setText(R.string.recitation_download_in_progress)
@@ -659,31 +647,6 @@ class RecitationActivity : ComponentActivity() {
                 }
             }
         }
-    }
-
-    private fun confirmClearDownloads() {
-        clearPlaybackConfirmation()
-        android.app.AlertDialog.Builder(this)
-            .setMessage(R.string.recitation_clear_downloads_confirm)
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.recitation_clear_downloads) { _, _ ->
-                clearingDownloads = true
-                downloadRequest++
-                saveAyahButton.isEnabled = false
-                status.setText(R.string.recitation_clearing_downloads)
-                executor.execute {
-                    val cleared = runCatching { ayahAudioCache.clearAll() }.getOrDefault(false)
-                    runOnUiThread {
-                        if (!isFinishing && !isDestroyed) {
-                            clearingDownloads = false
-                            downloadStatus.visibility = View.GONE
-                            saveAyahButton.isEnabled = canonicalArabic != null
-                            status.setText(if (cleared) R.string.recitation_downloads_cleared
-                                else R.string.recitation_cache_failed)
-                        }
-                    }
-                }
-            }.show()
     }
 
     private fun playFull() {

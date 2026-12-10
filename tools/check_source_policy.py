@@ -153,6 +153,14 @@ def main():
         ['git', 'ls-files', '-z', '--', '*.apk', '*.aab'], cwd=root
     )
     assert not tracked_packages, 'No Android packages may be tracked'
+
+    # Protect user-downloaded data from accidental destructive UI actions.
+    recitation = source / 'java/com/awasigogera/quranscan/reader/RecitationActivity.kt'
+    cache = recitation.parent / 'audio/AyahAudioCache.kt'
+    store = recitation.parent / 'audio/OfflineAudioPackStore.kt'
+    assert 'confirmClearDownloads' not in recitation.read_text()
+    assert 'removeInactivePack' not in recitation.read_text() + store.read_text()
+    assert 'fun clearAll(' not in cache.read_text()
     print('PASS: offline manifest, backup exclusions, pinned dependencies and Actions, and source-only CI (NO APK/AAB)')
 
 

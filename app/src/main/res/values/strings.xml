@@ -10,11 +10,8 @@
     <string name="mode_selected_word">Selected word</string>
     <string name="current_recitation_mode">Recitation mode %1$s</string>
     <string name="choose_audio_pack">Select reciter or saved audio pack</string>
-    <string name="remove_audio_pack">Remove inactive audio pack</string>
-    <string name="no_selectable_pack">No eligible audio pack is available. Select another pack before removing this one.</string>
+    <string name="no_selectable_pack">No eligible audio pack is available.</string>
     <string name="corrupt_audio_pack">Incomplete or damaged audio pack</string>
-    <string name="confirm_remove_pack">Remove this local audio pack?\n%1$s</string>
-    <string name="remove_pack">Remove</string>
     <string name="import_busy">Import and validation are in progress. Recitation and ayah selection resume after import.</string>
     <string name="live_crop_hint">Camera preview. Activate to focus at the center. Drag to crop or use the full camera image button.</string>
     <string name="live_crop_reset">Reset scan area</string>
@@ -57,7 +54,7 @@
     <string name="settings_paused">Paused</string>
     <string name="settings_enabled">Enabled</string>
     <string name="settings_recitation">Recitation and saved audio</string>
-    <string name="settings_storage">Available internal storage is %1$d MiB. Recitation audio is saved in private app storage one ayah at a time. Use Clear saved recitations in the reader to free space.</string>
+    <string name="settings_storage">Available internal storage is %1$d MiB. Saved recitations and downloaded models are retained in private app storage. Cancelling a download does not erase completed files.</string>
     <string name="reader_privacy">Photos stay local; optional online search sends short text to Al Quran Cloud. Recitation audio is saved in private app storage. Cloud backup is disabled.</string>
     <string name="settings_model">Bundled Arabic OCR model is tessdata_fast (ara.traineddata), licensed under Apache 2.0.</string>
     <string name="nav_back">Back</string>
@@ -152,7 +149,6 @@
     <string name="audio_pack_list_failed">Could not read the local audio packs.</string>
     <string name="audio_pack_change_failed">Could not apply the audio pack change.</string>
     <string name="audio_pack_label">%1$s · %2$s\n%3$s</string>
-    <string name="audio_pack_removed">Audio pack removed.</string>
     <string name="audio_pack_selected">Audio pack selected.</string>
     <string name="recitation_no_recording_for_verse">%1$d:%2$d — %3$s streams on first play and is saved for offline use.</string>
     <string name="recitation_no_matching_timings">%1$s: Ayah audio is installed. Validated timings for this exact audio and text are unavailable.</string>
@@ -196,10 +192,6 @@
     <string name="recitation_saved_offline">Recitation saved. This ayah can now play offline.</string>
     <string name="recitation_cache_failed">Recitation may play online, but could not be saved. Check your connection and try again.</string>
     <string name="recitation_stream_failed">Could not play this recitation. First play needs an internet connection; saved ayat work offline.</string>
-    <string name="recitation_clear_downloads">Clear saved recitations</string>
-    <string name="recitation_clear_downloads_confirm">Delete all saved ayah audio from this device? The next play will need internet again.</string>
-    <string name="recitation_clearing_downloads">Removing saved recitations…</string>
-    <string name="recitation_downloads_cleared">Saved recitations cleared.</string>
     <string name="scan_single_word_note">A single word can occur in many ayat. Choose a candidate or scan a longer phrase to narrow the match.</string>
     <string name="online_check_pending">The local Quran remains available; an optional online text check runs for the selected ayah.</string>
     <string name="online_checking">Checking this ayah against the online Quran text…</string>

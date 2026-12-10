@@ -32,7 +32,6 @@ class OfflineAudioPackStore(private val context: Context) {
             AudioPackArchive.verify(folder, manifest)
         }
     }
-    fun removeInactivePack(id: String) = catalog.removeInactive(id)
 
     fun installedManifest(): AudioPackManifest? = runCatching { manifestAt(active) }.getOrNull()
 

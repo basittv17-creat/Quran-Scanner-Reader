@@ -45,35 +45,22 @@ class AyahAudioCache(context: Context, private val reciter: OnlineReciter = Onli
 
     fun downloadIfNeeded(key: AudioVerseKey, onComplete: (File?) -> Unit) {
         val number = AyahAudioAddress.cacheStem(key, reciter)
-        val generation = synchronized(ioLock) {
-            val request = number to cacheGeneration
-            pending[request]?.let { it.add(onComplete); return }
-            pending[request] = mutableListOf(onComplete)
-            cacheGeneration
+        synchronized(ioLock) {
+            pending[number]?.let { it.add(onComplete); return }
+            pending[number] = mutableListOf(onComplete)
         }
         downloads.execute {
-            val result = runCatching { downloadLocked(key, number, generation) }.getOrNull()
-            val callbacks = synchronized(ioLock) { pending.remove(number to generation).orEmpty().toList() }
+            val result = runCatching { downloadLocked(key, number) }.getOrNull()
+            val callbacks = synchronized(ioLock) { pending.remove(number).orEmpty().toList() }
             mainHandler.post {
-                val published = synchronized(ioLock) { result?.takeIf { generation == cacheGeneration && it.isFile } }
+                val published = synchronized(ioLock) { result?.takeIf { it.isFile } }
                 callbacks.forEach { callback -> runCatching { callback(published) } }
             }
         }
     }
 
-    fun clearAll(): Boolean = synchronized(ioLock) {
-        cacheGeneration++
-        FullRecitationDownload.cacheCleared(app)
-        if (!root.exists()) return@synchronized true
-        val children = root.listFiles() ?: return@synchronized false
-        var success = true
-        children.forEach { if (it.isFile && !it.name.endsWith(".part") && !it.delete()) success = false }
-        success
-    }
-
-    private fun downloadLocked(key: AudioVerseKey, number: String, generation: Long): File {
+    private fun downloadLocked(key: AudioVerseKey, number: String): File {
         synchronized(ioLock) {
-            check(generation == cacheGeneration) { "Cache cleared" }
             cachedFile(key)?.let { return it }
         }
         if (!root.isDirectory && !root.mkdirs()) throw IOException("Cannot create private recitation cache")
@@ -129,7 +116,6 @@ class AyahAudioCache(context: Context, private val reciter: OnlineReciter = Onli
                 output.fd.sync()
             }
             synchronized(ioLock) {
-                check(generation == cacheGeneration) { "Cache cleared during download" }
                 audio.delete()
                 digestFile.delete()
                 if (!part.renameTo(audio)) throw IOException("Cannot save recitation audio")
@@ -178,8 +164,7 @@ class AyahAudioCache(context: Context, private val reciter: OnlineReciter = Onli
         private const val READ_TIMEOUT_MS = 20_000
         private val SHA_PATTERN = Regex("[a-fA-F0-9]{64}")
         private val ioLock = Any()
-        private var cacheGeneration = 0L
-        private val pending = mutableMapOf<Pair<String, Long>, MutableList<(File?) -> Unit>>()
+        private val pending = mutableMapOf<String, MutableList<(File?) -> Unit>>()
         private val mainHandler = Handler(Looper.getMainLooper())
         private val downloads = Executors.newSingleThreadExecutor { task ->
             Thread(task, "QuranAyahAudioCache").apply { isDaemon = true }

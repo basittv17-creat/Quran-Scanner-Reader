@@ -55,7 +55,7 @@ class AudioPackCatalog(private val root: File) {
         result
     }
     fun requireCapacity() = synchronized(lock) {
-        require(directories().size < MAX_PACKS) { "Eight audio packs already stored. Remove an inactive pack first." }
+        require(directories().size < MAX_PACKS) { "Eight audio packs already stored. Existing packs are retained." }
     }
     fun publishValidated(stage: File): String = synchronized(lock) {
         requireCapacity()
