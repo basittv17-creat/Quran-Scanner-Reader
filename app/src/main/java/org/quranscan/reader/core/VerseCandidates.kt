@@ -13,7 +13,8 @@ object VerseCandidates {
     )
 
     private val marks = Regex("[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]")
-    private val nonArabic = Regex("[^\\p{IsArabic} \\t]|[ٹڈڑںھہۂےگپچژڤ]")
+    private val nonArabic = Regex("[^\\p{IsArabic} \\t]")
+    private val urduOnly = Regex("[ٹڈڑںھہۂےگپچژڤ]")
     private val whitespace = Regex("\\s+")
     private val arabicWord = Regex("[\\p{IsArabic}&&\\p{L}]+")
 
@@ -28,7 +29,10 @@ object VerseCandidates {
     fun suggest(rawOcr: String, corpus: Map<VerseId, String>, limit: Int = 8): List<Suggestion> {
         if (rawOcr.length !in 1..20001 || corpus.size != 6236) return emptyList()
         // Keep boundaries between scripts, punctuation and lines so separate snippets cannot join.
-        val runs = normalize(rawOcr).replace(nonArabic, "|").split('|').asSequence()
+        val withoutUrduWords = arabicWord.replace(Normalizer.normalize(rawOcr, Normalizer.Form.NFKC)) { word ->
+            if (urduOnly.containsMatchIn(word.value)) "|" else word.value
+        }
+        val runs = normalize(withoutUrduWords).replace(nonArabic, "|").split('|').asSequence()
             .map { piece -> arabicWord.findAll(piece).map { it.value }.toList() }
             .filter { it.isNotEmpty() }
             .take(128)

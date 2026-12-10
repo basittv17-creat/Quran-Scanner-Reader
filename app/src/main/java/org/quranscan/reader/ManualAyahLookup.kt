@@ -13,10 +13,11 @@ import org.quranscan.reader.core.VerseId
 
 /** User-entered search only; no automatic sharing of the camera or OCR text. */
 internal object ManualAyahLookup {
-    fun show(activity: Activity) {
+    fun show(activity: Activity, suggestedText: String = "") {
         val input = EditText(activity).apply {
             setSingleLine(true)
             hint = activity.getString(R.string.scan_lookup_hint)
+            setText(suggestedText.take(200))
         }
         AlertDialog.Builder(activity)
             .setTitle(R.string.scan_manual_lookup)

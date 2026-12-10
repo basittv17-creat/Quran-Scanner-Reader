@@ -446,7 +446,7 @@ class MainActivity : Activity() {
                             }
                         }
                     }
-                    action(getString(R.string.scan_manual_lookup)) { ManualAyahLookup.show(this) }
+                    action(getString(R.string.scan_manual_lookup)) { ManualAyahLookup.show(this, scannedText) }
                     label(resources.getQuantityString(R.plurals.scan_processing_summary, ocr.variantsChecked,
                         ocr.variantsChecked, ocr.elapsedMs), 12)
                     ocr.quality.guidance(this)?.let { label(it, 13) }

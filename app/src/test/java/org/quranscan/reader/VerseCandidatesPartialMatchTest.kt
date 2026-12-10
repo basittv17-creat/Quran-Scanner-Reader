@@ -75,6 +75,14 @@ class VerseCandidatesPartialMatchTest {
         assertFalse(result.any { it.id == target && it.wordCount >= 2 })
     }
 
+    @Test fun urduWordIsNotSplitIntoFalseArabicFragments() {
+        val data = corpus()
+        val target = VerseId(5, 6)
+        val result = VerseCandidates.suggest("نورپھر رحمة", data)
+        assertTrue(result.any { it.id == target && it.wordCount == 1 })
+        assertFalse(result.any { it.id == target && it.wordCount >= 2 })
+    }
+
     @Test fun incompleteCorpusStillFailsClosed() {
         val corpus = corpus()
         corpus.remove(first)

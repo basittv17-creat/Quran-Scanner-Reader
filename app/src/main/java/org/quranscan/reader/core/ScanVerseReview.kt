@@ -20,11 +20,17 @@ internal object ScanVerseReview {
         val supplementalExact = extra.mapNotNull {
             (matcher.match(it) as? RecognitionResult.VerifiedCandidate)?.match
         }
+        val alternateFull = noisyLines.asSequence().filter { it.isNotBlank() && it != primary && it != sparse }
+            .distinct().take(12).flatMap { reading ->
+                val direct = (matcher.match(reading) as? RecognitionResult.VerifiedCandidate)?.match
+                (listOfNotNull(direct?.let { VerseCandidates.Suggestion(it.id, it.canonicalArabic, 1f) }) +
+                    QuranPageVerseMatcher.find(reading, corpus).matches).asSequence()
+            }.toList()
         val fullMatches = (
             exact.map { VerseCandidates.Suggestion(it.id, it.canonicalArabic, 1f) } +
                 page?.matches.orEmpty() +
                 supplementalExact.map { VerseCandidates.Suggestion(it.id, it.canonicalArabic, 1f) } +
-                extra.flatMap { QuranPageVerseMatcher.find(it, corpus).matches }
+                extra.flatMap { QuranPageVerseMatcher.find(it, corpus).matches } + alternateFull
             ).distinctBy { it.id }
         if (fullMatches.isNotEmpty()) {
             val auto = (exact.singleOrNull()?.id ?: page?.autoPlayable?.id)
@@ -33,7 +39,6 @@ internal object ScanVerseReview {
         }
         val readings = (listOf(primary, sparse) + extra + noisyLines.take(12)).distinct()
         val references = PrintedVerseReference.find(readings, corpus)
-        val lineFull = noisyLines.take(12).flatMap { QuranPageVerseMatcher.find(it, corpus).matches }
         val near = VerseCandidates.suggestNoisyLine(readings, corpus)
         val reviews = readings
             .filter { it.isNotBlank() }
@@ -42,7 +47,7 @@ internal object ScanVerseReview {
                 .thenByDescending { it.tokenCoverage }.thenBy { it.id.surah }.thenBy { it.id.ayah })
             .distinctBy { it.id }
             .take(8)
-        return Result((lineFull + references + listOfNotNull(near) + reviews)
+        return Result((references + listOfNotNull(near) + reviews)
             .distinctBy { it.id }.take(8), null)
     }
 }

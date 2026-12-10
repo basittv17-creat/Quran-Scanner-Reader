@@ -643,7 +643,7 @@ class LiveScanActivity : ComponentActivity() {
                 }
                 reviewContainer.addView(Button(this).apply {
                     setText(R.string.scan_manual_lookup)
-                    setOnClickListener { ManualAyahLookup.show(this@LiveScanActivity) }
+                    setOnClickListener { ManualAyahLookup.show(this@LiveScanActivity, scan.previewText) }
                 }, LinearLayout.LayoutParams(-1, -2))
                 val result = scan.previewText.trim()
                 rawOutput.text = result.take(1800)

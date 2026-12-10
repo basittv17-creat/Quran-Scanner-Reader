@@ -32,6 +32,12 @@ class ScanVerseReviewTest {
         assertNull(result.autoVerse)
     }
 
+    @Test fun conflictingAlternativeOcrPreventsAutoplay() {
+        val result = ScanVerseReview.evaluate(textA, "", emptyList(), listOf(textB), corpus)
+        assertEquals(setOf(first, second), result.candidates.map { it.id }.toSet())
+        assertNull(result.autoVerse)
+    }
+
     @Test fun supplementaryExactCanBeReviewedButCannotAutoplay() {
         val result = ScanVerseReview.evaluate("", "", listOf(textA), emptyList(), corpus)
         assertEquals(first, result.candidates.single().id)

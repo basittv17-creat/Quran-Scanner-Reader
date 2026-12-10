@@ -633,9 +633,30 @@ class RecitationActivity : ComponentActivity() {
                         return@runOnUiThread
                     }
                 }
-                status.setText(R.string.recitation_streaming_saving)
-                player.playUrl(ayahAudioCache.audioUrl(key))
-                saveCurrentAyahOffline()
+                // Fetch the complete ayah once, verify and persist it, then play the same file.
+                // A repeated tap joins the in-flight cache request instead of starting another stream.
+                if (clearingDownloads) return@runOnUiThread
+                val selectedToken = selectionToken
+                val download = ++downloadRequest
+                status.setText(R.string.recitation_download_in_progress)
+                showDownloadStatus(R.string.recitation_download_in_progress)
+                ayahAudioCache.downloadIfNeeded(key) { saved ->
+                    if (isFinishing || isDestroyed || activeKey != key || selectedToken != selectionToken) return@downloadIfNeeded
+                    if (download == downloadRequest) {
+                        showDownloadStatus(if (saved != null) R.string.recitation_saved_offline
+                            else R.string.recitation_offline_save_failed)
+                    }
+                    if (!playbackGate.accepts(request) || importBusy) return@downloadIfNeeded
+                    if (saved == null) {
+                        status.setText(R.string.recitation_offline_save_failed)
+                    } else {
+                        val started = runCatching {
+                            FileInputStream(saved).use { player.play(it.fd, slowPlayback = false) }
+                        }.isSuccess
+                        status.setText(if (started) R.string.recitation_playing_offline
+                            else R.string.recitation_offline_save_failed)
+                    }
+                }
             }
         }
     }
