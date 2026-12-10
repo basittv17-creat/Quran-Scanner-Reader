@@ -35,7 +35,20 @@ jobs:
         run: |
           test -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "Android SDK: ${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          sdk_root="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [[ ! -f "$sdk_root/platforms/android-36/android.jar" || ! -x "$sdk_root/build-tools/36.0.0/aapt" ]]; then
+            sdkmanager_bin="$(command -v sdkmanager || true)"
+            if [[ -z "$sdkmanager_bin" ]]; then
+              sdkmanager_bin="$(find "$sdk_root/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
+            fi
+            if [[ -z "$sdkmanager_bin" ]]; then
+              echo "::error::Android command-line tools not found in $sdk_root"
+              exit 1
+            fi
+            "$sdkmanager_bin" --sdk_root="$sdk_root" "platforms;android-36" "build-tools;36.0.0"
+          fi
+          test -f "$sdk_root/platforms/android-36/android.jar"
+          test -x "$sdk_root/build-tools/36.0.0/aapt"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
