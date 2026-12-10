@@ -90,11 +90,13 @@ def main():
             assert ':app:lintDebug' in text, path
             assert 'No APK/AAB artifacts found.' in text, path
         elif path.name == 'android-package-artifacts.yml':
-            assert set(package_tasks) == {'assembleDebug', 'bundleRelease'}, (path, package_tasks)
+            assert set(package_tasks) == {'assembleRelease', 'bundleRelease'}, (path, package_tasks)
             assert 'Quran-Scanner-Reader-APK.zip' in text, path
             assert 'Quran-Scanner-Reader-AAB.zip' in text, path
             assert 'actions/upload-artifact@' in text, path
             assert 'workflow_dispatch:' in text, path
+            assert 'SIGNED_APK_AND_AAB_VERIFIED' in text, path
+            assert "github.ref == 'refs/heads/main'" in text, path
         else:
             assert not package_tasks, f'Packaging is not allowed in this workflow: {path}'
     tracked_packages = subprocess.check_output(

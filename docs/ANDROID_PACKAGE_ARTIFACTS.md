@@ -1,22 +1,16 @@
 # Android package artifacts
 
-The repository keeps `.github/workflows/source-validation.yml` source-only. A separate workflow, `.github/workflows/android-package-artifacts.yml`, creates the two requested ZIP files without changing the source-validation job.
+The source-validation workflow remains source-only and receives no signing secrets. The separate packaging workflow runs on main pushes or manual dispatch on main.
 
-## Outputs
+## Release outputs
 
-Each successful packaging run uploads two independent GitHub Actions artifacts:
+- Quran-Scanner-Reader-APK-ZIP: Quran-Scanner-Reader-release-signed.apk
+- Quran-Scanner-Reader-AAB-ZIP: Quran-Scanner-Reader-release-signed.aab
 
-- `Quran-Scanner-Reader-APK-ZIP` — contains `Quran-Scanner-Reader-debug.apk`, build metadata and a SHA-256 checksum.
-- `Quran-Scanner-Reader-AAB-ZIP` — contains `Quran-Scanner-Reader-release-unsigned.aab`, build metadata and a SHA-256 checksum.
+Both outputs must be signed using the existing owner upload keystore and must pass signature verification against the supplied SHA-256 certificate fingerprint before artifact upload. Missing or invalid secrets fail the build; there is no debug or unsigned fallback. The PKCS12 file is decoded in RUNNER_TEMP with restricted permissions and deleted after building. Gradle caching is disabled in the signing workflow. No key or passwords are committed.
 
-The APK is the Android debug variant, automatically signed with the Gradle debug key, and is suitable for testing/direct installation. It is not a production-signed APK.
+Required repository Actions Secrets: STORE_FILE_BASE64, STORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.
 
-The AAB is the release variant. No release signing configuration or private upload keystore is present in this repository, so the AAB is unsigned and must be signed with the owner's private upload key before it can be uploaded to Google Play. Do not commit keystore files or passwords to the repository.
+Artifacts are separate ZIPs containing build metadata and SHA-256 file checksums, retained 30 days. The workflow does not publish to Google Play. Play acceptance requires matching the registered upload certificate and all other current release requirements. A previously debug-signed installation may require uninstalling before installing the release APK; uninstalling removes local app data and cached audio.
 
-## Triggers and download
-
-The packaging workflow runs when code is pushed to `main` or a `build-artifacts/**` branch. It can also be started manually with **Actions → Android APK and AAB ZIP artifacts → Run workflow**.
-
-After the run completes successfully, open that run's **Artifacts** section and download the APK ZIP and AAB ZIP separately. Artifacts are retained for 30 days.
-
-The workflow builds only the requested debug APK and release AAB variants, packages them into separate ZIP files, and uploads those ZIP files. It does not create a GitHub Release, publish to Google Play, deploy, or sign a production release.
+Do not upload private keys or Base64 files to GitHub source or chat.

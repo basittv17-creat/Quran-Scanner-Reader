@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - "build-artifacts/**"
   workflow_dispatch:
 
 permissions:
@@ -17,6 +16,7 @@ concurrency:
 jobs:
   build-and-package:
     name: Build APK and AAB as separate ZIP artifacts
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -40,9 +40,49 @@ jobs:
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: '8.10.2'
+          cache-disabled: true
 
-      - name: Build debug APK and release AAB
-        run: gradle --no-daemon --stacktrace :app:assembleDebug :app:bundleRelease
+      - name: Build signed release APK and AAB
+        env:
+          STORE_FILE_BASE64: ${{ secrets.STORE_FILE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          for name in STORE_FILE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then echo "Missing required signing secret: $name"; exit 1; fi
+          done
+          export ANDROID_UPLOAD_STORE="$RUNNER_TEMP/quran-upload.keystore"
+          trap 'rm -f -- "$ANDROID_UPLOAD_STORE"' EXIT
+          printf "%s" "$STORE_FILE_BASE64" | base64 --decode > "$ANDROID_UPLOAD_STORE"
+          unset STORE_FILE_BASE64
+          test -s "$ANDROID_UPLOAD_STORE"
+          gradle --no-daemon :app:assembleRelease :app:bundleRelease
+
+      - name: Verify APK and AAB signatures against approved upload certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="f8151d6305f29467b2ebd4f76fdf7fb22e2292d3dba67c1f8adeb5dd7dc76629"
+          apk=app/build/outputs/apk/release/app-release.apk
+          aab=app/build/outputs/bundle/release/app-release.aab
+          test -s "$apk" && test -s "$aab"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          "$apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/quran-apk-cert.txt"
+          grep -Fi "Signer #1 certificate SHA-256 digest: $expected" "$RUNNER_TEMP/quran-apk-cert.txt"
+          LC_ALL=C jarsigner -J-Duser.language=en -verify "$aab" > "$RUNNER_TEMP/quran-aab-verify.txt"
+          grep -Fx "jar verified." "$RUNNER_TEMP/quran-aab-verify.txt"
+          LC_ALL=C keytool -J-Duser.language=en -printcert -jarfile "$aab" > "$RUNNER_TEMP/quran-aab-cert.txt"
+          actual="$(awk '/SHA256:/{print $2; exit}' "$RUNNER_TEMP/quran-aab-cert.txt" | tr -d ":" | tr "A-F" "a-f")"
+          test "$actual" = "$expected"
+          echo "SIGNED_APK_AND_AAB_VERIFIED"
+
+      - name: Remove temporary upload keystore
+        if: always()
+        run: rm -f -- "$RUNNER_TEMP/quran-upload.keystore"
 
       - name: Create two independent ZIP files with SHA-256 checksums
         env:
@@ -56,10 +96,10 @@ jobs:
           import zipfile
           import os
 
-          apk_files = sorted(Path("app/build/outputs/apk/debug").glob("*.apk"))
+          apk_files = sorted(Path("app/build/outputs/apk/release").glob("*.apk"))
           aab_files = sorted(Path("app/build/outputs/bundle/release").glob("*.aab"))
           if len(apk_files) != 1:
-              raise SystemExit(f"Expected exactly one debug APK, found {len(apk_files)}")
+              raise SystemExit(f"Expected exactly one release APK, found {len(apk_files)}")
           if len(aab_files) != 1:
               raise SystemExit(f"Expected exactly one release AAB, found {len(aab_files)}")
 
@@ -91,14 +131,14 @@ jobs:
           package(
               apk_files[0],
               Path("dist/Quran-Scanner-Reader-APK.zip"),
-              "Quran-Scanner-Reader-debug.apk",
-              "This is a debug-signed APK for testing and direct installation. It is not a production-signed release."
+              "Quran-Scanner-Reader-release-signed.apk",
+              "Release APK signed with the verified owner upload key."
           )
           package(
               aab_files[0],
               Path("dist/Quran-Scanner-Reader-AAB.zip"),
-              "Quran-Scanner-Reader-release-unsigned.aab",
-              "This is an unsigned release AAB because no release signing configuration/keystore is present in the repository. Sign it with the owner's private upload key before Google Play upload."
+              "Quran-Scanner-Reader-release-signed.aab",
+              "Release AAB signed with the verified owner upload key. Google Play acceptance still depends on the registered upload certificate and release requirements."
           )
           PY
 

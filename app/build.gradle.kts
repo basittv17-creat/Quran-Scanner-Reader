@@ -8,7 +8,19 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
     namespace = "org.quranscan.reader"
     compileSdk = 35
-    defaultConfig { applicationId = "org.quranscan.reader"; minSdk = 23; targetSdk = 35; versionCode = 9; versionName = "0.9.0-dev" }
+    defaultConfig { applicationId = "org.quranscan.reader"; minSdk = 23; targetSdk = 35; versionCode = 10; versionName = "0.9.1" }
+    // CI-only upload signing. Source validation never receives signing secrets.
+    val uploadStore = System.getenv("ANDROID_UPLOAD_STORE")
+    if (!uploadStore.isNullOrBlank()) {
+        val uploadSigning = signingConfigs.create("upload") {
+            storeFile = file(uploadStore)
+            storeType = "PKCS12"
+            storePassword = requireNotNull(System.getenv("STORE_PASSWORD"))
+            keyAlias = requireNotNull(System.getenv("KEY_ALIAS"))
+            keyPassword = requireNotNull(System.getenv("KEY_PASSWORD"))
+        }
+        buildTypes.getByName("release").signingConfig = uploadSigning
+    }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
 }
