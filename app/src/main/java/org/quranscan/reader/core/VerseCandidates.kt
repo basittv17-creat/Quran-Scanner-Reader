@@ -29,7 +29,7 @@ object VerseCandidates {
     fun suggest(rawOcr: String, corpus: Map<VerseId, String>, limit: Int = 8): List<Suggestion> {
         if (rawOcr.length !in 1..20001 || corpus.size != 6236) return emptyList()
         // Keep boundaries between scripts, punctuation and lines so separate snippets cannot join.
-        val withoutUrduWords = arabicWord.replace(Normalizer.normalize(rawOcr, Normalizer.Form.NFKC)) { word ->
+        val withoutUrduWords = arabicWord.replace(Normalizer.normalize(rawOcr, Normalizer.Form.NFKC).replace(marks, "")) { word ->
             if (urduOnly.containsMatchIn(word.value)) "|" else word.value
         }
         val runs = normalize(withoutUrduWords).replace(nonArabic, "|").split('|').asSequence()

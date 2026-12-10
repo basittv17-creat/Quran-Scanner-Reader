@@ -2,6 +2,7 @@
 """Phase 8 source checks. Intentionally NOT an Android build or Quran recitation QA."""
 from pathlib import Path
 import hashlib
+import re
 import subprocess
 import xml.etree.ElementTree as ET
 
@@ -41,7 +42,9 @@ recitation_source = (base / 'RecitationActivity.kt').read_text()
 assert 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' in audio_address
 assert 'filesDir, "quran_recitation_cache"' in audio_cache
 assert 'HttpsURLConnection' in audio_cache and 'sha256' in audio_cache
-assert 'player.playUrl(ayahAudioCache.audioUrl(key))' in recitation_source
+assert 'ayahAudioCache.cachedFile(key)' in recitation_source
+assert 'FileInputStream(saved).use { player.play(it.fd, slowPlayback = false) }' in recitation_source
+assert 'player.playUrl(ayahAudioCache.audioUrl(key))' not in recitation_source
 assert 'ayahAudioCache.downloadIfNeeded(key)' in recitation_source
 assert 'INTERNET' not in (base / 'LiveScanActivity.kt').read_text()
 assert 'AyahAudioAddress.isApprovedUrl(url)' in player_source
@@ -56,6 +59,9 @@ assert all(t in (base / 'RecitationActivity.kt').read_text() for t in [
 assert all(t in (base / 'audio/OfflineWordTimingStore.kt').read_text() for t in [
     'ZipInputStream', 'PackActivation.activate(root, stage)', 'verseDigest', 'audio.entries', 'SHA-256' if False else 'sha256'])
 assert 'WordHighlightText' in (base / 'audio/WordHighlightText.kt').read_text()
-assert 'versionName = "0.9.0-dev"' in (root / 'app/build.gradle.kts').read_text()
+gradle_source = (root / 'app/build.gradle.kts').read_text()
+version_code = re.search(r'versionCode\s*=\s*(\d+)', gradle_source)
+assert version_code and int(version_code.group(1)) >= 10
+assert re.search(r'versionName\s*=\s*"\d+\.\d+\.\d+"', gradle_source)
 print('PASS: Phase 8 source checks, private audio cache and audio-only internet permission')
 print('NOT RUN: Android Studio build, mobile OCR, reciter listening review, timing accuracy or device QA')
