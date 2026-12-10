@@ -7,6 +7,7 @@ import android.net.Uri
 import android.widget.EditText
 import org.quranscan.reader.core.OfflineCorpus
 import org.quranscan.reader.core.PrintedVerseReference
+import org.quranscan.reader.core.QuranOnlineSearch
 import org.quranscan.reader.core.VerseCandidates
 import org.quranscan.reader.core.VerseId
 
@@ -23,26 +24,23 @@ internal object ManualAyahLookup {
             .setView(input)
             .setPositiveButton(R.string.scan_lookup_local) { _, _ ->
                 val query = input.text.toString().trim().take(200)
-                if (query.isNotBlank()) local(activity, query)
+                if (query.isNotBlank()) search(activity, query, false)
             }
             .setNeutralButton(R.string.scan_lookup_online) { _, _ ->
                 val query = input.text.toString().trim().take(200)
-                val reference = PrintedVerseReference.parse(query)
-                val url = if (reference != null) Uri.parse("https://quran.com/" + reference.surah + "/" + reference.ayah)
-                    else Uri.parse("https://quran.com/search").buildUpon().appendQueryParameter("query", query).build()
-                if (query.isNotBlank()) runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, url)) }
-                    .onFailure { android.widget.Toast.makeText(activity, R.string.scan_lookup_empty, android.widget.Toast.LENGTH_LONG).show() }
+                if (query.isNotBlank()) search(activity, query, true)
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
-    private fun local(activity: Activity, query: String) {
+    private fun search(activity: Activity, query: String, online: Boolean) {
         Thread {
             val results = runCatching {
                 val corpus = OfflineCorpus(activity.applicationContext).asMap()
                 val id = PrintedVerseReference.parse(query)
-                if (id != null) listOfNotNull(corpus[id]?.let { VerseCandidates.Suggestion(id, it, 1f) })
+                if (online) QuranOnlineSearch.find(query, corpus)
+                else if (id != null) listOfNotNull(corpus[id]?.let { VerseCandidates.Suggestion(id, it, 1f) })
                 else VerseCandidates.suggest(query, corpus)
             }.getOrDefault(emptyList())
             activity.runOnUiThread {
@@ -50,6 +48,7 @@ internal object ManualAyahLookup {
                 if (results.isEmpty()) {
                     AlertDialog.Builder(activity).setMessage(R.string.scan_lookup_empty)
                         .setPositiveButton(R.string.scan_manual_lookup) { _, _ -> show(activity) }
+                        .setNeutralButton(R.string.scan_lookup_website) { _, _ -> website(activity, query) }
                         .setNegativeButton(android.R.string.cancel, null).show()
                 } else {
                     val labels = results.map { it.id.surah.toString() + ":" + it.id.ayah + "\n" + it.canonicalArabic }.toTypedArray()
@@ -59,6 +58,14 @@ internal object ManualAyahLookup {
                 }
             }
         }.start()
+    }
+
+    private fun website(activity: Activity, query: String) {
+        val reference = PrintedVerseReference.parse(query)
+        val url = if (reference != null) Uri.parse("https://quran.com/" + reference.surah + "/" + reference.ayah)
+            else Uri.parse("https://quran.com/search").buildUpon().appendQueryParameter("query", query).build()
+        runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, url)) }
+            .onFailure { android.widget.Toast.makeText(activity, R.string.scan_lookup_empty, android.widget.Toast.LENGTH_LONG).show() }
     }
 
     private fun play(activity: Activity, id: VerseId) {

@@ -226,9 +226,10 @@
     <string name="scan_confirm_play">%1$s کی تصدیق کریں اور مکمل آیت سنیں</string>
     <string name="scan_manual_lookup">دستی آیت تلاش</string>
     <string name="scan_lookup_hint">عربی الفاظ یا 15:42</string>
-    <string name="scan_lookup_help">عربی الفاظ یا سورت:آیت لکھیں۔ آف لائن تلاش موبائل پر رہے گی۔ آن لائن تلاش قرآن ڈاٹ کام کھولے گی اور صرف آپ کا درج کردہ متن بھیجے گی۔</string>
+    <string name="scan_lookup_help">عربی الفاظ یا سورت:آیت لکھیں۔ آف لائن تلاش موبائل پر رہے گی۔ آن لائن تلاش صرف درج کردہ متن القرآن کلاؤڈ کو بھیجے گی۔ قرآن ڈاٹ کام متبادل ہے۔</string>
     <string name="scan_lookup_local">آف لائن تلاش</string>
     <string name="scan_lookup_online">آن لائن تلاش</string>
     <string name="scan_lookup_empty">نتیجہ دستیاب نہیں۔ مزید عربی الفاظ یا آن لائن تلاش آزمائیں۔</string>
     <string name="scan_lookup_choose">درست آیت منتخب کریں اور سنیں</string>
+    <string name="scan_lookup_website">قرآن ڈاٹ کام کھولیں</string>
 </resources>
