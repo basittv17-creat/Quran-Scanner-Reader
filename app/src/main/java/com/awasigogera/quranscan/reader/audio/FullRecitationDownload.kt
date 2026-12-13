@@ -20,7 +20,7 @@ object FullRecitationDownload {
     private val owners = mutableSetOf<Any>()
     private var app: Context? = null
     private var inFlight = false
-    private var generation = 0L
+    private val generation = FullRecitationDownloadGeneration()
     private var failures = 0
     private var retryAt = 0L
     enum class Phase { IDLE, DOWNLOADING, WAITING, LOW_SPACE, COMPLETE }
@@ -52,11 +52,14 @@ object FullRecitationDownload {
     }
     fun cancel(context: Context) {
         prefs(context).edit().putBoolean("requested", false).apply()
-        generation++
+        generation.invalidate()
         handler.removeCallbacks(pump)
         phase = Phase.IDLE
     }
     fun repair(context: Context) {
+        // An already-running download may complete after this reset. Its old
+        // callback must not advance the newly reset cursor or add its bytes.
+        generation.invalidate()
         prefs(context).edit().putInt("next", 1).putLong("bytes", 0).apply()
         begin(context)
     }
@@ -81,12 +84,12 @@ object FullRecitationDownload {
         val now = android.os.SystemClock.elapsedRealtime()
         if (now < retryAt) { schedule(retryAt - now); return }
         val key = FullRecitationSequence.key(done + 1)
-        val token = generation
+        val token = generation.capture()
         inFlight = true
         phase = Phase.DOWNLOADING
         AyahAudioCache(context, OnlineReciter.ABDUL_BASIT_64).downloadIfNeeded(key) { file ->
             inFlight = false
-            if (token != generation || !requested(context)) {
+            if (!generation.accepts(token) || !requested(context)) {
                 schedule(0)
                 return@downloadIfNeeded
             }
