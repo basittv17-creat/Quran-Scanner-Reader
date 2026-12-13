@@ -159,6 +159,7 @@ class RecitationActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.enableReaderEdgeToEdge()
         val arabicSize = preferences.getInt("arabic_size", 25).coerceIn(21, 37)
         mode = RecitationMode.FULL_AYAH
         window.decorView.keepScreenOn = preferences.getBoolean("keep_screen_on", false)
@@ -572,7 +573,10 @@ class RecitationActivity : ComponentActivity() {
         dialog.setOnDismissListener { fullScreenDialog = null }
         fullScreenDialog = dialog
         dialog.show()
-        dialog.window?.setLayout(MATCH_PARENT, MATCH_PARENT)
+        dialog.window?.let { window ->
+            window.setLayout(MATCH_PARENT, MATCH_PARENT)
+            window.enableReaderEdgeToEdge()
+        }
         column.applyReaderInsets()
     }
 

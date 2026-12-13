@@ -120,6 +120,7 @@ class LiveScanActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.enableReaderEdgeToEdge()
         window.decorView.keepScreenOn = getSharedPreferences("quran_reader_settings", MODE_PRIVATE).getBoolean("keep_screen_on", false)
         profile = runCatching {
             OfflineArabicOcr.Profile.valueOf(

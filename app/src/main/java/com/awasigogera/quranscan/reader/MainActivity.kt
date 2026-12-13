@@ -73,6 +73,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        window.enableReaderEdgeToEdge()
         arabicSize = preferences.getInt("arabic_size", 25).coerceIn(21, 37)
         profile = runCatching {
             OfflineArabicOcr.Profile.valueOf(getSharedPreferences("quran_reader_settings", MODE_PRIVATE).getString("profile", "AUTO")!!)

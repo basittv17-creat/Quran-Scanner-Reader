@@ -27,6 +27,10 @@ android {
 
 // Tesseract Android/JNI runtime and pinned OCR models are resolved at BUILD time. Runtime OCR and Quran matching stay on-device; optional HTTPS requests support ayah text verification and per-ayah recitation.
 dependencies {
+    // Play Console release 20: keep the resolved Fragment runtime above the obsolete 1.1.0.
+    implementation("androidx.fragment:fragment:1.8.9")
+    // Explicit dependency for the WindowCompat edge-to-edge API (compileSdk 36 / Kotlin 2.0).
+    implementation("androidx.core:core:1.17.0")
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.drawerlayout:drawerlayout:1.2.0")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
@@ -95,3 +99,23 @@ val prepareOfflineOcrModels = tasks.register("prepareOfflineOcrModels") {
 }
 android.sourceSets.getByName("main").assets.srcDir(generatedOcrAssets)
 tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(prepareOfflineOcrModels) }
+
+// Check the actual runtime resolution, rather than relying on a declared version alone.
+tasks.register("verifyPlayFragmentRuntime") {
+    doLast {
+        for (variant in listOf("debugRuntimeClasspath", "releaseRuntimeClasspath")) {
+            val fragment = configurations.getByName(variant).incoming.resolutionResult.allComponents
+                .mapNotNull { it.moduleVersion }
+                .singleOrNull { it.group == "androidx.fragment" && it.name == "fragment" }
+            check(fragment != null) { "$variant: missing AndroidX Fragment runtime" }
+            val version = fragment.version
+            val numbers = version.split(".").map { it.toIntOrNull() }
+            check(numbers.size == 3 && numbers.all { it != null } &&
+                (numbers[0]!! > 1 || (numbers[0] == 1 &&
+                    (numbers[1]!! > 8 || (numbers[1] == 8 && numbers[2]!! >= 9))))) {
+                "$variant: outdated or unverified Fragment runtime $version"
+            }
+            println("$variant: AndroidX Fragment $version verified")
+        }
+    }
+}

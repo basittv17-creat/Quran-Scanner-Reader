@@ -42,6 +42,7 @@ class FullRecitationActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.enableReaderEdgeToEdge()
         prompted = savedInstanceState?.getBoolean("prompted") ?: false
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

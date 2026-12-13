@@ -54,6 +54,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: '8.11.1'
+      - name: Verify resolved Play Fragment runtime
+        run: gradle --no-daemon :app:verifyPlayFragmentRuntime :app:dependencyInsight --dependency androidx.fragment:fragment --configuration releaseRuntimeClasspath
       - name: Compile Kotlin, process resources, test and lint
         run: gradle --no-daemon --stacktrace :app:compileDebugKotlin :app:processDebugResources :app:testDebugUnitTest :app:lintDebug
       - name: Report unit tests and lint findings
